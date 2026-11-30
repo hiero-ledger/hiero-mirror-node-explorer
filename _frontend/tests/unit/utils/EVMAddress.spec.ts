@@ -94,6 +94,8 @@ describe("EVMAddress", () => {
 
     test("Constructing with Hedera ID and EVM address", async () => {
 
+        const mock = new MockAdapter(axios)
+        mock.onGet("api/v1/contracts/" + evmAddress).reply(404)
         await router.push("/") // To avoid "missing required param 'network'" error
         const wrapper = mount(EVMAddress, {
             global: {
@@ -110,10 +112,13 @@ describe("EVMAddress", () => {
 
         wrapper.unmount()
         await flushPromises()
+        mock.restore()
     })
 
     test("Constructing with Hedera ID and EVM address, not showing ID and showing type", async () => {
 
+        const mock = new MockAdapter(axios)
+        mock.onGet("api/v1/contracts/" + evmAddress).reply(404)
         await router.push("/") // To avoid "missing required param 'network'" error
         const wrapper = mount(EVMAddress, {
             global: {
@@ -132,6 +137,7 @@ describe("EVMAddress", () => {
 
         wrapper.unmount()
         await flushPromises()
+        mock.restore()
     })
 
     test("Hides the verification badge while an address is pending and after it fails to resolve", async () => {
