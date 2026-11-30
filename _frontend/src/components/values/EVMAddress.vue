@@ -38,7 +38,7 @@
     </div>
     <div v-if="showType" class="address-type">
       <div class="h-is-low-contrast">{{ entityType }}</div>
-      <template v-if="verified">
+      <template v-if="entityId && verified">
         <div class="h-is-extra-text">
           {{ contractName }}
         </div>
@@ -215,7 +215,12 @@ onMounted(() => contractAnalyzer.mount())
 onBeforeUnmount(() => contractAnalyzer.unmount())
 
 const contractName = computed(() => contractAnalyzer.contractName.value)
-const verified = computed(() => contractAnalyzer.globalState.value !== GlobalState.Unverified)
+const verified = computed(() => {
+  const state = contractAnalyzer.globalState.value
+  return !contractAnalyzer.isAnalyzing.value
+      && contractAnalyzer.report.value?.contractInfo?.contract_id === entityId.value
+      && (state === GlobalState.FullMatch || state === GlobalState.PartialMatch)
+})
 
 </script>
 

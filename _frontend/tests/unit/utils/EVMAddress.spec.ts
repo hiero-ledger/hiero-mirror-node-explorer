@@ -2,6 +2,7 @@
 
 import {describe, expect, test, vi} from 'vitest'
 import {flushPromises, mount} from "@vue/test-utils";
+import {nextTick} from "vue";
 import EVMAddress from "@/components/values/EVMAddress.vue";
 import Oruga from "@oruga-ui/oruga-next";
 import {SAMPLE_ACCOUNT_WITH_NATIVE_EVM_ADDRESS} from "../Mocks";
@@ -93,6 +94,8 @@ describe("EVMAddress", () => {
 
     test("Constructing with Hedera ID and EVM address", async () => {
 
+        const mock = new MockAdapter(axios)
+        mock.onGet("api/v1/contracts/" + evmAddress).reply(404)
         await router.push("/") // To avoid "missing required param 'network'" error
         const wrapper = mount(EVMAddress, {
             global: {
@@ -109,10 +112,13 @@ describe("EVMAddress", () => {
 
         wrapper.unmount()
         await flushPromises()
+        mock.restore()
     })
 
     test("Constructing with Hedera ID and EVM address, not showing ID and showing type", async () => {
 
+        const mock = new MockAdapter(axios)
+        mock.onGet("api/v1/contracts/" + evmAddress).reply(404)
         await router.push("/") // To avoid "missing required param 'network'" error
         const wrapper = mount(EVMAddress, {
             global: {
@@ -131,6 +137,38 @@ describe("EVMAddress", () => {
 
         wrapper.unmount()
         await flushPromises()
+        mock.restore()
+    })
+
+    test("Hides the verification badge while an address is pending and after it fails to resolve", async () => {
+        const unknownAddress = "0x1234567890123456789012345678901234567890"
+        const mock = new MockAdapter(axios)
+        mock.onGet("api/v1/contracts/" + unknownAddress).reply(404)
+        mock.onGet("api/v1/accounts/" + unknownAddress).reply(404)
+
+        await router.push("/")
+        const wrapper = mount(EVMAddress, {
+            global: {
+                plugins: [router, Oruga]
+            },
+            props: {
+                address: unknownAddress,
+                showType: true
+            },
+        })
+
+        try {
+            await nextTick() // Render the address before the lookup finishes.
+            expect(wrapper.text()).toBe(unknownAddress)
+            expect(wrapper.find(".address-type .circle-check").exists()).toBe(false)
+
+            await flushPromises()
+            expect(wrapper.text()).toBe(unknownAddress)
+            expect(wrapper.find(".address-type .circle-check").exists()).toBe(false)
+        } finally {
+            wrapper.unmount()
+            mock.restore()
+        }
     })
 
     test("Constructing with System Contract address", async () => {
