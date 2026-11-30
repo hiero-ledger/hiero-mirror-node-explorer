@@ -58,11 +58,14 @@ const addressValue = computed(() => {
   return props.ntv?.type === 'address' ? props.ntv.value as string : null
 })
 
-const type = props.ntv?.type
-const value = props.ntv?.value?.toString()
+const type = computed(() => props.ntv?.type)
+const value = computed(() => props.ntv?.value?.toString())
 
 const enableCopy = computed(() => {
-  return type != undefined && type !== 'bool' && !type.startsWith('int') && !type.startsWith('uint')
+  return type.value != undefined
+      && type.value !== 'bool'
+      && !type.value.startsWith('int')
+      && !type.value.startsWith('uint')
 })
 
 </script>
