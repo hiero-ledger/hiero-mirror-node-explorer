@@ -36,6 +36,7 @@ export class ContractAnalyzer {
         for (const wh of this.watchHandles) wh()
         this.watchHandles = []
         this.report.value = null
+        this.startSequence += 1 // Avoid some pending analyze() execution to set this.report.value again
     }
 
     public readonly isAnalyzing = computed(() => this.analyzing.value)
@@ -231,41 +232,19 @@ export class ContractAnalyzer {
     //
 
     private readonly analyzing = ref(false)
+    private startSequence = 0
 
     private readonly analyze = async () => {
+        this.startSequence += 1
+        const startSequenceSnapshot = this.startSequence
+
+        let newReport: ContractAnalyzerReport|null
+        this.analyzing.value = true
         if (this.contractId.value !== null) {
-            this.analyzing.value = true
-            const e = systemContractRegistry.lookup(this.contractId.value)
             try {
-                if (e !== null) {
-                    // Contract is a system contract
-                    this.report.value = await ContractAnalyzer.analyzeSystemContract(e)
-                } else {
-                    // In fact, contract id may identify a contract or a token. Let's see.
-                    const contractInfo = await ContractByIdCache.instance.lookup(this.contractId.value)
-                    if (contractInfo !== null) {
-                        // Contract is a contract
-                        this.report.value = await ContractAnalyzer.analyzeRegularContract(this.contractId.value, contractInfo)
-                    } else {
-                        const tokenInfo = await TokenInfoCache.instance.lookup(this.contractId.value)
-                        if (tokenInfo !== null) {
-                            // Contract is a token ERC20 or ERC721
-                            this.report.value = await ContractAnalyzer.analyzeTokenContract(tokenInfo)
-                        } else {
-                            // Strange
-                            this.report.value = {
-                                systemContractEntry: null,
-                                contractInfo: null,
-                                sourcifyRecord: null,
-                                tokenInfo: null,
-                                abi: null,
-                                reportError: null
-                            }
-                        }
-                    }
-                }
+                newReport = await ContractAnalyzer.analyzeContract(this.contractId.value);
             } catch(error) {
-                this.report.value = {
+                newReport = {
                     systemContractEntry: null,
                     contractInfo: null,
                     sourcifyRecord: null,
@@ -273,12 +252,57 @@ export class ContractAnalyzer {
                     abi: null,
                     reportError: error
                 }
-            } finally {
-                this.analyzing.value = false
             }
         } else {
-            this.report.value = null
+            newReport = null
         }
+
+        if (this.startSequence === startSequenceSnapshot) {
+            this.analyzing.value = false
+            this.report.value = newReport
+        } else {
+            // There is another analyze() running
+            // => we leave this.analyzing and this.report unchanged
+        }
+    }
+
+    //
+    // Private (static)
+    //
+
+    private static async analyzeContract(contractId: string): Promise<ContractAnalyzerReport> {
+        let result: ContractAnalyzerReport
+
+        const e = systemContractRegistry.lookup(contractId)
+        if (e !== null) {
+            // Contract is a system contract
+            result = await ContractAnalyzer.analyzeSystemContract(e)
+        } else {
+            // In fact, contract id may identify a contract or a token. Let's see.
+            const contractInfo = await ContractByIdCache.instance.lookup(contractId)
+            if (contractInfo !== null) {
+                // Contract is a contract
+                result = await ContractAnalyzer.analyzeRegularContract(contractId, contractInfo)
+            } else {
+                const tokenInfo = await TokenInfoCache.instance.lookup(contractId)
+                if (tokenInfo !== null) {
+                    // Contract is a token ERC20 or ERC721
+                    result = await ContractAnalyzer.analyzeTokenContract(tokenInfo)
+                } else {
+                    // Strange
+                    result = {
+                        systemContractEntry: null,
+                        contractInfo: null,
+                        sourcifyRecord: null,
+                        tokenInfo: null,
+                        abi: null,
+                        reportError: null
+                    }
+                }
+            }
+        }
+
+        return result
     }
 
     private static async analyzeSystemContract(e: SystemContractEntry): Promise<ContractAnalyzerReport> {

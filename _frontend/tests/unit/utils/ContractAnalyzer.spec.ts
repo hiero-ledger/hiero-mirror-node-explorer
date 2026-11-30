@@ -3,12 +3,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import {describe, expect, test, vi} from 'vitest'
-import {Ref, ref} from "vue";
+import {nextTick, Ref, ref} from "vue";
 import {flushPromises} from "@vue/test-utils";
 import MockAdapter from "axios-mock-adapter";
 import axios from "axios";
 import {ContractAnalyzer, GlobalState} from "@/utils/analyzer/ContractAnalyzer";
-import {SAMPLE_CONTRACT, SAMPLE_TOKEN, SAMPLE_TOKEN_WITH_KEYS} from "../Mocks";
+import {SAMPLE_CONTRACT, SAMPLE_CONTRACT_DUDE, SAMPLE_TOKEN, SAMPLE_TOKEN_WITH_KEYS} from "../Mocks";
 import {SourcifyResponse} from "@/utils/cache/SourcifyCache";
 import {fetchGetURLs} from "../MockUtils.ts";
 import {routeManager} from "@/utils/RouteManager.ts";
@@ -437,6 +437,116 @@ describe("ContractAnalyzer.spec.ts", () => {
 
 
     }, 50000)
+
+    test("protection against reentrancy", async () => {
+        vi.useFakeTimers()
+
+        const mock = new MockAdapter(axios as any);
+
+        const matcher1 = "api/v1/contracts/" + SAMPLE_CONTRACT.contract_id
+        mock.onGet(matcher1)
+            .withDelayInMs(1000)
+            .reply(200, SAMPLE_CONTRACT)
+
+        const networkEntry = routeManager.currentNetworkEntry.value
+        const requestURL = networkEntry.sourcifySetup?.makeRequestURL(SAMPLE_CONTRACT.evm_address)
+        mock.onGet(requestURL).reply(200, SAMPLE_SOURCIFY_RESPONSE_V2)
+
+        const matcher2 = "api/v1/contracts/" + SAMPLE_CONTRACT_DUDE.contract_id
+        mock.onGet(matcher2)
+            .withDelayInMs(1000)
+            .reply(200, SAMPLE_CONTRACT_DUDE)
+
+        // 1) new
+        const contractId: Ref<string | null> = ref(null)
+        const contractAnalyzer = new ContractAnalyzer(contractId)
+        expect(fetchGetURLs(mock)).toStrictEqual([])
+        expect(contractAnalyzer.contractId.value).toBeNull()
+        expect(contractAnalyzer.report.value).toBeNull()
+        expect(contractAnalyzer.contractAddress.value).toBeNull()
+        expect(contractAnalyzer.isVerified.value).toBe(false)
+        expect(contractAnalyzer.globalState.value).toBeNull()
+        expect(contractAnalyzer.metadata.value).toBeNull()
+        expect(contractAnalyzer.solidityFiles.value.length).toBe(0)
+        expect(contractAnalyzer.sourceFileName.value).toBeNull()
+        expect(contractAnalyzer.contractFileName.value).toBeUndefined()
+        expect(contractAnalyzer.contractName.value).toBeNull()
+        expect(contractAnalyzer.interface.value).toBeNull()
+        expect(contractAnalyzer.byteCode.value).toBeNull()
+        expect(contractAnalyzer.fullMatch.value).toBeNull()
+        expect(contractAnalyzer.sourcifyURL.value).toBeNull()
+        expect(contractAnalyzer.evmVersion.value).toBeNull()
+        expect(contractAnalyzer.isSystemContract.value).toBe(false)
+        expect(contractAnalyzer.solcVersion.value).toBeNull()
+
+        // 2) mount
+        contractAnalyzer.mount()
+        await flushPromises()
+        expect(fetchGetURLs(mock)).toStrictEqual([])
+        expect(contractAnalyzer.contractId.value).toBeNull()
+        expect(contractAnalyzer.report.value).toBeNull()
+        expect(contractAnalyzer.contractAddress.value).toBeNull()
+        expect(contractAnalyzer.isVerified.value).toBe(false)
+        expect(contractAnalyzer.globalState.value).toBeNull()
+        expect(contractAnalyzer.metadata.value).toBeNull()
+        expect(contractAnalyzer.solidityFiles.value.length).toBe(0)
+        expect(contractAnalyzer.sourceFileName.value).toBeNull()
+        expect(contractAnalyzer.contractFileName.value).toBeUndefined()
+        expect(contractAnalyzer.contractName.value).toBeNull()
+        expect(contractAnalyzer.interface.value).toBeNull()
+        expect(contractAnalyzer.byteCode.value).toBeNull()
+        expect(contractAnalyzer.fullMatch.value).toBeNull()
+        expect(contractAnalyzer.sourcifyURL.value).toBeNull()
+        expect(contractAnalyzer.evmVersion.value).toBeNull()
+        expect(contractAnalyzer.isSystemContract.value).toBe(false)
+        expect(contractAnalyzer.solcVersion.value).toBeNull()
+
+        // 3) setup contract id in sequence
+        //      3.1) with verified contract first
+        //      3.2) with unverified contract next
+        //  => two analyze() will be executed concurrently
+        //  => unverified contract analysis will complete first and should win
+        //  => verified contract analysis will complete after and should silently exit
+        contractId.value = SAMPLE_CONTRACT.contract_id
+        await nextTick()
+        contractId.value = SAMPLE_CONTRACT_DUDE.contract_id
+        await flushPromises()
+        await vi.runOnlyPendingTimersAsync() // Wait for SAMPLE_CONTRACT verification to resolve
+        expect(fetchGetURLs(mock)).toStrictEqual([
+            "api/v1/contracts/" + SAMPLE_CONTRACT.contract_id,
+            "api/v1/contracts/" + SAMPLE_CONTRACT_DUDE.contract_id,
+            "http://localhost:3000/v2/contract/295/0x00000000000000000000000000000000000b70cf?fields=metadata,sources",
+            "http://localhost:3000/v2/contract/295/0x00000000000000000000000000000000000c41df?fields=metadata,sources",
+        ])
+        expect(contractAnalyzer.contractId.value).toBe(SAMPLE_CONTRACT_DUDE.contract_id)
+        expect(contractAnalyzer.report.value).not.toBeNull()
+        expect(contractAnalyzer.contractAddress.value).toBe(SAMPLE_CONTRACT_DUDE.evm_address)
+        expect(contractAnalyzer.isVerified.value).toBe(false)
+        expect(contractAnalyzer.globalState.value).toBe(GlobalState.Unverified)
+        expect(contractAnalyzer.metadata.value).toBeNull()
+        expect(contractAnalyzer.solidityFiles.value.length).toBe(0)
+        expect(contractAnalyzer.sourceFileName.value).toBeNull()
+        expect(contractAnalyzer.contractFileName.value).toBeUndefined()
+        expect(contractAnalyzer.contractName.value).toBeNull()
+        expect(contractAnalyzer.interface.value).toBeNull()
+        expect(contractAnalyzer.byteCode.value).toBeNull()
+        expect(contractAnalyzer.fullMatch.value).toBeNull()
+        expect(contractAnalyzer.sourcifyURL.value).toBeNull()
+        expect(contractAnalyzer.evmVersion.value).toBeNull()
+        expect(contractAnalyzer.isSystemContract.value).toBe(false)
+        expect(contractAnalyzer.solcVersion.value).toBeNull()
+
+        // We check that SAMPLE_CONTRACT_DUDE has win
+        const report = contractAnalyzer.report.value!
+        expect(report.systemContractEntry).toBe(null)
+        expect(report.contractInfo).toStrictEqual(SAMPLE_CONTRACT_DUDE)
+        expect(report.sourcifyRecord).toBe(null)
+        expect(report.tokenInfo).toBe(null)
+        expect(report.abi).toBe(null)
+        expect(report.reportError).toBe(null)
+
+        vi.useRealTimers()
+    })
 })
 
 
