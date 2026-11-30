@@ -101,14 +101,14 @@ Note:
 
 ## 3.3 Table Conventions
 
-- Remain consistent with the existing Explorer convention for tables: 
+- Remain consistent with the existing Explorer convention for tables:
   - A click everywhere in a row routes to the entity details
   - (Hence) there is **no link inside table cells**.
-- Rows without a destination are not clickable (e.g. pending channels and pending connectors, which have no channel id or connector id yet). 
+- Rows without a destination are not clickable (e.g. pending channels and pending connectors, which have no channel id or connector id yet).
 - The page pagination buttons are hidden when everything fits in one page, and the page size selector is
   hidden when there are fewer rows than its smallest option.
 - Where a view needs a channel selector over channels (because the API requires one channel), there is
- no "All" option. The selector is introduced by a `CHANNEL:` label.
+  no "All" option. The selector is introduced by a `CHANNEL:` label.
 
 # 4.0 Sub-tab Views
 
@@ -450,7 +450,7 @@ Not shown, because the API cannot supply or derive it:
    can be exposed.
 3. Where the economic parameters should come from: an API, a configuration file, or Explorer constants.
 4. The real channel stale rule.
-5. A way to look up a message by id (or to get its timestamp) would allow message-id links, such as "Acknowledged Through". 
+5. A way to look up a message by id (or to get its timestamp) would allow message-id links, such as "Acknowledged Through".
 6. Whether the Hiero-internal ClprEndpointPublication can surface in the REST API.
 7. A cross-channel connector listing or lookup (the preliminary OpenAPI had `/clpr/connectors` with an optional channel).
    This would enable to Search connectors by ID or timestamp, and to list connectors needing attention/at risk.
