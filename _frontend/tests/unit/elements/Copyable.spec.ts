@@ -70,7 +70,7 @@ describe("Copyable.vue", () => {
         expect(wrapper.find("button.copy-button").exists()).toBe(false)
         const hint = wrapper.get("#shyCopyButton .copy-button")
         expect(hint.attributes("aria-hidden")).toBe("true")
-        expect(hint.text()).toBe("Copy")
+        expect(hint.classes()).toContain("copy-hint")
 
         await wrapper.get("span.content").trigger("click")
         await flushPromises()

@@ -18,9 +18,9 @@
       <slot/>
       <div id="shyCopyButton" class="shy" :class="{'copy-confirmed': copied}">
         <div class="copy-button-container">
-          <span class="copy-button" aria-hidden="true">
+          <span class="copy-button" :class="{'copy-hint': !copied}" aria-hidden="true">
             <Check v-if="copied" :size="14" :stroke-width="2"/>
-            <span>{{ copied ? 'Copied' : 'Copy' }}</span>
+            <span v-if="copied">Copied</span>
           </span>
         </div>
       </div>
@@ -167,6 +167,10 @@ div.copy-button-container {
   font-weight: 700;
   gap: 4px;
   opacity: 90%;
+}
+
+.copy-button.copy-hint::after {
+  content: "Copy";
 }
 
 </style>
