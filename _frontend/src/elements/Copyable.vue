@@ -19,7 +19,7 @@
       <slot/>
       <div id="shyCopyButton" class="shy" :class="{'copy-confirmed': copied}">
         <div class="copy-button-container">
-          <span class="copy-button" :class="{'copy-button-confirmed': copied}" aria-hidden="true">
+          <span class="copy-button" aria-hidden="true">
             <Check v-if="copied" :size="14" :stroke-width="2"/>
             <span>{{ copied ? 'Copied' : 'Copy' }}</span>
           </span>
@@ -167,14 +167,6 @@ div.copy-button-container {
   font-size: 0.75rem;
   gap: 4px;
   opacity: 80%;
-}
-
-.copy-button.copy-button-confirmed {
-  opacity: 100%;
-}
-
-div.shy-scope.copy-on-click:active .copy-button {
-  opacity: 95%;
 }
 
 </style>
