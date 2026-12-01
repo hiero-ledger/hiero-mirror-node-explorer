@@ -104,6 +104,49 @@ describe("Copyable.vue", () => {
         await flushPromises()
     });
 
+    it("confirms a successful copy for 1.5 seconds", async () => {
+        vi.useFakeTimers()
+        const wrapper = mount(Copyable, {props: {contentToCopy: "0.0.42"}})
+        try {
+            let finishCopy!: () => void
+            writeText.mockReturnValueOnce(new Promise<void>((resolve) => {
+                finishCopy = resolve
+            }))
+
+            await wrapper.get(".copy-on-click").trigger("click")
+            expect(wrapper.find(".copy-confirmed").exists()).toBe(false)
+            expect(wrapper.emitted("copyMade")).toBeUndefined()
+
+            finishCopy()
+            await vi.advanceTimersByTimeAsync(0)
+            expect(wrapper.get(".copy-confirmed .copy-button").text()).toBe("Copied")
+            expect(wrapper.get('[role="status"]').text()).toBe("Copied to clipboard")
+            expect(wrapper.emitted("copyMade")).toHaveLength(1)
+
+            await vi.advanceTimersByTimeAsync(1499)
+            expect(wrapper.find(".copy-confirmed").exists()).toBe(true)
+            await vi.advanceTimersByTimeAsync(1)
+            expect(wrapper.find(".copy-confirmed").exists()).toBe(false)
+            expect(wrapper.get('[role="status"]').text()).toBe("")
+        } finally {
+            wrapper.unmount()
+            vi.useRealTimers()
+        }
+    });
+
+    it("leaves the confirmation hidden when the clipboard write fails", async () => {
+        writeText.mockRejectedValueOnce(new Error("Clipboard unavailable"))
+        const wrapper = mount(Copyable, {props: {contentToCopy: "0.0.42"}})
+
+        await wrapper.get(".copy-on-click").trigger("click")
+        await flushPromises()
+
+        expect(wrapper.find(".copy-confirmed").exists()).toBe(false)
+        expect(wrapper.get('[role="status"]').text()).toBe("")
+        expect(wrapper.emitted("copyMade")).toBeUndefined()
+        wrapper.unmount()
+    });
+
     it("does not copy when there is nothing to copy", async () => {
 
         const wrapper = mount(Copyable, {

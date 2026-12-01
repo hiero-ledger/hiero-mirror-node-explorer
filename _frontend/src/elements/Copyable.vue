@@ -5,27 +5,32 @@
 <!-- --------------------------------------------------------------------------------------------------------------- -->
 
 <template>
-  <div v-if="enableCopy && contentToCopy"
-       class="shy-scope hoverable copy-on-click"
-       role="button"
-       tabindex="0"
-       title="Copy"
-       aria-label="Copy"
-       v-on:click.stop="copyToClipboard"
-       v-on:keydown.enter.self.stop.prevent="copyToClipboard"
-       v-on:keydown.space.self.stop.prevent="copyToClipboard"
-  >
-    <slot/>
-    <div id="shyCopyButton" class="shy">
-      <div class="copy-button-container">
-        <span class="copy-button" aria-hidden="true">
-          <Copy :size="14" :stroke-width="2"/>
-        </span>
+  <div class="copyable">
+    <div v-if="enableCopy && contentToCopy"
+         class="shy-scope hoverable copy-on-click"
+         role="button"
+         tabindex="0"
+         title="Copy"
+         aria-label="Copy"
+         v-on:click.stop="copyToClipboard"
+         v-on:keydown.enter.self.stop.prevent="copyToClipboard"
+         v-on:keydown.space.self.stop.prevent="copyToClipboard"
+    >
+      <slot/>
+      <div id="shyCopyButton" class="shy" :class="{'copy-confirmed': copied}">
+        <div class="copy-button-container">
+          <span class="copy-button" :class="{'copy-button-confirmed': copied}" aria-hidden="true">
+            <Check v-if="copied" :size="14" :stroke-width="2"/>
+            <Copy v-else :size="14" :stroke-width="2"/>
+            <span v-if="copied">Copied</span>
+          </span>
+        </div>
       </div>
     </div>
-  </div>
-  <div v-else class="shy-scope" :class="{'hoverable':enableCopy}">
-    <slot/>
+    <div v-else class="shy-scope" :class="{'hoverable':enableCopy}">
+      <slot/>
+    </div>
+    <span class="copy-status" role="status">{{ copied ? 'Copied to clipboard' : '' }}</span>
   </div>
 </template>
 
@@ -35,7 +40,8 @@
 
 <script setup lang="ts">
 
-import {Copy} from "@lucide/vue";
+import {Check, Copy} from "@lucide/vue";
+import {onBeforeUnmount, ref} from "vue";
 
 const props = defineProps({
   contentToCopy: String,
@@ -47,11 +53,36 @@ const props = defineProps({
 
 const emit = defineEmits<{ copyMade: [] }>()
 
-const copyToClipboard = (): void => {
-  if (props.contentToCopy?.length) {
-    navigator.clipboard.writeText(props.contentToCopy)
-    emit('copyMade')
+const copied = ref(false)
+let confirmationTimeout: ReturnType<typeof setTimeout> | undefined
+let unmounted = false
+
+onBeforeUnmount(() => {
+  unmounted = true
+  clearTimeout(confirmationTimeout)
+})
+
+const copyToClipboard = async (): Promise<void> => {
+  if (!props.enableCopy || !props.contentToCopy) {
+    return
   }
+
+  try {
+    await navigator.clipboard.writeText(props.contentToCopy)
+  } catch {
+    return
+  }
+
+  if (unmounted) {
+    return
+  }
+
+  copied.value = true
+  clearTimeout(confirmationTimeout)
+  confirmationTimeout = setTimeout(() => {
+    copied.value = false
+  }, 1500)
+  emit('copyMade')
 }
 
 </script>
@@ -61,6 +92,19 @@ const copyToClipboard = (): void => {
 <!-- --------------------------------------------------------------------------------------------------------------- -->
 
 <style scoped>
+
+.copyable {
+  display: inline-block;
+}
+
+.copy-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
 div.shy-scope {
   display: inline-block;
@@ -83,7 +127,8 @@ div.shy {
   pointer-events: none;
 }
 
-div.shy-scope:hover > div.shy {
+div.shy-scope:hover > div.shy,
+div.shy.copy-confirmed {
   display: block;
 }
 
@@ -116,6 +161,14 @@ div.copy-button-container {
   padding: 0;
   width: 20px;
   opacity: 80%;
+}
+
+.copy-button.copy-button-confirmed {
+  width: max-content;
+  gap: 4px;
+  padding: 0 6px;
+  font-size: 0.75rem;
+  opacity: 100%;
 }
 
 div.shy-scope.copy-on-click:active .copy-button {
