@@ -95,6 +95,10 @@ export class RouteManager {
         return this.currentNetworkEntry.value.enableExpiry
     })
 
+    public readonly enableClpr = computed(() => {
+        return this.currentNetworkEntry.value.enableClpr
+    })
+
     public readonly enableMarket = computed(() => {
         return this.currentNetworkEntry.value.enableMarket
     })
@@ -644,6 +648,32 @@ export class RouteManager {
             result = Promise.resolve()
         } else {
             result = this.router.push(this.makeRouteToClprMessage(channelId, timestamp, messageId))
+        }
+        return result
+    }
+
+    // subTab: "all", "by-chain" or "pending"
+    public makeRouteToClprChannels(subTab: string = "all"): RouteLocationRaw {
+        const names: Record<string, string> = {
+            "all": "CLPR_Channels",
+            "by-chain": "CLPR_ChannelsByChain",
+            "pending": "CLPR_ChannelsPending"
+        }
+        return {name: names[subTab] ?? "CLPR_Channels", params: {network: this.currentNetwork.value}}
+    }
+
+    public makeRouteToClprPeerChain(chainId: string): RouteLocationRaw {
+        return {name: 'CLPR_PeerChain', params: {chainId: chainId, network: this.currentNetwork.value}}
+    }
+
+    public routeToClprPeerChain(chainId: string, event: Event | null = null): Promise<NavigationFailure | void | undefined> {
+        let result: Promise<NavigationFailure | void | undefined>
+        if (this.shouldOpenNewWindow(event)) {
+            const routeData = this.router.resolve(this.makeRouteToClprPeerChain(chainId))
+            window.open(routeData.href, '_blank')
+            result = Promise.resolve()
+        } else {
+            result = this.router.push(this.makeRouteToClprPeerChain(chainId))
         }
         return result
     }

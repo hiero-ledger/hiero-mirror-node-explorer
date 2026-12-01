@@ -275,6 +275,15 @@ export interface CustomFee {
 
 export enum TransactionType {
     ATOMICBATCH = "ATOMICBATCH",
+    CLPRCLOSECHANNEL = "CLPRCLOSECHANNEL",
+    CLPRCOMPLETECHANNEL = "CLPRCOMPLETECHANNEL",
+    CLPRCOMPLETECONNECTOR = "CLPRCOMPLETECONNECTOR",
+    CLPRDEREGISTERCONNECTOR = "CLPRDEREGISTERCONNECTOR",
+    CLPRMAINTENANCE = "CLPRMAINTENANCE",
+    CLPRREGISTERCHANNEL = "CLPRREGISTERCHANNEL",
+    CLPRREGISTERCONNECTOR = "CLPRREGISTERCONNECTOR",
+    CLPRSUBMITBUNDLE = "CLPRSUBMITBUNDLE",
+    CLPRUPDATELEDGERCONFIGURATION = "CLPRUPDATELEDGERCONFIGURATION",
     CONSENSUSCREATETOPIC = "CONSENSUSCREATETOPIC",
     CONSENSUSDELETETOPIC = "CONSENSUSDELETETOPIC",
     CONSENSUSSUBMITMESSAGE = "CONSENSUSSUBMITMESSAGE",
@@ -1049,6 +1058,9 @@ export interface ClprMessage {
     target_application: string | null
     timestamp: string
     type: ClprMessageType
+    // Control messages only: the stored control message as key/value pairs. The design doc stores it (jsonb) but its
+    // response example does not show it: whether the API returns it is to be confirmed.
+    control_message?: Record<string, string> | null
 }
 
 export interface ClprMessagesResponse {

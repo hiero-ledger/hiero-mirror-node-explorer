@@ -3,7 +3,7 @@
 import {StakingRewardTransfer, Transaction, TransactionType, Transfer} from "@/schemas/MirrorNodeSchemas";
 import {TransactionID} from "@/utils/TransactionID";
 
- 
+
 export function makeEntityType(row: Transaction): string | null {
     let result: string | null
 
@@ -73,6 +73,33 @@ export function makeTypeLabel(type: TransactionType | undefined): string {
 
         case TransactionType.ATOMICBATCH:
             result = "Atomic Batch";
+            break;
+        case TransactionType.CLPRCLOSECHANNEL:
+            result = "CLPR Close Channel";
+            break;
+        case TransactionType.CLPRCOMPLETECHANNEL:
+            result = "CLPR Complete Channel";
+            break;
+        case TransactionType.CLPRCOMPLETECONNECTOR:
+            result = "CLPR Complete Connector";
+            break;
+        case TransactionType.CLPRDEREGISTERCONNECTOR:
+            result = "CLPR Deregister Connector";
+            break;
+        case TransactionType.CLPRMAINTENANCE:
+            result = "CLPR Maintenance";
+            break;
+        case TransactionType.CLPRREGISTERCHANNEL:
+            result = "CLPR Register Channel";
+            break;
+        case TransactionType.CLPRREGISTERCONNECTOR:
+            result = "CLPR Register Connector";
+            break;
+        case TransactionType.CLPRSUBMITBUNDLE:
+            result = "CLPR Submit Bundle";
+            break;
+        case TransactionType.CLPRUPDATELEDGERCONFIGURATION:
+            result = "CLPR Update Configuration";
             break;
         case TransactionType.CONSENSUSCREATETOPIC:
             result = "Create Topic";

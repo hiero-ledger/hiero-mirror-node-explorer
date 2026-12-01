@@ -40,11 +40,7 @@
         <ClprHexLabel :value="props.row.connector_id"/>
       </o-table-column>
 
-      <o-table-column v-slot="props" field="acknowledged" label="ACKNOWLEDGED">
-        <Check v-if="props.row.acknowledged" :size="16" class="acknowledged-tick" aria-label="Acknowledged"/>
-      </o-table-column>
-
-      <o-table-column v-slot="props" field="reply_status" label="RESPONSE">
+      <o-table-column v-slot="props" field="reply_status" label="REPLY STATUS">
         <ClprPill
             v-if="props.row.reply_status"
             :label="props.row.reply_status"
@@ -53,8 +49,17 @@
         <span v-else class="h-is-low-contrast">None</span>
       </o-table-column>
 
-      <o-table-column v-slot="props" field="reply_to_message_id" label="REPLY TO" position="right">
-        <span v-if="props.row.reply_to_message_id !== null">{{ props.row.reply_to_message_id }}</span>
+      <o-table-column v-slot="props" field="reply_to_message_id" label="REPLIES TO">
+        <span v-if="props.row.reply_to_message_id !== null">peer msg {{ props.row.reply_to_message_id }}</span>
+        <span v-else class="h-is-low-contrast">None</span>
+      </o-table-column>
+
+      <o-table-column v-slot="props" field="acknowledged" label="ACKNOWLEDGED">
+        <Check v-if="props.row.acknowledged" :size="16" class="acknowledged-tick" aria-label="Acknowledged"/>
+      </o-table-column>
+
+      <o-table-column v-slot="props" field="size" label="SIZE" position="right">
+        <span v-if="props.row.message_data !== null">{{ getMessageSize(props.row) }} B</span>
         <span v-else class="h-is-low-contrast">None</span>
       </o-table-column>
 
@@ -90,7 +95,7 @@ import {routeManager} from "@/utils/RouteManager.ts";
 import ClprTableFrame from "@/components/clpr/ClprTableFrame.vue";
 import ClprHexLabel from "@/components/clpr/ClprHexLabel.vue";
 import ClprPill from "@/components/clpr/ClprPill.vue";
-import {getReplyStatusLevel} from "@/components/clpr/ClprUtils.ts";
+import {getMessageSize, getReplyStatusLevel} from "@/components/clpr/ClprUtils.ts";
 
 const props = defineProps({
   messages: {

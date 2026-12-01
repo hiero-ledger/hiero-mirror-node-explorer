@@ -28,13 +28,12 @@ import Home from "@/pages/Home.vue";
 import Metrics from "@/pages/Metrics.vue";
 import CLPR from "@/pages/CLPR.vue";
 import CLPR_Overview from "@/pages/CLPR_Overview.vue";
-import CLPR_Messages from "@/pages/CLPR_Messages.vue";
 import CLPR_Channels from "@/pages/CLPR_Channels.vue";
-import CLPR_Connectors from "@/pages/CLPR_Connectors.vue";
 import CLPR_Configuration from "@/pages/CLPR_Configuration.vue";
 import CLPR_MessageDetails from "@/pages/CLPR_MessageDetails.vue";
 import CLPR_ChannelDetails from "@/pages/CLPR_ChannelDetails.vue";
 import CLPR_ConnectorDetails from "@/pages/CLPR_ConnectorDetails.vue";
+import CLPR_PeerChain from "@/pages/CLPR_PeerChain.vue";
 import NftDetails from "@/pages/NftDetails.vue";
 import NftDetails_Summary from "@/pages/NftDetails_Summary.vue";
 import NftDetails_Transactions from "@/pages/NftDetails_Transactions.vue";
@@ -621,52 +620,56 @@ export const CLPR_ROUTE: RouteRecordRaw = {
             }
         },
         {
-            path: 'messages',
-            name: 'CLPR_Messages',
-            component: CLPR_Messages,
-            props: true,
-            meta: {
-                tabLabel: "Messages"
-            }
-        },
-        {
-            // Not a tab: replaces the content of the Messages tab
-            path: 'messages/:channelId/:timestamp/:messageId',
-            name: 'CLPR_MessageDetails',
-            component: CLPR_MessageDetails,
-            props: true,
-        },
-        {
             path: 'channels',
             name: 'CLPR_Channels',
             component: CLPR_Channels,
-            props: true,
+            props: route => ({...route.params, subTab: 'all'}),
             meta: {
                 tabLabel: "Channels"
             }
         },
         {
+            // Not a tab: the By Chain sub-tab of the Channels tab
+            path: 'channels/by-chain',
+            name: 'CLPR_ChannelsByChain',
+            component: CLPR_Channels,
+            props: route => ({...route.params, subTab: 'by-chain'})
+        },
+        {
+            // Not a tab: the Pending sub-tab of the Channels tab
+            path: 'channels/pending',
+            name: 'CLPR_ChannelsPending',
+            component: CLPR_Channels,
+            props: route => ({...route.params, subTab: 'pending'})
+        },
+        {
             // Not a tab: replaces the content of the Channels tab
-            path: 'channels/:channelId',
+            path: 'chain/:chainId',
+            name: 'CLPR_PeerChain',
+            component: CLPR_PeerChain,
+            props: true
+        },
+        {
+            // Not a tab: replaces the content of the Channels tab
+            path: 'channel/:channelId',
             name: 'CLPR_ChannelDetails',
             component: CLPR_ChannelDetails,
-            props: true,
+            props: true
         },
         {
-            path: 'connectors',
-            name: 'CLPR_Connectors',
-            component: CLPR_Connectors,
-            props: true,
-            meta: {
-                tabLabel: "Connectors"
-            }
-        },
-        {
-            // Not a tab: replaces the content of the Connectors tab
-            path: 'connectors/:channelId/:connectorId',
+            // Not a tab: replaces the content of the Channels tab. A connector is nested under its channel.
+            path: 'channel/:channelId/connector/:connectorId',
             name: 'CLPR_ConnectorDetails',
             component: CLPR_ConnectorDetails,
-            props: true,
+            props: true
+        },
+        {
+            // Not a tab: replaces the content of the Channels tab. The route carries the timestamp the message
+            // is queried by.
+            path: 'channel/:channelId/message/:timestamp/:messageId',
+            name: 'CLPR_MessageDetails',
+            component: CLPR_MessageDetails,
+            props: true
         },
         {
             path: 'configuration',

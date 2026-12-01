@@ -40,6 +40,9 @@
           <template #name>State</template>
           <template #value>
             <ClprConnectorStateLabel :connector="connector"/>
+            <span v-if="connector.status === ClprConnectorStatus.DELETED" class="h-is-secondary-text">
+              {{ connector.stake_recipient_id ? " stake returned to " + connector.stake_recipient_id : " no stake recipient recorded" }}
+            </span>
           </template>
         </Property>
         <Property id="created" full-width>
@@ -48,12 +51,19 @@
             <TimestampValue :show-none="true" :timestamp="connector.created_timestamp"/>
           </template>
         </Property>
-        <Property id="stakeRecipient" full-width>
-          <template #name>Stake Recipient</template>
+        <Property id="lastChanged" full-width>
+          <template #name>Last Changed</template>
           <template #value>
-            <AccountLink :account-id="connector.stake_recipient_id"/>
+            <TimestampValue :show-none="true" :timestamp="connector.timestamp.from"/>
           </template>
         </Property>
+      </template>
+      <template v-if="connector.status === ClprConnectorStatus.DELETED" #footer>
+        <div class="note">
+          This connector was deleted: the page shows the record kept by the mirror node. A ban deletes the connector
+          without any stake recipient, whereas a voluntary deregistration records one. The ban time is the time of
+          the last change, and the bundle which caused it is the CLPR Submit Bundle transaction at that timestamp.
+        </div>
       </template>
     </DashboardCardV2>
 
@@ -65,42 +75,49 @@
         <Property id="lockedStake" full-width>
           <template #name>Locked Stake</template>
           <template #value>
-            <HbarAmount :amount="stake" :decimals="2"/>
-            <span class="h-is-secondary-text"> minimum {{ formatHbar(CLPR_ECONOMICS.minLockedStake) }}</span>
-            <ClprBar
-                :value="stake"
-                :max="CLPR_ECONOMICS.minLockedStake * 2"
-                :level="stake < CLPR_ECONOMICS.minLockedStake ? 'bad' : ''"
-            />
+            <HbarAmount :amount="Number(connector.locked_stake)" :decimals="2"/>
+          </template>
+        </Property>
+        <Property id="spendableBalance" full-width>
+          <template #name>Spendable Balance</template>
+          <template #value>
+            <ClprContractBalance :contract-id="connector.connector_contract_id"/>
+            <div class="h-is-secondary-text">connector contract balance</div>
           </template>
         </Property>
         <Property id="slashCount" full-width>
           <template #name>Slashes</template>
           <template #value>
             <PlainAmount :amount="connector.slash_count"/>
-            <span class="h-is-secondary-text">
-              ban at {{ CLPR_ECONOMICS.slashBanThreshold }} · next penalty {{ formatHbar(getNextPenalty(connector.slash_count)) }}
-            </span>
-            <ClprBar
-                :value="connector.slash_count"
-                :max="CLPR_ECONOMICS.slashBanThreshold"
-                :level="connector.slash_count >= CLPR_ECONOMICS.slashBanThreshold - 1 ? 'bad' : connector.slash_count ? 'warn' : ''"
-            />
           </template>
         </Property>
         <Property id="inFlight" full-width>
           <template #name>In-flight Messages</template>
           <template #value>
             <PlainAmount :amount="connector.in_flight_message_count"/>
-            <span class="h-is-secondary-text"> quota {{ quota.toLocaleString() }}</span>
-            <ClprBar :value="connector.in_flight_message_count" :max="quota" level="info"/>
+            <a
+                v-if="connector.status === ClprConnectorStatus.ACTIVE && connector.in_flight_message_count"
+                class="show-unacknowledged"
+                href="#"
+                @click.prevent="emit('showUnacknowledged')"
+            >
+              show the unacknowledged messages
+            </a>
+          </template>
+        </Property>
+        <Property id="recentMessages" full-width>
+          <template #name>Messages, last 7 days</template>
+          <template #value>
+            <PlainAmount :amount="recentMessageCount"/>
+            <div class="h-is-secondary-text">data messages sent through this connector</div>
           </template>
         </Property>
       </template>
       <template #footer>
         <div class="note">
-          Each bar compares this connector with the economic configuration in force. In-flight messages are what
-          blocks a clean deregistration. A connector that reaches the slash ban threshold is deleted.
+          Spendable balance is the leading indicator of CONNECTOR_UNDERFUNDED, and in-flight messages block a clean
+          deregistration. These are current values only: the mirror node does not publish the thresholds they would
+          be compared with. The 7-day message count is computed by the Explorer from the channel's messages.
         </div>
       </template>
     </DashboardCardV2>
@@ -124,11 +141,10 @@ import PlainAmount from "@/components/values/PlainAmount.vue";
 import TimestampValue from "@/components/values/TimestampValue.vue";
 import AccountLink from "@/components/values/link/AccountLink.vue";
 import ClprChannelLink from "@/components/clpr/ClprChannelLink.vue";
-import ClprBar from "@/components/clpr/ClprBar.vue";
 import ClprConnectorStateLabel from "@/components/clpr/ClprConnectorStateLabel.vue";
-import {CLPR_ECONOMICS, getConnectorQuota, getNextPenalty} from "@/components/clpr/ClprEconomics.ts";
-import {CLPR_MOCK_LEDGER_CONFIGURATION} from "@/components/clpr/ClprMockData.ts";
-import {ClprConnector} from "@/schemas/MirrorNodeSchemas.ts";
+import ClprContractBalance from "@/components/clpr/ClprContractBalance.vue";
+import {CLPR_MOCK_NOW_SECONDS, getClprMockMessages} from "@/components/clpr/ClprMockData.ts";
+import {ClprConnector, ClprConnectorStatus} from "@/schemas/MirrorNodeSchemas.ts";
 
 const props = defineProps({
   connector: {
@@ -137,14 +153,12 @@ const props = defineProps({
   }
 })
 
+const emit = defineEmits<{ showUnacknowledged: [] }>()
 
-const stake = computed(() => Number(props.connector.locked_stake))
-
-// The quota is a share of the max queue depth of the ledger configuration
-// (mock for now, to be replaced by GET /api/v1/clpr/configuration)
-const quota = getConnectorQuota(CLPR_MOCK_LEDGER_CONFIGURATION.throttles.max_queue_depth ?? 0)
-
-const formatHbar = (tinybars: number): string => (tinybars / 100_000_000).toLocaleString() + " ℏ"
+// Static mockup data, to be replaced by a query of the channel's messages (connector.id filter, 7-day window)
+const recentMessageCount = computed(() => getClprMockMessages(
+    props.connector.channel_id,
+    String(CLPR_MOCK_NOW_SECONDS - 7 * 86400)).filter(m => m.connector_id === props.connector.connector_id).length)
 
 </script>
 
@@ -167,6 +181,11 @@ div.top-cards {
     gap: 16px;
     grid-template-columns: 2fr 1fr;
   }
+}
+
+a.show-unacknowledged {
+  display: block;
+  font-size: 12px;
 }
 
 div.note {

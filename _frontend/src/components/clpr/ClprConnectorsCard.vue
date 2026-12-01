@@ -10,17 +10,13 @@
     <template #title>
       Connectors
     </template>
-    <template v-if="slots['channel-filter'] || props.stateFilter" #right-control>
-      <div class="filters">
-        <slot name="channel-filter"/>
-        <SelectView v-if="props.stateFilter" v-model="selectedState" :small="true" data-cy="select-state">
-          <option value="">STATES: ALL</option>
-          <option v-for="st in Object.values(ClprConnectorState)" :key="st" :value="st">{{ st }}</option>
-        </SelectView>
-      </div>
+    <template #right-control>
+      <SelectView v-model="selectedStatus" :small="true" data-cy="select-status">
+        <option v-for="st in STATUSES" :key="st" :value="st">STATUS: {{ st }}</option>
+      </SelectView>
     </template>
     <template #content>
-      <ClprConnectorTable :connectors="connectors"/>
+      <ClprConnectorTable :connectors="connectors" :status="selectedStatus"/>
     </template>
   </DashboardCardV2>
 
@@ -32,32 +28,26 @@
 
 <script setup lang="ts">
 
-import {computed, ref, useSlots} from "vue";
+import {computed, ref} from "vue";
 import DashboardCardV2 from "@/components/DashboardCardV2.vue";
 import SelectView from "@/elements/SelectView.vue";
-import {ClprConnectorState, getConnectorState} from "@/components/clpr/ClprEconomics.ts";
 import ClprConnectorTable from "@/components/clpr/ClprConnectorTable.vue";
-import {getClprMockConnectorRows} from "@/components/clpr/ClprMockData.ts";
+import {getClprMockConnectors} from "@/components/clpr/ClprMockData.ts";
+import {ClprConnectorStatus} from "@/schemas/MirrorNodeSchemas.ts";
 
-// Connectors of one channel. The channel selection, if any, is up to the parent (see channel-filter slot).
+// Connectors of one channel, filtered by status (ACTIVE by default)
 const props = defineProps({
   channelId: {
     type: String,
     required: true
-  },
-  stateFilter: {
-    type: Boolean,
-    default: false
   }
 })
 
-const slots = useSlots()
+const STATUSES = [ClprConnectorStatus.ACTIVE, ClprConnectorStatus.PENDING, ClprConnectorStatus.DELETED]
+const selectedStatus = ref<ClprConnectorStatus>(ClprConnectorStatus.ACTIVE)
 
-// Static mockup data, to be replaced by a call to GET /api/v1/clpr/channels/{channelId}/connectors, which returns
-// the pending connectors as well as the completed ones
-const selectedState = ref<string>("")
-const connectors = computed(() => getClprMockConnectorRows(props.channelId)
-    .filter(c => selectedState.value === "" || getConnectorState(c) === selectedState.value))
+// Static mockup data, to be replaced by a call to GET /api/v1/clpr/channels/{channelId}/connectors?status=eq:{status}
+const connectors = computed(() => getClprMockConnectors(props.channelId, selectedStatus.value))
 
 </script>
 
@@ -66,11 +56,5 @@ const connectors = computed(() => getClprMockConnectorRows(props.channelId)
 <!-- --------------------------------------------------------------------------------------------------------------- -->
 
 <style scoped>
-
-div.filters {
-  align-items: center;
-  display: flex;
-  gap: 8px;
-}
 
 </style>

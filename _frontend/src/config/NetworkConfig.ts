@@ -83,6 +83,7 @@ export class NetworkEntry {
         const enableStaking = fetchBoolean(obj, "enableStaking") ?? false
         const enableExpiry = fetchBoolean(obj, "enableExpiry") ?? false
         const enableMarket = fetchBoolean(obj, "enableMarket") ?? false
+        const enableClpr = fetchBoolean(obj, "enableClpr") ?? false
         const popularTokenIndexURL = fetchURL(obj, "popularTokenIndexURL")
         const erc20IndexURL = fetchURL(obj, "erc20IndexURL")
         const erc721IndexURL = fetchURL(obj, "erc721IndexURL")
@@ -119,6 +120,7 @@ export class NetworkEntry {
             enableStaking,
             enableExpiry,
             enableMarket,
+            enableClpr,
             popularTokenIndexURL,
             erc20IndexURL,
             erc721IndexURL,
@@ -147,6 +149,8 @@ export class NetworkEntry {
         public readonly enableExpiry: boolean,
         // When set to 'true', this variable will enable the market dashboard
         public readonly enableMarket: boolean,
+        // When set to 'true', this variable will enable the CLPR (Cross Ledger Protocol) tab and pages
+        public readonly enableClpr: boolean,
         // The URL of the popular token index
         public readonly popularTokenIndexURL: string | null,
         // The URL of the ERC20 contract index
@@ -181,6 +185,7 @@ export class NetworkConfig {
             enableStaking: true,
             enableExpiry: true,
             enableMarket: true,
+            enableClpr: true,
             erc20IndexURL: "mainnet/erc-20.json",
             erc721IndexURL: "mainnet/erc-721.json",
             erc1155IndexURL: "mainnet/erc-1155.json",
@@ -204,6 +209,7 @@ export class NetworkConfig {
             enableStaking: true,
             enableExpiry: true,
             enableMarket: false,
+            enableClpr: true,
             sourcifySetup: SourcifySetup.parse({
                 activate: true,
                 repoURL: "",
@@ -224,6 +230,7 @@ export class NetworkConfig {
             enableStaking: true,
             enableExpiry: true,
             enableMarket: false,
+            enableClpr: true,
             sourcifySetup: SourcifySetup.parse({
                 activate: true,
                 repoURL: "",

@@ -66,6 +66,12 @@
           <StringValue :string-value="transaction?.result"/>
         </template>
       </Property>
+      <Property v-if="isCompletedChannel" id="clprChannel">
+        <template #name>CLPR Channel</template>
+        <template #value>
+          <ClprCompletedChannelLink :consensus-timestamp="transaction!.consensus_timestamp!"/>
+        </template>
+      </Property>
       <Property v-if="scheduledTransaction" id="scheduledTransaction">
         <template #name>Scheduled Transaction</template>
         <template #value>
@@ -345,6 +351,7 @@ import HexaValue from "@/components/values/HexaValue.vue";
 import ArrowLink from "@/components/ArrowLink.vue";
 import {ScheduleByIdCache} from "@/utils/cache/ScheduleByIdCache.ts";
 import TransactionLink from "@/components/values/TransactionLink.vue";
+import ClprCompletedChannelLink from "@/components/clpr/ClprCompletedChannelLink.vue";
 import KeyValue from "@/components/values/KeyValue.vue";
 import {HbarPriceCache} from "@/utils/cache/HbarPriceCache.ts";
 import {cryptoRateToPrice} from "@/schemas/MirrorNodeUtils.ts";
@@ -527,6 +534,12 @@ const systemContract = transactionAnalyzer.systemContract
 const maxFee = transactionAnalyzer.maxFee
 const decodedHash = transactionAnalyzer.decodedHash
 const transactionType = transactionAnalyzer.transactionType
+
+// Cross-link to the channel created by a successful ClprCompleteChannel transaction
+const isCompletedChannel = computed(() =>
+    transactionType.value === TransactionType.CLPRCOMPLETECHANNEL
+    && transaction.value?.result === "SUCCESS"
+    && transaction.value?.consensus_timestamp !== undefined)
 const transactionSucceeded = transactionAnalyzer.hasSucceeded
 const senderAccount = transactionAnalyzer.senderAccount
 const blockNumber = transactionAnalyzer.blockNumber

@@ -5,7 +5,8 @@
 <!-- --------------------------------------------------------------------------------------------------------------- -->
 
 <template>
-  <ClprPill :label="props.health" :level="level"/>
+  <ClprChannelLink v-if="channel" :channel-id="channel.channel_id"/>
+  <span v-else class="h-is-low-contrast">None</span>
 </template>
 
 <!-- --------------------------------------------------------------------------------------------------------------- -->
@@ -14,30 +15,22 @@
 
 <script setup lang="ts">
 
-import {computed, PropType} from "vue";
-import ClprPill, {ClprPillLevel} from "@/components/clpr/ClprPill.vue";
-import {ClprChannelHealth} from "@/components/clpr/ClprHealth.ts";
+import {computed} from "vue";
+import ClprChannelLink from "@/components/clpr/ClprChannelLink.vue";
+import {getClprMockChannelByCreatedTimestamp} from "@/components/clpr/ClprMockData.ts";
 
+// Cross-link from the details of a successful ClprCompleteChannel transaction to the channel it created. The
+// creation timestamp of a channel is the consensus timestamp of its completion transaction, so the channel is found
+// with GET /api/v1/clpr/channels?timestamp=eq:{consensusTimestamp} (at most one channel). There is none after a
+// reactivation of the channel, which replaces its creation timestamp. Mock data for now.
 const props = defineProps({
-  health: {
-    type: String as PropType<ClprChannelHealth>,
+  consensusTimestamp: {
+    type: String,
     required: true
   }
 })
 
-const level = computed<ClprPillLevel>(() => {
-  switch (props.health) {
-    case ClprChannelHealth.HEALTHY:
-      return "success"
-    case ClprChannelHealth.STALE:
-    case ClprChannelHealth.CLOSING:
-      return "warn"
-    case ClprChannelHealth.PAUSED:
-      return "error"
-    default:
-      return "default"
-  }
-})
+const channel = computed(() => getClprMockChannelByCreatedTimestamp(props.consensusTimestamp))
 
 </script>
 

@@ -6,11 +6,18 @@
 
 <template>
 
-  <ClprOverviewStatsCard/>
+  <div class="header-blurb h-is-secondary-text">
+    Cross Ledger Protocol on this network: which networks it is connected to, how healthy those connections are, and
+    how much traffic they carry.
+  </div>
 
-  <ClprChannelStatusCard/>
+  <ClprSearchCard/>
 
-  <ClprAttentionCard/>
+  <ClprEcosystemCard/>
+
+  <ClprConnectedNetworksCard/>
+
+  <ClprNetworkHealthCard/>
 
 </template>
 
@@ -20,9 +27,10 @@
 
 <script setup lang="ts">
 
-import ClprOverviewStatsCard from "@/components/clpr/ClprOverviewStatsCard.vue";
-import ClprChannelStatusCard from "@/components/clpr/ClprChannelStatusCard.vue";
-import ClprAttentionCard from "@/components/clpr/ClprAttentionCard.vue";
+import ClprSearchCard from "@/components/clpr/ClprSearchCard.vue";
+import ClprEcosystemCard from "@/components/clpr/ClprEcosystemCard.vue";
+import ClprConnectedNetworksCard from "@/components/clpr/ClprConnectedNetworksCard.vue";
+import ClprNetworkHealthCard from "@/components/clpr/ClprNetworkHealthCard.vue";
 
 defineProps({
   network: String

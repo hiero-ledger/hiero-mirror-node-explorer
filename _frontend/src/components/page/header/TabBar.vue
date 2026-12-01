@@ -15,6 +15,9 @@
              :target-route="routeManager.makeRouteToTokens()"/>
     <TabItem :tabId="TabId.Topics"
              :target-route="routeManager.makeRouteToTopics()"/>
+    <TabItem v-if="enableClpr"
+             :tabId="TabId.CLPR"
+             :target-route="routeManager.makeRouteToClpr()"/>
     <TabItem :tabId="TabId.Contracts"
              :target-route="routeManager.makeRouteToContracts()"/>
     <TabItem :tabId="TabId.Accounts"
@@ -29,8 +32,6 @@
     <TabItem v-if="showMetrics"
              :tabId="TabId.Metrics"
              :target-route="routeManager.makeRouteToMetrics()"/>
-    <TabItem :tabId="TabId.CLPR"
-             :target-route="routeManager.makeRouteToClpr()"/>
   </div>
 </template>
 
@@ -53,6 +54,7 @@ const props = defineProps({
 })
 
 const enableStaking = routeManager.enableStaking
+const enableClpr = routeManager.enableClpr
 const showMetrics = computed(() => routeManager.hgraphURL.value !== null)
 
 </script>

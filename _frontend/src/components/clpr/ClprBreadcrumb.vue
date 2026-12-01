@@ -5,8 +5,12 @@
 <!-- --------------------------------------------------------------------------------------------------------------- -->
 
 <template>
-  <div class="bar">
-    <div :class="['fill', props.level]" :style="{width: percent + '%'}"/>
+  <div class="crumbs">
+    <template v-for="(item, i) in props.items" :key="i">
+      <span v-if="i > 0" class="separator">›</span>
+      <router-link v-if="item.route" :to="item.route">{{ item.label }}</router-link>
+      <span v-else>{{ item.label }}</span>
+    </template>
   </div>
 </template>
 
@@ -16,24 +20,20 @@
 
 <script setup lang="ts">
 
-import {computed, PropType} from "vue";
+import {PropType} from "vue";
+import {RouteLocationRaw} from "vue-router";
+
+export interface ClprCrumb {
+  label: string
+  route?: RouteLocationRaw // the current page has none
+}
 
 const props = defineProps({
-  value: {
-    type: Number,
+  items: {
+    type: Array as PropType<ClprCrumb[]>,
     required: true
-  },
-  max: {
-    type: Number,
-    required: true
-  },
-  level: {
-    type: String as PropType<"" | "info" | "warn" | "bad">,
-    default: ""
   }
 })
-
-const percent = computed(() => props.max > 0 ? Math.max(0, Math.min(100, props.value / props.max * 100)) : 0)
 
 </script>
 
@@ -43,30 +43,14 @@ const percent = computed(() => props.max > 0 ? Math.max(0, Math.min(100, props.v
 
 <style scoped>
 
-div.bar {
-  background-color: var(--table-border, rgba(128, 128, 128, 0.25));
-  border-radius: 2px;
-  height: 4px;
-  margin-top: 4px;
-  min-width: 60px;
-  overflow: hidden;
+div.crumbs {
+  color: var(--text-secondary);
+  font-size: 12px;
+  margin: 8px 0;
 }
 
-div.fill {
-  background-color: var(--text-success);
-  height: 100%;
-}
-
-div.fill.info {
-  background-color: var(--text-secondary);
-}
-
-div.fill.warn {
-  background-color: #d98200;
-}
-
-div.fill.bad {
-  background-color: var(--text-error);
+span.separator {
+  margin: 0 6px;
 }
 
 </style>

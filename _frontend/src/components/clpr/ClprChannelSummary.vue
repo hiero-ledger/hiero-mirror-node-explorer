@@ -20,43 +20,30 @@
       <Property id="chainId" full-width>
         <template #name>Peer Chain ID</template>
         <template #value>
-          <StringValue :string-value="channel.chain_id"/>
+          <router-link v-if="channel.chain_id" :to="routeManager.makeRouteToClprPeerChain(channel.chain_id)">
+            {{ channel.chain_id }}
+          </router-link>
         </template>
       </Property>
       <Property id="status" full-width>
         <template #name>Status</template>
         <template #value>
           <ClprChannelStatusLabel :status="channel.status"/>
-        </template>
-      </Property>
-      <Property id="lastUpdated" full-width>
-        <template #name>Last Status or Anchor Change</template>
-        <template #value>
+          <span class="h-is-secondary-text"> since </span>
           <TimestampValue :show-none="true" :timestamp="channel.timestamp?.from"/>
         </template>
       </Property>
       <Property id="verifier" full-width>
-        <template #name>Verifier</template>
+        <template #name>Verifier Contract</template>
         <template #value>
-          <StringValue :string-value="channel.verifier_contract_id"/>
-        </template>
-      </Property>
-      <Property id="verifierFingerprint" full-width>
-        <template #name>Verifier Fingerprint</template>
-        <template #value>
-          <HexaValue :byte-string="channel.verifier_fingerprint" :show-none="true"/>
+          <AccountLink v-if="channel.verifier_contract_id" :account-id="channel.verifier_contract_id"/>
+          <span v-else class="h-is-low-contrast">None recorded</span>
         </template>
       </Property>
       <Property id="trustAnchor" full-width>
         <template #name>Trust Anchor</template>
         <template #value>
-          <HexaValue :byte-string="channel.trust_anchor_id" :show-none="true"/>
-        </template>
-      </Property>
-      <Property id="ownershipCommitment" full-width>
-        <template #name>Ownership Commitment</template>
-        <template #value>
-          <HexaValue :byte-string="channel.ownership_commitment" :show-none="true"/>
+          <HexaValue :byte-string="channel.trust_anchor" :show-none="true"/>
         </template>
       </Property>
       <Property id="created" full-width>
@@ -89,7 +76,7 @@
         <Property id="backlog" :full-width="!sideBySide">
           <template #name>Outbound Backlog</template>
           <template #value>
-            <PlainAmount :amount="backlog"/>
+            <PlainAmount :amount="backlog ?? undefined"/>
           </template>
         </Property>
         <Property id="receivedMessageId" :full-width="!sideBySide">
@@ -102,8 +89,8 @@
       </template>
       <template #footer>
         <div class="note">
-          Backlog = next message ID − 1 − acknowledged through. A backlog that keeps growing while the channel is ACTIVE
-          means the peer has stopped acknowledging.
+          Outbound backlog = next message ID − 1 − acknowledged through. A backlog that keeps growing while the channel
+          is ACTIVE suggests the peer has stopped acknowledging.
         </div>
       </template>
     </DashboardCardV2>
@@ -113,13 +100,14 @@
         Peer
       </template>
       <template #content>
-        <Property id="peerExplorer" :full-width="!sideBySide">
-          <template #name>Peer Explorer</template>
+        <Property id="throttles" :full-width="!sideBySide">
+          <template #name>Peer Throttles</template>
           <template #value>
-            <a v-if="peerExplorerURL" :href="peerExplorerURL" target="_blank" rel="noopener">
-              {{ peerExplorerURL }}
-            </a>
-            <span v-else class="h-is-low-contrast">None</span>
+            <template v-if="throttleLine">{{ throttleLine }}</template>
+            <template v-else>
+              <span class="h-is-low-contrast">Not yet received</span>
+              <div class="h-is-secondary-text">the peer has not sent its first configuration update</div>
+            </template>
           </template>
         </Property>
         <Property id="manifest" :full-width="!sideBySide">
@@ -137,27 +125,12 @@
             <span v-else class="h-is-low-contrast">None</span>
           </template>
         </Property>
-        <Property id="throttles" :full-width="!sideBySide">
-          <template #name>Peer Throttles</template>
-          <template #value>
-            <template v-if="throttleLines.length">
-              <div v-for="line in throttleLines" :key="line">{{ line }}</div>
-            </template>
-            <span v-else class="h-is-low-contrast">None</span>
-          </template>
-        </Property>
-        <Property id="lastConfig" :full-width="!sideBySide">
-          <template #name>Last Config Update</template>
-          <template #value>
-            <TimestampValue :show-none="true" :timestamp="channel.last_config_timestamp"/>
-          </template>
-        </Property>
-        <Property id="peerConfig" :full-width="!sideBySide">
-          <template #name>Config Acknowledged by Peer</template>
-          <template #value>
-            <TimestampValue :show-none="true" :timestamp="channel.peer_config_timestamp"/>
-          </template>
-        </Property>
+      </template>
+      <template #footer>
+        <div class="note">
+          What this ledger knows about the other side: the limits the peer asked it to respect when sending, and the
+          peer's endpoints.
+        </div>
       </template>
     </DashboardCardV2>
   </div>
@@ -167,10 +140,16 @@
       Closing Progress
     </template>
     <template #content>
+      <Property id="closingSince" full-width>
+        <template #name>Status Since</template>
+        <template #value>
+          <TimestampValue :show-none="true" :timestamp="channel.timestamp?.from"/>
+        </template>
+      </Property>
       <Property id="outboundLeft" full-width>
         <template #name>Outbound Messages Left</template>
         <template #value>
-          <PlainAmount :amount="backlog"/>
+          <PlainAmount :amount="backlog ?? undefined"/>
         </template>
       </Property>
     </template>
@@ -193,13 +172,15 @@
 import {computed, inject, PropType} from "vue";
 import DashboardCardV2 from "@/components/DashboardCardV2.vue";
 import Property from "@/components/Property.vue";
-import ClprChannelStatusLabel from "@/components/clpr/ClprChannelStatusLabel.vue";
 import HexaValue from "@/components/values/HexaValue.vue";
 import PlainAmount from "@/components/values/PlainAmount.vue";
-import StringValue from "@/components/values/StringValue.vue";
 import TimestampValue from "@/components/values/TimestampValue.vue";
-import {getPeerExplorerURL} from "@/components/clpr/ClprPeerExplorers.ts";
+import AccountLink from "@/components/values/link/AccountLink.vue";
+import ClprChannelStatusLabel from "@/components/clpr/ClprChannelStatusLabel.vue";
+import {getChannelBacklog} from "@/components/clpr/ClprDerived.ts";
+import {formatBytes} from "@/components/clpr/ClprUtils.ts";
 import {ClprChannel, ClprChannelStatus} from "@/schemas/MirrorNodeSchemas.ts";
+import {routeManager} from "@/utils/RouteManager.ts";
 
 const props = defineProps({
   channel: {
@@ -211,24 +192,22 @@ const props = defineProps({
 // The Queues and Peer cards are displayed side by side on extra large screens: the label column is then wider
 const sideBySide = inject('isXLargeScreen', false)
 
-const peerExplorerURL = computed(() => getPeerExplorerURL(props.channel.chain_id))
-
-// Messages sent by this ledger and not yet acknowledged by the peer
-const backlog = computed(() =>
-    props.channel.next_message_id !== null && props.channel.acked_message_id !== null
-        ? props.channel.next_message_id - 1 - props.channel.acked_message_id
-        : undefined)
+const backlog = computed(() => getChannelBacklog(props.channel))
 
 const isClosing = computed(() =>
     props.channel.status === ClprChannelStatus.CLOSING || props.channel.status === ClprChannelStatus.DRAINED)
 
-const throttleLines = computed(() => {
+const throttleLine = computed(() => {
   const t = props.channel.peer_throttles
-  const result: string[] = []
+  let result: string | null = null
   if (t !== null) {
-    if (t.max_messages_per_bundle !== null) result.push(t.max_messages_per_bundle.toLocaleString() + " messages per bundle")
-    if (t.max_message_payload_bytes !== null) result.push(t.max_message_payload_bytes.toLocaleString() + " bytes per payload")
-    if (t.max_gas_per_message !== null) result.push(t.max_gas_per_message.toLocaleString() + " gas per message")
+    const parts: string[] = []
+    if (t.max_messages_per_bundle !== null) parts.push(t.max_messages_per_bundle.toLocaleString() + " msgs/bundle")
+    if (t.max_message_payload_bytes !== null) parts.push(formatBytes(t.max_message_payload_bytes) + " payload")
+    if (t.max_gas_per_message !== null) parts.push(t.max_gas_per_message.toLocaleString() + " gas")
+    if (t.max_queue_depth !== null) parts.push("queue depth " + t.max_queue_depth.toLocaleString())
+    if (t.max_sync_bytes !== null) parts.push(formatBytes(t.max_sync_bytes) + " sync")
+    result = parts.length ? parts.join(" · ") : null
   }
   return result
 })

@@ -5,18 +5,8 @@
 <!-- --------------------------------------------------------------------------------------------------------------- -->
 
 <template>
-
-  <ClprConnectorsCard :channel-id="selectedChannelId" :state-filter="true">
-    <template #channel-filter>
-      <span class="filter-label">CHANNEL:</span>
-      <SelectView v-model="selectedChannelId" :small="true" data-cy="select-channel">
-        <option v-for="c in CLPR_MOCK_COMPLETED_CHANNELS" :key="c.channel_id!" :value="c.channel_id!">
-          {{ makeChannelLabel(c) }}
-        </option>
-      </SelectView>
-    </template>
-  </ClprConnectorsCard>
-
+  <HbarAmount v-if="balance !== null" :amount="balance" :decimals="2"/>
+  <span v-else class="h-is-low-contrast">None</span>
 </template>
 
 <!-- --------------------------------------------------------------------------------------------------------------- -->
@@ -25,20 +15,20 @@
 
 <script setup lang="ts">
 
-import {ref} from "vue";
-import SelectView from "@/elements/SelectView.vue";
-import {shortenHex} from "@/components/clpr/ClprUtils.ts";
-import ClprConnectorsCard from "@/components/clpr/ClprConnectorsCard.vue";
-import {CLPR_MOCK_COMPLETED_CHANNELS} from "@/components/clpr/ClprMockData.ts";
-import {ClprChannel} from "@/schemas/MirrorNodeSchemas.ts";
+import {computed} from "vue";
+import HbarAmount from "@/components/values/HbarAmount.vue";
+import {getClprMockContractBalance} from "@/components/clpr/ClprMockData.ts";
 
-defineProps({
-  network: String
+// Spendable balance of a connector: the balance of its connector contract, from the existing accounts API (one lookup
+// per displayed connector). Mock data for now.
+const props = defineProps({
+  contractId: {
+    type: String,
+    required: true
+  }
 })
 
-const selectedChannelId = ref<string>(CLPR_MOCK_COMPLETED_CHANNELS[0].channel_id!)
-
-const makeChannelLabel = (c: ClprChannel): string => c.chain_id + " · " + shortenHex(c.channel_id!)
+const balance = computed(() => getClprMockContractBalance(props.contractId))
 
 </script>
 
@@ -47,10 +37,5 @@ const makeChannelLabel = (c: ClprChannel): string => c.chain_id + " · " + short
 <!-- --------------------------------------------------------------------------------------------------------------- -->
 
 <style scoped>
-
-span.filter-label {
-  color: var(--text-secondary);
-  font-size: 10px;
-}
 
 </style>

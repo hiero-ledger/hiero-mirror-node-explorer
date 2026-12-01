@@ -6,10 +6,11 @@
 
 <template>
 
-  <div class="h-side-by-side-content">
-    <ClprLedgerConfigurationCard/>
-    <ClprEconomicConfigurationCard/>
+  <div class="header-blurb h-is-secondary-text">
+    This ledger's CLPR configuration as peers see it, and the endpoints peers deliver bundles through.
   </div>
+
+  <ClprLedgerConfigurationCard/>
 
   <ClprEndpointManifestCard/>
 
@@ -22,7 +23,6 @@
 <script setup lang="ts">
 
 import ClprLedgerConfigurationCard from "@/components/clpr/ClprLedgerConfigurationCard.vue";
-import ClprEconomicConfigurationCard from "@/components/clpr/ClprEconomicConfigurationCard.vue";
 import ClprEndpointManifestCard from "@/components/clpr/ClprEndpointManifestCard.vue";
 
 defineProps({

@@ -24,7 +24,7 @@
         <ClprHexLabel :value="props.row.channel_id"/>
       </o-table-column>
 
-      <o-table-column v-slot="props" field="chain_id" label="PEER CHAIN">
+      <o-table-column v-if="!props.hideChain" v-slot="props" field="chain_id" label="PEER CHAIN">
         <StringValue :string-value="props.row.chain_id"/>
       </o-table-column>
 
@@ -32,7 +32,7 @@
         <ClprChannelStatusLabel :status="props.row.status"/>
       </o-table-column>
 
-      <o-table-column v-slot="props" field="verifier_contract_id" label="VERIFIER">
+      <o-table-column v-slot="props" field="verifier_contract_id" label="VERIFIER CONTRACT">
         <StringValue :string-value="props.row.verifier_contract_id"/>
       </o-table-column>
 
@@ -40,7 +40,7 @@
         <PlainAmount :amount="makeBacklog(props.row)"/>
       </o-table-column>
 
-      <o-table-column v-slot="props" field="ownership_commitment" label="OWNERSHIP COMMITMENT">
+      <o-table-column v-if="!props.hideCommitment" v-slot="props" field="ownership_commitment" label="OWNERSHIP COMMITMENT">
         <ClprHexLabel :value="props.row.ownership_commitment"/>
       </o-table-column>
 
@@ -83,6 +83,15 @@ const props = defineProps({
   channels: {
     type: Array as PropType<ClprChannel[]>,
     required: true
+  },
+  // Columns which are not meaningful in some contexts (the channels of a peer chain, completed channels only)
+  hideChain: {
+    type: Boolean,
+    default: false
+  },
+  hideCommitment: {
+    type: Boolean,
+    default: false
   }
 })
 

@@ -17,3 +17,21 @@ export const CLPR_STATIC_ROW_CLASS = "clpr-static-row"
 export function clprRowClass(clickable: boolean): string {
     return clickable ? "" : CLPR_STATIC_ROW_CLASS
 }
+
+// Size in bytes of the payload of a message: the length of its 0x-prefixed hex message_data
+export function getMessageSize(message: { message_data: string | null }): number | null {
+    return message.message_data !== null ? Math.max(message.message_data.length - 2, 0) / 2 : null
+}
+
+// "32 KB", "4 MB"...
+export function formatBytes(bytes: number): string {
+    let result: string
+    if (bytes >= 1024 * 1024) {
+        result = (bytes / (1024 * 1024)).toLocaleString() + " MB"
+    } else if (bytes >= 1024) {
+        result = (bytes / 1024).toLocaleString() + " KB"
+    } else {
+        result = bytes.toLocaleString() + " B"
+    }
+    return result
+}

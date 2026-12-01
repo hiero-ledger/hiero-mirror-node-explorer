@@ -32,7 +32,7 @@
 
 <script setup lang="ts">
 
-import {computed} from "vue";
+import {computed, watchEffect} from "vue";
 import PageFrameV2 from "@/components/page/PageFrameV2.vue";
 import Tabs from "@/components/Tabs.vue";
 import {routeManager} from "@/utils/RouteManager.ts";
@@ -44,12 +44,23 @@ defineProps({
 const tabIds = routeManager.clprOperator.tabIds
 const tabLabels = routeManager.clprOperator.tabLabels
 
-// Details pages are displayed in place of the content of their parent tab, which stays the selected tab
+// The sub-tabs and details pages of the Channels tab are displayed in its place: it stays the selected tab
+const CHANNELS_TAB = "CLPR_Channels"
 const DETAILS_PARENT_TABS: Record<string, string> = {
-  CLPR_MessageDetails: "CLPR_Messages",
-  CLPR_ChannelDetails: "CLPR_Channels",
-  CLPR_ConnectorDetails: "CLPR_Connectors",
+  CLPR_ChannelsByChain: CHANNELS_TAB,
+  CLPR_ChannelsPending: CHANNELS_TAB,
+  CLPR_PeerChain: CHANNELS_TAB,
+  CLPR_ChannelDetails: CHANNELS_TAB,
+  CLPR_ConnectorDetails: CHANNELS_TAB,
+  CLPR_MessageDetails: CHANNELS_TAB,
 }
+
+// CLPR is not available on the networks where it is not enabled
+watchEffect(() => {
+  if (!routeManager.enableClpr.value) {
+    routeManager.router.replace(routeManager.makeRouteToPageNotFound())
+  }
+})
 
 const selectedTabId = computed(() => {
   const id = routeManager.clprOperator.selectedTabId.value

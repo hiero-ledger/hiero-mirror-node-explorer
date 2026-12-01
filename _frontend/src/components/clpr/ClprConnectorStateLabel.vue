@@ -17,7 +17,7 @@
 import {computed, PropType} from "vue";
 import ClprPill, {ClprPillLevel} from "@/components/clpr/ClprPill.vue";
 import {ClprConnectorRow} from "@/schemas/MirrorNodeSchemas.ts";
-import {ClprConnectorState, getConnectorState} from "@/components/clpr/ClprEconomics.ts";
+import {ClprConnectorState, getConnectorState} from "@/components/clpr/ClprDerived.ts";
 
 const props = defineProps({
   connector: {
@@ -30,11 +30,8 @@ const state = computed(() => getConnectorState(props.connector))
 
 const level = computed<ClprPillLevel>(() => {
   switch (state.value) {
-    case ClprConnectorState.HEALTHY:
+    case ClprConnectorState.ACTIVE:
       return "success"
-    case ClprConnectorState.LOW_STAKE:
-      return "warn"
-    case ClprConnectorState.NEAR_BAN:
     case ClprConnectorState.BANNED:
       return "error"
     default:
