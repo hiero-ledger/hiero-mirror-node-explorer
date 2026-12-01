@@ -5,15 +5,15 @@
 <!-- --------------------------------------------------------------------------------------------------------------- -->
 
 <template>
-  <div v-if="isCopyOnClick"
+  <div v-if="enableCopy && contentToCopy"
        class="shy-scope hoverable copy-on-click"
        role="button"
        tabindex="0"
        title="Copy"
        aria-label="Copy"
        v-on:click.stop="copyToClipboard"
-       v-on:keydown.enter.stop.prevent="copyToClipboard"
-       v-on:keydown.space.stop.prevent="copyToClipboard"
+       v-on:keydown.enter.self.stop.prevent="copyToClipboard"
+       v-on:keydown.space.self.stop.prevent="copyToClipboard"
   >
     <slot/>
     <div id="shyCopyButton" class="shy">
@@ -26,13 +26,6 @@
   </div>
   <div v-else class="shy-scope" :class="{'hoverable':enableCopy}">
     <slot/>
-    <div v-if="enableCopy && contentToCopy" id="shyCopyButton" class="shy">
-      <div class="copy-button-container">
-        <button class="copy-button" type="button" title="Copy" aria-label="Copy" v-on:click.stop="copyToClipboard">
-          <Copy :size="14" :stroke-width="2"/>
-        </button>
-      </div>
-    </div>
   </div>
 </template>
 
@@ -42,7 +35,6 @@
 
 <script setup lang="ts">
 
-import {computed} from "vue";
 import {Copy} from "@lucide/vue";
 
 const props = defineProps({
@@ -51,15 +43,7 @@ const props = defineProps({
     type: Boolean,
     default: true
   },
-  // When set, the whole content is the click target and the copy icon is only a visual hint.
-  // Use it only where the content is not itself a link (e.g. ids in table rows).
-  copyOnClick: {
-    type: Boolean,
-    default: false
-  },
 })
-
-const isCopyOnClick = computed(() => props.copyOnClick && props.enableCopy && !!props.contentToCopy)
 
 const emit = defineEmits<{ copyMade: [] }>()
 
@@ -95,7 +79,8 @@ div.shy {
   left: 0;
   top: 0;
   width: 100%;
-  height: 100%
+  height: 100%;
+  pointer-events: none;
 }
 
 div.shy-scope:hover > div.shy {
@@ -108,10 +93,6 @@ div.shy-scope.copy-on-click {
 
 div.shy-scope.copy-on-click:focus-visible > div.shy {
   display: block;
-}
-
-div.shy-scope.copy-on-click div.copy-button-container {
-  pointer-events: none;
 }
 
 div.copy-button-container {
@@ -137,7 +118,6 @@ div.copy-button-container {
   opacity: 80%;
 }
 
-button.copy-button:active,
 div.shy-scope.copy-on-click:active .copy-button {
   opacity: 95%;
 }
