@@ -157,7 +157,7 @@ div.copy-button-container {
   justify-content: center;
   background-color: var(--copy-button-background);
   border: none;
-  border-radius: 4px;
+  border-radius: 12px;
   color: var(--copy-button-text);
   cursor: pointer;
   height: 20px;
