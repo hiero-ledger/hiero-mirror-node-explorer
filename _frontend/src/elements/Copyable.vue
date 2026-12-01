@@ -112,7 +112,7 @@ div.shy-scope {
 }
 
 div.shy-scope.hoverable:hover {
-  background-color: var(--background-secondary);
+  background-color: color-mix(in srgb, var(--background-secondary), currentColor var(--copy-hover-tint));
 }
 
 div.shy-scope.copy-on-click:active {
