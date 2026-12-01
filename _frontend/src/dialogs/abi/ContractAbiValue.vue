@@ -220,8 +220,12 @@ const otherList = computed(() => {
 
 const contractCallBuilders = computed(() => {
   const result: ContractCallBuilder[] = []
-  for (const f of functionFragments.value) {
-    result.push(new ContractCallBuilder(f, props.abiController))
+  const contractId = props.abiController.abiAnalyzer.contractAnalyzer.contractId.value
+  const i = props.abiController.targetInterface.value
+  if (contractId !== null && i !== null) {
+    for (const f of functionFragments.value) {
+      result.push(new ContractCallBuilder(contractId, f, i))
+    }
   }
   return result
 })
