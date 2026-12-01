@@ -62,6 +62,7 @@
     --status-error-color: var(--light-status-error-color);
     --search-bar-default: var(--light-search-bar-default);
     --graph-line-color: var(--light-graph-line-color);
+    --copy-hover-tint: var(--light-copy-hover-tint);
     --copy-pressed-tint: var(--light-copy-pressed-tint);
 
     --network-button-text-color: var(--light-network-button-text-color);

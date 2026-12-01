@@ -32,6 +32,7 @@
     --light-status-error-color: #C40E3A;
     --light-search-bar-default: #FFFFFF;
     --light-graph-line-color: #5A4DFF;
+    --light-copy-hover-tint: 0%;
     --light-copy-pressed-tint: 12%;
 
     /* DARK MODE */
@@ -61,5 +62,6 @@
     --dark-status-error-color: #C40E3A;
     --dark-search-bar-default: #2C2C2C;
     --dark-graph-line-color: #1300FF;
+    --dark-copy-hover-tint: 16%;
     --dark-copy-pressed-tint: 28%;
 }
