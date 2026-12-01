@@ -52,7 +52,7 @@ describe("Copyable.vue", () => {
         await flushPromises()
     });
 
-    it("the whole content is the click target and the icon is only a hint", async () => {
+    it("uses the whole content as the click target and shows a Copy hint", async () => {
 
         const parentClick = vi.fn()
         const Parent = defineComponent({
@@ -68,9 +68,9 @@ describe("Copyable.vue", () => {
         expect(target.attributes("aria-label")).toBe("Copy")
         expect(target.attributes("title")).toBe("Copy")
         expect(wrapper.find("button.copy-button").exists()).toBe(false)
-        const icon = wrapper.get("#shyCopyButton .copy-button")
-        expect(icon.attributes("aria-hidden")).toBe("true")
-        expect(icon.find("svg").exists()).toBe(true)
+        const hint = wrapper.get("#shyCopyButton .copy-button")
+        expect(hint.attributes("aria-hidden")).toBe("true")
+        expect(hint.text()).toBe("Copy")
 
         await wrapper.get("span.content").trigger("click")
         await flushPromises()

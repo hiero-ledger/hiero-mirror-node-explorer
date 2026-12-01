@@ -21,8 +21,7 @@
         <div class="copy-button-container">
           <span class="copy-button" :class="{'copy-button-confirmed': copied}" aria-hidden="true">
             <Check v-if="copied" :size="14" :stroke-width="2"/>
-            <Copy v-else :size="14" :stroke-width="2"/>
-            <span v-if="copied">Copied</span>
+            <span>{{ copied ? 'Copied' : 'Copy' }}</span>
           </span>
         </div>
       </div>
@@ -40,7 +39,7 @@
 
 <script setup lang="ts">
 
-import {Check, Copy} from "@lucide/vue";
+import {Check} from "@lucide/vue";
 import {onBeforeUnmount, ref} from "vue";
 
 const props = defineProps({
@@ -163,16 +162,14 @@ div.copy-button-container {
   color: var(--copy-button-text);
   cursor: pointer;
   height: 20px;
-  padding: 0;
-  width: 20px;
+  padding: 0 6px;
+  width: max-content;
+  font-size: 0.75rem;
+  gap: 4px;
   opacity: 80%;
 }
 
 .copy-button.copy-button-confirmed {
-  width: max-content;
-  gap: 4px;
-  padding: 0 6px;
-  font-size: 0.75rem;
   opacity: 100%;
 }
 
