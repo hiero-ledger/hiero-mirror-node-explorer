@@ -146,7 +146,7 @@ describe("AccountLink.vue", () => {
         });
         await flushPromises()
 
-        expect(wrapper.text()).toBe(testAccountId)
+        expect(wrapper.get(".h-is-numeric").text()).toBe(testAccountId)
         const target = wrapper.get(".copy-on-click")
         expect(target.attributes("aria-label")).toBe("Copy")
         expect(target.attributes("role")).toBe("button")

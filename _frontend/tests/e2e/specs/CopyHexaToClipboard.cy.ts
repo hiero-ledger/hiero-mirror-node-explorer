@@ -29,24 +29,19 @@ describe('Copy HexaValue to Clipboard', () => {
         cy.url().should('include', '/testnet/transaction/')
         cy.contains('Transaction ')
 
-        cy.get('#transactionHash')
-            .find('#shyCopyButton')
-            .should('be.hidden')
-            .invoke('show')
-            .find('button ')
-            .click()
+        cy.get('#transactionHashValue .hexa-value').then(($hash) => {
+            const expectedHash = $hash.text().trim()
+            expect(expectedHash).to.match(/^0x[0-9a-f]+$/i)
 
-        cy.window().its('navigator.clipboard')
-            .then((clipboard) => clipboard.readText())
-            .then(($txt) => {
-                // cy.log($txt)
-                cy.get('#transactionHashValue').should(($hash) => {
-                    expect($txt).equal(
-                        $hash.text()
-                            .replace(/\s/g, "")
-                            .substring(0, $txt.length));
-                });
-            })
+            cy.wrap($hash).click()
+            cy.get('#transactionHashValue .copy-button')
+                .should('be.visible')
+                .and('contain.text', 'Copied')
+
+            cy.window().its('navigator.clipboard')
+                .then((clipboard) => clipboard.readText())
+                .should('equal', expectedHash)
+        })
     })
 
 })

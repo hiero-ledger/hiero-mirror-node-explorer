@@ -17,34 +17,6 @@ describe("Copyable.vue", () => {
         })
     })
 
-    it("shows a copy icon button instead of a text label", async () => {
-
-        const wrapper = mount(Copyable, {
-            props: {
-                contentToCopy: "0.0.42"
-            },
-            slots: {
-                default: "0.0.42"
-            }
-        })
-        await flushPromises()
-
-        expect(wrapper.text()).toBe("0.0.42")
-        const button = wrapper.get("#shyCopyButton button.copy-button")
-        expect(button.attributes("aria-label")).toBe("Copy")
-        expect(button.attributes("title")).toBe("Copy")
-        expect(button.find("svg").exists()).toBe(true)
-
-        await button.trigger("click")
-        await flushPromises()
-
-        expect(writeText).toHaveBeenCalledWith("0.0.42")
-        expect(wrapper.emitted("copyMade")).toHaveLength(1)
-
-        wrapper.unmount()
-        await flushPromises()
-    });
-
     it("has no copy button when enableCopy is false", async () => {
 
         const wrapper = mount(Copyable, {
@@ -59,7 +31,7 @@ describe("Copyable.vue", () => {
         await flushPromises()
 
         expect(wrapper.text()).toBe("0.0.42")
-        expect(wrapper.find("button.copy-button").exists()).toBe(false)
+        expect(wrapper.find(".copy-button").exists()).toBe(false)
 
         wrapper.unmount()
         await flushPromises()
@@ -74,39 +46,18 @@ describe("Copyable.vue", () => {
         })
         await flushPromises()
 
-        expect(wrapper.find("button.copy-button").exists()).toBe(false)
+        expect(wrapper.find(".copy-button").exists()).toBe(false)
 
         wrapper.unmount()
         await flushPromises()
     });
 
-    it("does not propagate the click to the enclosing element (e.g. a table row)", async () => {
+    it("uses the whole content as the click target and shows a Copy hint", async () => {
 
         const parentClick = vi.fn()
         const Parent = defineComponent({
             render: () => h("div", {onClick: parentClick}, [
-                h(Copyable, {contentToCopy: "0.0.42"}, () => "0.0.42")
-            ])
-        })
-        const wrapper = mount(Parent)
-        await flushPromises()
-
-        await wrapper.get("button.copy-button").trigger("click")
-        await flushPromises()
-
-        expect(writeText).toHaveBeenCalledWith("0.0.42")
-        expect(parentClick).not.toHaveBeenCalled()
-
-        wrapper.unmount()
-        await flushPromises()
-    });
-
-    it("copyOnClick: the whole content is the click target and the icon is only a hint", async () => {
-
-        const parentClick = vi.fn()
-        const Parent = defineComponent({
-            render: () => h("div", {onClick: parentClick}, [
-                h(Copyable, {contentToCopy: "0.0.42", copyOnClick: true}, () => h("span", {class: "content"}, "0.0.42"))
+                h(Copyable, {contentToCopy: "0.0.42"}, () => h("span", {class: "content"}, "0.0.42"))
             ])
         })
         const wrapper = mount(Parent)
@@ -115,8 +66,11 @@ describe("Copyable.vue", () => {
         const target = wrapper.get(".copy-on-click")
         expect(target.attributes("role")).toBe("button")
         expect(target.attributes("aria-label")).toBe("Copy")
+        expect(target.attributes("title")).toBeUndefined()
         expect(wrapper.find("button.copy-button").exists()).toBe(false)
-        expect(wrapper.get("#shyCopyButton .copy-button").attributes("aria-hidden")).toBe("true")
+        const hint = wrapper.get("#shyCopyButton .copy-button")
+        expect(hint.attributes("aria-hidden")).toBe("true")
+        expect(hint.classes()).toContain("copy-hint")
 
         await wrapper.get("span.content").trigger("click")
         await flushPromises()
@@ -129,12 +83,11 @@ describe("Copyable.vue", () => {
         await flushPromises()
     });
 
-    it("copyOnClick: copies with the keyboard (Enter)", async () => {
+    it("copies with the keyboard (Enter)", async () => {
 
         const wrapper = mount(Copyable, {
             props: {
-                contentToCopy: "0.0.42",
-                copyOnClick: true
+                contentToCopy: "0.0.42"
             },
             slots: {
                 default: "0.0.42"
@@ -151,12 +104,54 @@ describe("Copyable.vue", () => {
         await flushPromises()
     });
 
-    it("copyOnClick is ignored when there is nothing to copy", async () => {
+    it("confirms a successful copy for 1.5 seconds", async () => {
+        vi.useFakeTimers()
+        const wrapper = mount(Copyable, {props: {contentToCopy: "0.0.42"}})
+        try {
+            let finishCopy!: () => void
+            writeText.mockReturnValueOnce(new Promise<void>((resolve) => {
+                finishCopy = resolve
+            }))
+
+            await wrapper.get(".copy-on-click").trigger("click")
+            expect(wrapper.find(".copy-confirmed").exists()).toBe(false)
+            expect(wrapper.emitted("copyMade")).toBeUndefined()
+
+            finishCopy()
+            await vi.advanceTimersByTimeAsync(0)
+            expect(wrapper.get(".copy-confirmed .copy-button").text()).toBe("Copied")
+            expect(wrapper.get('[role="status"]').text()).toBe("Copied to clipboard")
+            expect(wrapper.emitted("copyMade")).toHaveLength(1)
+
+            await vi.advanceTimersByTimeAsync(1499)
+            expect(wrapper.find(".copy-confirmed").exists()).toBe(true)
+            await vi.advanceTimersByTimeAsync(1)
+            expect(wrapper.find(".copy-confirmed").exists()).toBe(false)
+            expect(wrapper.get('[role="status"]').text()).toBe("")
+        } finally {
+            wrapper.unmount()
+            vi.useRealTimers()
+        }
+    });
+
+    it("leaves the confirmation hidden when the clipboard write fails", async () => {
+        writeText.mockRejectedValueOnce(new Error("Clipboard unavailable"))
+        const wrapper = mount(Copyable, {props: {contentToCopy: "0.0.42"}})
+
+        await wrapper.get(".copy-on-click").trigger("click")
+        await flushPromises()
+
+        expect(wrapper.find(".copy-confirmed").exists()).toBe(false)
+        expect(wrapper.get('[role="status"]').text()).toBe("")
+        expect(wrapper.emitted("copyMade")).toBeUndefined()
+        wrapper.unmount()
+    });
+
+    it("does not copy when there is nothing to copy", async () => {
 
         const wrapper = mount(Copyable, {
             props: {
-                contentToCopy: "",
-                copyOnClick: true
+                contentToCopy: ""
             },
             slots: {
                 default: "None"
