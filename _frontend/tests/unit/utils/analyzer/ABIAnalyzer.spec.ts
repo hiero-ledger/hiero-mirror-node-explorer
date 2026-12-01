@@ -2,11 +2,12 @@
 
 // SPDX-License-Identifier: Apache-2.0
 
-import {describe, expect, it} from 'vitest'
+import {describe, expect, it, test, vi} from 'vitest'
 import {ContractAnalyzer} from "@/utils/analyzer/ContractAnalyzer";
-import {ref} from "vue";
+import {nextTick, ref} from "vue";
 import {ABIAnalyzer} from "@/utils/analyzer/ABIAnalyzer";
 import {
+    ANOTHER_CONTRACT,
     SAMPLE_ADMIN_ADDRESS_RESPONSE,
     SAMPLE_CONTRACT,
     SAMPLE_CONTRACT_DUDE,
@@ -225,8 +226,8 @@ describe("ABIAnalyzer.ts", async () => {
             "api/v1/contracts/" + SAMPLE_CONTRACT_DUDE.evm_address,
             sourcifyURL + "v2/contract/295/" + SAMPLE_CONTRACT.evm_address + "?fields=metadata,sources",
             "api/v1/contracts/" + SAMPLE_CONTRACT.contract_id + "/state?slot=0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103",
-            sourcifyURL + "v2/contract/295/" + SAMPLE_CONTRACT_DUDE.evm_address + "?fields=metadata,sources",
             "api/v1/contracts/" + SAMPLE_CONTRACT_WITH_SWARM_HASH.evm_address,
+            sourcifyURL + "v2/contract/295/" + SAMPLE_CONTRACT_DUDE.evm_address + "?fields=metadata,sources",
             sourcifyURL + "v2/contract/295/" + SAMPLE_CONTRACT_WITH_SWARM_HASH.evm_address + "?fields=metadata,sources",
         ])
 
@@ -350,14 +351,124 @@ describe("ABIAnalyzer.ts", async () => {
             "api/v1/contracts/" + SAMPLE_CONTRACT_DUDE.evm_address,
             sourcifyURL + "v2/contract/295/" + SAMPLE_CONTRACT.evm_address + "?fields=metadata,sources",
             "api/v1/contracts/" + SAMPLE_CONTRACT.contract_id + "/state?slot=0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103",
-            sourcifyURL + "v2/contract/295/" + SAMPLE_CONTRACT_DUDE.evm_address + "?fields=metadata,sources",
             "api/v1/contracts/" + SAMPLE_CONTRACT_WITH_SWARM_HASH.evm_address,
+            sourcifyURL + "v2/contract/295/" + SAMPLE_CONTRACT_DUDE.evm_address + "?fields=metadata,sources",
             sourcifyURL + "v2/contract/295/" + SAMPLE_CONTRACT_WITH_SWARM_HASH.evm_address + "?fields=metadata,sources",
         ])
 
     })
 
+    test("protection against reentrancy", async () => {
+        vi.useFakeTimers()
 
+        const sourcifyURL = routeManager.currentNetworkEntry.value.sourcifySetup?.repoURL
+
+        const mock = new MockAdapter(axios as any)
+        const matcher0 = "api/v1/contracts/" + SAMPLE_CONTRACT.contract_id
+        mock.onGet(matcher0).reply(200, SAMPLE_CONTRACT);
+
+        const matcher1 = "api/v1/contracts/" + SAMPLE_CONTRACT.contract_id + "/state?slot=0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+        mock.onGet(matcher1).reply(200, SAMPLE_LOGIC_ADDRESS_RESPONSE);
+
+        const matcher2 = "api/v1/contracts/" + SAMPLE_CONTRACT.contract_id + "/state?slot=0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
+        mock.onGet(matcher2).reply(200, SAMPLE_ADMIN_ADDRESS_RESPONSE);
+
+        const matcher3 = "api/v1/contracts/" + SAMPLE_CONTRACT_DUDE.evm_address
+        mock.onGet(matcher3).reply(200, SAMPLE_CONTRACT_DUDE);
+
+        const matcher4 = "api/v1/contracts/" + SAMPLE_CONTRACT_WITH_SWARM_HASH.evm_address
+        mock.onGet(matcher4).reply(200, SAMPLE_CONTRACT_WITH_SWARM_HASH);
+
+        const matcher5 = sourcifyURL + "v2/contract/295/" + SAMPLE_CONTRACT.evm_address + "?fields=metadata,sources"
+        mock.onGet(matcher5).reply(200, PROXY_SOURCIFY_RESPONSE);
+
+        const matcher6 = sourcifyURL + "v2/contract/295/" + SAMPLE_CONTRACT_DUDE.evm_address + "?fields=metadata,sources"
+        mock.onGet(matcher6).reply(200, LOGIC_SOURCIFY_RESPONSE);
+
+        const matcher7 = "api/v1/contracts/" + ANOTHER_CONTRACT.contract_id
+        mock.onGet(matcher7).reply(200, ANOTHER_CONTRACT);
+
+        // 1) new
+        const contractId = ref<string | null>(null)
+        const contractAnalyzer = new ContractAnalyzer(contractId)
+        const abiAnalyzer = new ABIAnalyzer(contractAnalyzer)
+        const abiMode = ref<ABIMode>(ABIMode.Normal)
+        const abiController = new ABIController(abiAnalyzer, abiMode)
+        expect(abiAnalyzer.contractAnalyzer).toBe(contractAnalyzer)
+        expect(abiAnalyzer.logicContractId.value).toBeNull()
+        expect(abiAnalyzer.adminContractId.value).toBeNull()
+        expect(abiAnalyzer.logicInterface.value).toBeNull()
+        expect(abiAnalyzer.logicContractName.value).toBeNull()
+        expect(abiController.logicModeAvailable.value).toBe(false)
+        expect(abiController.targetInterface.value).toBeNull()
+        expect(abiController.targetContractName.value).toBeNull()
+
+        // 2) mount
+        contractAnalyzer.mount()
+        abiAnalyzer.mount()
+        expect(abiAnalyzer.contractAnalyzer).toBe(contractAnalyzer)
+        expect(abiAnalyzer.logicContractId.value).toBeNull()
+        expect(abiAnalyzer.adminContractId.value).toBeNull()
+        expect(abiAnalyzer.logicInterface.value).toBeNull()
+        expect(abiAnalyzer.logicContractName.value).toBeNull()
+        expect(abiController.logicModeAvailable.value).toBe(false)
+        expect(abiController.targetInterface.value).toBeNull()
+        expect(abiController.targetContractName.value).toBeNull()
+        await flushPromises()
+        expect(abiAnalyzer.contractAnalyzer).toBe(contractAnalyzer)
+        expect(abiAnalyzer.logicContractId.value).toBeNull()
+        expect(abiAnalyzer.adminContractId.value).toBeNull()
+        expect(abiAnalyzer.logicInterface.value).toBeNull()
+        expect(abiAnalyzer.logicContractName.value).toBeNull()
+        expect(abiController.logicModeAvailable.value).toBe(false)
+        expect(abiController.targetInterface.value).toBeNull()
+        expect(abiController.targetContractName.value).toBeNull()
+
+        // 3) setup contract id in sequence
+        //      3.1) with verified contract first
+        //      3.2) with unverified contract next
+        //  => two contractIdDidChange() will be executed concurrently
+        //  => unverified contract analysis will complete first and should win
+        //  => verified contract analysis will complete after and should silently exit
+        contractId.value = SAMPLE_CONTRACT.contract_id
+        await nextTick()
+        contractId.value = ANOTHER_CONTRACT.contract_id
+        await flushPromises()
+        await vi.runOnlyPendingTimersAsync() // Wait for SAMPLE_CONTRACT analysis to resolve
+        expect(abiAnalyzer.contractAnalyzer).toBe(contractAnalyzer)
+        expect(abiAnalyzer.logicContractId.value).toBeNull()
+        expect(abiAnalyzer.adminContractId.value).toBeNull()
+        expect(abiAnalyzer.logicInterface.value).toBeNull()
+        expect(abiAnalyzer.logicContractName.value).toBeNull()
+        expect(abiController.logicModeAvailable.value).toBe(false)
+        expect(abiController.targetInterface.value).toBeNull()
+        expect(abiController.targetContractName.value).toBeNull()
+        await flushPromises()
+        expect(abiAnalyzer.contractAnalyzer).toBe(contractAnalyzer)
+        expect(abiAnalyzer.logicContractId.value).toBeNull()
+        expect(abiAnalyzer.adminContractId.value).toBeNull()
+        expect(abiAnalyzer.logicInterface.value).toBeNull()
+        expect(abiAnalyzer.logicContractName.value).toBeNull()
+        expect(abiController.logicModeAvailable.value).toBe(false)
+        expect(abiController.targetInterface.value).toBeNull()
+        expect(abiController.targetContractName.value).toBeNull()
+
+        // 5) check history
+        // console.log(JSON.stringify(fetchGetURLs(mock), null, "  "))
+        expect(fetchGetURLs(mock)).toStrictEqual([
+            "api/v1/contracts/" + SAMPLE_CONTRACT.contract_id,
+            "api/v1/contracts/" + SAMPLE_CONTRACT.contract_id + "/state?slot=0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+            "api/v1/contracts/" + ANOTHER_CONTRACT.contract_id,
+            "api/v1/contracts/" + ANOTHER_CONTRACT.contract_id + "/state?slot=0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+            "api/v1/contracts/" + SAMPLE_CONTRACT_DUDE.evm_address,
+            sourcifyURL + "v2/contract/295/" + SAMPLE_CONTRACT.evm_address + "?fields=metadata,sources",
+            sourcifyURL + "v2/contract/295/" + ANOTHER_CONTRACT.evm_address + "?fields=metadata,sources",
+            "api/v1/contracts/" + SAMPLE_CONTRACT.contract_id + "/state?slot=0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103",
+            "api/v1/contracts/" + SAMPLE_CONTRACT_WITH_SWARM_HASH.evm_address,
+         ])
+
+        vi.useRealTimers()
+    })
 })
 
 

@@ -14,6 +14,7 @@ export class ABIAnalyzer {
     private readonly logicContractResponse = ref<ContractResponse | null>(null)
     private readonly adminContractResponse = ref<ContractResponse | null>(null)
     private watchHandle: WatchStopHandle | null = null
+    private startSequence = 0
 
     //
     // Public
@@ -59,13 +60,31 @@ export class ABIAnalyzer {
     //
 
     private contractIdDidChange = async () => {
+        this.startSequence += 1
+        const startSequenceSnapshot = this.startSequence
+
+        let newLogicContractResponse: ContractResponse | null
+        let newAdminContractResponse: ContractResponse | null
         const contractId = this.contractAnalyzer.contractId.value
         if (contractId !== null) {
-            this.logicContractResponse.value = await LogicContractCache.instance.lookup(contractId)
-            this.adminContractResponse.value = await AdminContractCache.instance.lookup(contractId)
+            try {
+                newLogicContractResponse = await LogicContractCache.instance.lookup(contractId)
+                newAdminContractResponse = await AdminContractCache.instance.lookup(contractId)
+            } catch {
+                newLogicContractResponse = null
+                newAdminContractResponse = null
+            }
         } else {
-            this.logicContractResponse.value = null
-            this.adminContractResponse.value = null
+            newLogicContractResponse = null
+            newAdminContractResponse = null
+        }
+
+        if (this.startSequence === startSequenceSnapshot) {
+            this.logicContractResponse.value = newLogicContractResponse
+            this.adminContractResponse.value = newAdminContractResponse
+        } else {
+            // There is a concurrent contractIdDidChange() running
+            // => we leave this.logicContractResponse and this.adminContractResponse unchanged
         }
     }
 }
