@@ -164,8 +164,9 @@ div.copy-button-container {
   padding: 0 6px;
   width: max-content;
   font-size: 0.75rem;
+  font-weight: 700;
   gap: 4px;
-  opacity: 80%;
+  opacity: 90%;
 }
 
 </style>
