@@ -116,7 +116,7 @@ const dialogDidUpdateContractState = () => {
   emit("didUpdateContractState")
 }
 
-const callOutput = props.contractCallBuilder.callOutput
+const callOutput = computed(() => props.contractCallBuilder.callOutput.value)
 
 </script>
 
