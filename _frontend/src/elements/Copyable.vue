@@ -10,7 +10,6 @@
          class="shy-scope hoverable copy-on-click"
          role="button"
          tabindex="0"
-         title="Copy"
          aria-label="Copy"
          v-on:click.stop="copyToClipboard"
          v-on:keydown.enter.self.stop.prevent="copyToClipboard"

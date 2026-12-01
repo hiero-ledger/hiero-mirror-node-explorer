@@ -66,7 +66,7 @@ describe("Copyable.vue", () => {
         const target = wrapper.get(".copy-on-click")
         expect(target.attributes("role")).toBe("button")
         expect(target.attributes("aria-label")).toBe("Copy")
-        expect(target.attributes("title")).toBe("Copy")
+        expect(target.attributes("title")).toBeUndefined()
         expect(wrapper.find("button.copy-button").exists()).toBe(false)
         const hint = wrapper.get("#shyCopyButton .copy-button")
         expect(hint.attributes("aria-hidden")).toBe("true")
