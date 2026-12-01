@@ -5,14 +5,14 @@ import {ethers} from "ethers";
 import {AppStorage} from "@/AppStorage.ts";
 import {ContractCallRequest, ContractCallResponse, extractMessageFromErrorBody} from "@/schemas/MirrorNodeSchemas.ts";
 import axios from "axios";
-import {ABIController} from "@/components/contract/ABIController.ts";
 import {ContractByIdCache} from "@/utils/cache/ContractByIdCache.ts";
 import {walletManager} from "@/utils/RouteManager.ts";
 
 export class ContractCallBuilder {
 
+    public readonly contractId: string
     public readonly fragment: ethers.FunctionFragment
-    public readonly abiController: ABIController
+    public readonly targetInterface: ethers.Interface
     public readonly paramBuilders: ContractParamBuilder[]
     public readonly payableValueBuilder: ContractParamBuilder|null
 
@@ -23,9 +23,10 @@ export class ContractCallBuilder {
     // Public
     //
 
-    public constructor(fragment: ethers.FunctionFragment, abiController: ABIController) {
+    public constructor(contractId: string, fragment: ethers.FunctionFragment, targetInterface: ethers.Interface) {
+        this.contractId = contractId
         this.fragment = fragment
-        this.abiController = abiController
+        this.targetInterface = targetInterface
         this.paramBuilders = []
         for (const i of this.fragment.inputs) {
             this.paramBuilders.push(new ContractParamBuilder(i, this))
@@ -58,8 +59,8 @@ export class ContractCallBuilder {
 
         let result: string | null
         const paramOK = paramDataList.length == this.paramBuilders.length
-        const itf = this.abiController.targetInterface.value
-        if (itf !== null && paramOK) {
+        const itf = this.targetInterface
+        if (paramOK) {
             try {
                 result = itf.encodeFunctionData(this.fragment, paramDataList)
             } catch {
@@ -122,17 +123,16 @@ export class ContractCallBuilder {
     })
 
     public async execute(): Promise<void> {
-        const contractId = this.abiController.abiAnalyzer.contractAnalyzer.contractId.value
-        const itf = this.abiController.targetInterface.value
+        const itf = this.targetInterface
         const functionData = this.functionData.value
         const payableValue = this.payableValue.value
-        if (contractId !== null && itf !== null && functionData !== null) {
+        if (functionData !== null) {
             try {
                 let response: string | null
                 if (this.isReadOnly()) {
-                    response = await ContractCallBuilder.executeWithMirrorNode(contractId, functionData, payableValue)
+                    response = await ContractCallBuilder.executeWithMirrorNode(this.contractId, functionData, payableValue)
                 } else {
-                    response = await ContractCallBuilder.executeWithWallet(contractId, functionData, payableValue)
+                    response = await ContractCallBuilder.executeWithWallet(this.contractId, functionData, payableValue)
                 }
                 this.lastValue.value = response !== null ? itf.decodeFunctionResult(this.fragment, response) : null
                 this.lastError.value = null
