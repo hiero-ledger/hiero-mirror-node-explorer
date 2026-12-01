@@ -117,6 +117,10 @@ div.shy-scope.hoverable:hover {
   background-color: var(--background-secondary);
 }
 
+div.shy-scope.copy-on-click:active {
+  background-color: color-mix(in srgb, var(--background-secondary), currentColor var(--copy-pressed-tint));
+}
+
 div.shy {
   display: none;
   position: absolute;
@@ -136,7 +140,8 @@ div.shy-scope.copy-on-click {
   cursor: pointer;
 }
 
-div.shy-scope.copy-on-click:focus-visible > div.shy {
+div.shy-scope.copy-on-click:focus-visible > div.shy,
+div.shy-scope.copy-on-click:active > div.shy {
   display: block;
 }
 
