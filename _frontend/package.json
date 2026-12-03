@@ -30,8 +30,8 @@
     "@lucide/vue": "1.84.0",
     "@oruga-ui/oruga-next": "0.14.6",
     "@oruga-ui/theme-oruga": "0.10.0",
-    "@vuepic/vue-datepicker": "14.0.0",
-    "@vueuse/core": "15.0.0",
+    "@vuepic/vue-datepicker": "14.1.0",
+    "@vueuse/core": "15.1.0",
     "@walletconnect/sign-client": "2.26.1",
     "@reown/appkit": "2.0.0",
     "axios": "1.21.1",
@@ -48,7 +48,7 @@
     "prismjs": "1.30.0",
     "topojson-client": "3.1.0",
     "vue": "3.5.46",
-    "vue-router": "5.5.1"
+    "vue-router": "5.5.3"
   },
   "devDependencies": {
     "@cypress/code-coverage": "4.1.3",
