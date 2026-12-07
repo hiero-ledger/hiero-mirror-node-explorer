@@ -55,7 +55,7 @@ describe("ContractResultLogEntry.vue", () => {
             "api/v1/accounts/" + SAMPLE_CONTRACT.evm_address,
         ])
 
-        expect(wrapper.get("#transactionHash").text()).toBe("Transaction Hashc7b2 ecff defd ec56 b809 f93b ef6c 8528 dad2 2e58 a02a 33c2 0d27 5f2e f279 36d5 6b1e d64b 53f9 20fb ac85 d9ca da4a 4e78")
+        expect(wrapper.get("#transactionHashValue").text()).toBe("0xc7b2ecffdefdec56b809f93bef6c8528dad22e58a02a33c20d275f2ef27936d56b1ed64b53f920fbac85d9cada4a4e78")
         expect(wrapper.get("#blockNumber").find("a").exists()).toBeTruthy()
         expect(wrapper.get("#blockNumber").get("a").text()).toBe('9')
         expect(wrapper.get("#blockNumber").text()).toBe("Block9")
@@ -83,7 +83,6 @@ describe("ContractResultLogEntry.vue", () => {
             },
             props: {
                 log: SAMPLE_LOG_RESULT,
-                transactionHash: "0xc7b2ecffdefdec56b809f93bef6c8528dad22e58a02a33c20d275f2ef27936d56b1ed64b53f920fbac85d9cada4a4e78",
                 blockNumber: 9
             },
         });
@@ -96,7 +95,7 @@ describe("ContractResultLogEntry.vue", () => {
             "api/v1/accounts/" + SAMPLE_CONTRACT.evm_address,
         ])
 
-        expect(wrapper.get("#transactionHash").text()).toBe("Transaction Hashc7b2 ecff defd ec56 b809 f93b ef6c 8528 dad2 2e58 a02a 33c2 0d27 5f2e f279 36d5 6b1e d64b 53f9 20fb ac85 d9ca da4a 4e78")
+        expect(wrapper.get("#transactionHashValue").text()).toBe(SAMPLE_LOG_RESULT.transaction_hash)
         expect(wrapper.get("#blockNumber").find("a").exists()).toBeTruthy()
         expect(wrapper.get("#blockNumber").get("a").text()).toBe('9')
         expect(wrapper.get("#blockNumber").text()).toBe("Block9")
