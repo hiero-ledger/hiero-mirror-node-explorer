@@ -106,7 +106,7 @@
       <Property id="transactionHash">
         <template #name>Transaction Hash</template>
         <template #value>
-          <HexaValue :byteString="formattedHash" :show-none="true"/>
+          <HexaValue :byteString="decodedHash" :show-none="true"/>
         </template>
       </Property>
       <Property id="blockNumber">
@@ -525,7 +525,7 @@ const netAmount = transactionAnalyzer.netAmount
 const entity = transactionAnalyzer.entityDescriptor
 const systemContract = transactionAnalyzer.systemContract
 const maxFee = transactionAnalyzer.maxFee
-const formattedHash = transactionAnalyzer.formattedHash
+const decodedHash = transactionAnalyzer.decodedHash
 const transactionType = transactionAnalyzer.transactionType
 const transactionSucceeded = transactionAnalyzer.hasSucceeded
 const senderAccount = transactionAnalyzer.senderAccount
