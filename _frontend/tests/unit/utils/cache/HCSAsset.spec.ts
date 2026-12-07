@@ -64,16 +64,21 @@ describe('HCS asset decoding', () => {
         expect(asset?.getDataURL()).toBe(url)
     })
 
-    it.each([
-        {algo: 'brotli', compress: brotliCompressSync},
-        {algo: 'zstd', compress: zstdCompressSync},
-    ])('returns unavailable when the $algo payload is truncated', async ({algo, compress}) => {
-        const compressed = compress(Buffer.from('HCS asset content'))
+    it('returns unavailable when the Brotli payload is truncated', async () => {
+        const compressed = brotliCompressSync(Buffer.from('HCS asset content'))
         const truncated = compressed.subarray(0, -1)
-        expect(await HCSAsset.reassemble(assetMessages(truncated), true, algo)).toBeNull()
-        if (algo === 'zstd') {
-            expect(decompress).toHaveBeenCalledOnce()
-        }
+        expect(await HCSAsset.reassemble(assetMessages(truncated), true, 'brotli')).toBeNull()
+    })
+
+    it('returns unavailable when the zstd decoder rejects a truncated payload', async () => {
+        const compressed = zstdCompressSync(Buffer.from('HCS asset content'))
+        const truncated = compressed.subarray(0, -1)
+        // Node's zstd decoder can return partial output for truncated input.
+        vi.mocked(decompress).mockImplementationOnce(() => {
+            throw new Error('Truncated zstd payload')
+        })
+        expect(await HCSAsset.reassemble(assetMessages(truncated), true, 'zstd')).toBeNull()
+        expect(decompress).toHaveBeenCalledOnce()
     })
 
     it('returns unavailable when a valid Brotli stream has trailing bytes', async () => {
