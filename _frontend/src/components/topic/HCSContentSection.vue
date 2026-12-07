@@ -26,7 +26,7 @@
             />
             <InfoTooltip
                 v-else-if="isCompressionAlgoSupported"
-                :label="isAssetIncomplete ? INCOMPLETE_ASSET_TOOLTIP : HASH_MISMATCH_TOOLTIP"
+                :label="assetTooltip"
             />
           </div>
         </template>
@@ -121,10 +121,12 @@ const HASH_MISMATCH_TOOLTIP =
 const UNSUPPORTED_COMPRESSION_TOOLTIP =
     'This compression algorithm is not supported.'
 
-const isAssetIncomplete = computed(() =>
-    props.hcs1Asset === null
-    || props.hcs1Asset.content === null
-)
+const assetTooltip = computed(() => {
+  if (props.hcs1Asset === null) {
+    return 'The HCS-1 content is unavailable.'
+  }
+  return props.hcs1Asset.content === null ? INCOMPLETE_ASSET_TOOLTIP : HASH_MISMATCH_TOOLTIP
+})
 
 const isCompressionAlgoSupported = computed(() =>
     props.topicMemo !== null
