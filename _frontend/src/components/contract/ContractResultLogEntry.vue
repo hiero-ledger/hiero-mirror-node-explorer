@@ -119,7 +119,8 @@ const props = defineProps({
     type: Number,
   },
   transactionHash: {
-    type: String
+    type: String as PropType<string | null>,
+    default: null
   }
 })
 

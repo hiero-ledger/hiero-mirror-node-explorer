@@ -9,7 +9,7 @@
   <ContractResultLogs
       :logs="logs"
       :block-number="blockNumber ?? undefined"
-      :transaction-hash="transaction?.transaction_hash"
+      :transaction-hash="decodedHash"
   />
 
 </template>
@@ -43,6 +43,7 @@ onBeforeUnmount(() => transactionAnalyzer.unmount())
 
 const transaction = transactionLocParser.transaction
 const timestamp = transactionAnalyzer.consensusTimestamp
+const decodedHash = transactionAnalyzer.decodedHash
 
 const contractResultAnalyzer = new ContractResultAnalyzer(transaction)
 onMounted(() => contractResultAnalyzer.mount())
