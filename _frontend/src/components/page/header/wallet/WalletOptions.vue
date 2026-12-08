@@ -167,10 +167,10 @@ const handleReconnect = async () => {
   await walletManager.connect(walletUUID)
 }
 
-const handleChangeAccount = (accountId: string) => {
-  walletManager.selectAccountId(accountId)
-  if (walletManager.accountId.value) {
-    router.push(routeManager.makeRouteToAccount(walletManager.accountId.value))
+const handleChangeAccount = async (accountId: string) => {
+  await walletManager.selectAccountId(accountId)
+  if (walletManager.accountId.value !== null) {
+    await router.push(routeManager.makeRouteToAccount(walletManager.accountId.value))
   }
 }
 
