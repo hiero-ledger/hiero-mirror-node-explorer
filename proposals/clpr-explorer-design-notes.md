@@ -45,23 +45,7 @@ There is **no specific rendering** of the content of these transactions:
 - The transaction details show the generic transaction information (identifier, result, timestamps, payer, fees,
   transfers), as for any type without a dedicated rendering.
 - The content summary of transaction tables stays empty for these types.
-- The only addition is a **cross-link** in the transaction details of `ClprCompleteChannel` transactions, to **the
-  channel**. It is shown when the channel can be resolved:
-  - found through `/clpr/channels?timestamp=eq:{timestamp}` which returns at most one channel
-  - not shown for a failed transaction, nor once a closed channel has been reactivated
 - No other cross-navigation is available from transactions to CLPR entities.
-
-| Type | Label                     | Purpose |
-| --- |---------------------------| --- |
-| `ClprUpdateLedgerConfiguration` | CLPR UPDATE CONFIGURATION | Updates the ledger configuration |
-| `ClprRegisterChannel` | CLPR REGISTER CHANNEL     | First phase of a channel registration (commitment) |
-| `ClprCompleteChannel` | CLPR COMPLETE CHANNEL     | Completes a channel registration: the channel becomes active |
-| `ClprCloseChannel` | CLPR CLOSE CHANNEL        | Closes a channel |
-| `ClprSubmitBundle` | CLPR SUBMIT BUNDLE        | Carries the peer's messages and acknowledgements into this ledger |
-| `ClprRegisterConnector` | CLPR REGISTER CONNECTOR   | First phase of a connector registration (commitment) |
-| `ClprCompleteConnector` | CLPR COMPLETE CONNECTOR   | Completes a connector registration |
-| `ClprDeregisterConnector` | CLPR DEREGISTER CONNECTOR | Deregisters a connector |
-| `ClprMaintenance` | CLPR MAINTENANCE          | System-initiated: ledger configuration and endpoint manifest updates |
 
 # 3.0 Explorer Structure & Routes
 
@@ -491,32 +475,4 @@ To settle with the CLPR service and mirror node teams:
 4. Whether the messages API returns the stored control message of Control messages (the design doc stores it, but its
    response example does not show it), which the Payload card displays as key/value pairs.
 5. Deep links to a message on the peer explorers: only the home page of the peer explorer is linked for now.
-6. A way to look up a message by id (or to get its timestamp), which would allow message-id links.
-7. A cross-channel connector listing or lookup (the preliminary OpenAPI had `/clpr/connectors` with an optional channel),
-   and a ledger-wide message lookup by timestamp. They would enable the searches and aggregates listed in 10.0 without
-   fan-out.
-8. Whether the Hiero-internal ClprEndpointPublication can surface in the REST API, and the REST names of the new
-   transaction types (`CLPRMAINTENANCE` is not in the REST type list yet).
-9. The scope of the proxy detection used for the upgradeability of a verifier contract (ERC-1967 proxies).
-
-# 12.0 Alignment with the Marketing Proposal
-
-The implementation follows [clpr-explorer-proposal.md](clpr-explorer-proposal.md) and its mockup, with these exceptions.
-
-**Not aligned, because of our rules:**
-
-- The fan-out features: connector search by id, `sendMessage` transaction id or consensus timestamp to messages across
-  channels, the "CLPR messages" column of the Transactions page and the card on the details of a `sendMessage` call. They
-  need one request per channel, and would be removed by the asks to the mirror node of that proposal (see 11.0, point 7).
-- Links inside table cells (the verifier contract, the connector and the peer explorer in rows): a click anywhere in a row
-  routes to the entity details. The links are in the detail pages.
-- "Replies To" is not a link: the message answered is a peer message, which is not stored on this ledger.
-- "Peer Transaction" is a link to the home page of the peer explorer: there is no known deep link for a message.
-- The searches of the Overview are limited to the channel id, the peer chain id and the commitment of a pending channel.
-- Channels > All lists the pending channels with the others, as the API returns them without status filter.
-
-**Where we go further:**
-
-- The cross-link from the details of a `ClprCompleteChannel` transaction to the channel (2.0). The proposal states that no
-  channel link is possible from a transaction, but the creation timestamp of a channel is the consensus timestamp of its
-  completion transaction, so `/clpr/channels?timestamp=eq:{timestamp}` finds it, without any fan-out.
+6. The scope of the proxy detection used for the upgradeability of a verifier contract (ERC-1967 proxies).
