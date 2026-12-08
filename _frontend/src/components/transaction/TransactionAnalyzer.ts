@@ -4,7 +4,6 @@ import {computed, ComputedRef, ref, Ref, watch, WatchStopHandle} from "vue";
 import {TokenRelationship, Transaction, TransactionType} from "@/schemas/MirrorNodeSchemas";
 import {EntityDescriptor} from "@/utils/EntityDescriptor";
 import {computeNetAmount, isSuccessfulResult, makeOperatorAccountLabel} from "@/utils/TransactionTools";
-import {base64Decode, byteToHex} from "@/utils/B64Utils";
 import {systemContractRegistry} from "@/schemas/SystemContractRegistry";
 import {TransactionID} from "@/utils/TransactionID";
 import {ContractByIdCache} from "@/utils/cache/ContractByIdCache";
@@ -13,6 +12,7 @@ import {TokenRelationshipCache} from "@/utils/cache/TokenRelationshipCache";
 import {ContractResultByTransactionIdCache} from "@/utils/cache/ContractResultByTransactionIdCache";
 import {AccountByAddressCache} from "@/utils/cache/AccountByAddressCache";
 import {TransactionByTsCache} from "@/utils/cache/TransactionByTsCache.ts";
+import {TransactionHash} from "@/utils/TransactionHash.ts";
 
 export class TransactionAnalyzer {
 
@@ -88,9 +88,9 @@ export class TransactionAnalyzer {
         return transaction_id ? TransactionID.normalizeForDisplay(transaction_id) : null
     })
 
-    public readonly formattedHash: ComputedRef<string | null> = computed(() => {
+    public readonly decodedHash: ComputedRef<string | null> = computed(() => {
         const hash = this.transaction.value?.transaction_hash
-        return hash ? byteToHex(base64Decode(hash)) : null
+        return hash ? TransactionHash.parseBase64(hash)?.toString() ?? null : null
     })
 
     public readonly systemContract: ComputedRef<string | null> = computed(() => {

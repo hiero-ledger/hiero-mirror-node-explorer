@@ -13,7 +13,7 @@
       <Property id="transactionHash" :vertical="isMediumScreen">
         <template v-slot:name>Transaction Hash</template>
         <template v-slot:value>
-          <HexaDumpValue :byteString="txHashToShow" :show-none="true"/>
+          <HexaValue :byteString="txHashToShow" :show-none="true"/>
         </template>
       </Property>
 
@@ -103,6 +103,7 @@
 
 import {computed, inject, onBeforeUnmount, onMounted, PropType} from "vue";
 import {ContractLog} from "@/schemas/MirrorNodeSchemas";
+import HexaValue from "@/components/values/HexaValue.vue";
 import HexaDumpValue from "@/components/values/HexaDumpValue.vue";
 import EVMAddress from "@/components/values/EVMAddress.vue";
 import {ContractLogAnalyzer} from "@/utils/analyzer/ContractLogAnalyzer";
@@ -119,7 +120,8 @@ const props = defineProps({
     type: Number,
   },
   transactionHash: {
-    type: String
+    type: String as PropType<string | null>,
+    default: null
   }
 })
 
