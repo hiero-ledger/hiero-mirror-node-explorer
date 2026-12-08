@@ -16,9 +16,6 @@ design doc on `main`), and follows the existing explorer UX patterns:
 - Table views
 - Detail pages, with sub-tabs where needed
 
-It is aligned with the marketing proposal ([clpr-explorer-proposal.md](clpr-explorer-proposal.md) and its mockup), apart
-from the points listed in 12.0.
-
 Design principles:
 
 - **No fan-out.** The API only allows querying messages and connectors within one channel. No view or search issues
