@@ -14,7 +14,7 @@
       <NotificationBanner :message="notification"/>
     </template>
 
-    <template #left-toolbar>
+    <template v-if="nftInfo" #left-toolbar>
       <Tabs
           :tab-ids="tabIds"
           :tab-labels="tabLabels"
@@ -23,7 +23,7 @@
       />
     </template>
 
-    <router-view/>
+    <router-view v-if="nftInfo" :key="pageTitle ?? undefined"/>
 
   </PageFrameV2>
 
@@ -39,9 +39,7 @@ import PageFrameV2 from "@/components/page/PageFrameV2.vue";
 import {EntityID} from "@/utils/EntityID"
 import NotificationBanner from "@/components/NotificationBanner.vue"
 import {NftBySerialCache} from "@/utils/cache/NftBySerialCache"
-import {TokenInfoCache} from "@/utils/cache/TokenInfoCache";
-import {TokenMetadataAnalyzer} from "@/components/token/TokenMetadataAnalyzer";
-import {CoreConfig} from "@/config/CoreConfig";
+import {parseNftSerialNumber} from "@/utils/NftSerialNumber"
 import {routeManager} from "@/utils/RouteManager.ts";
 import Tabs from "@/components/Tabs.vue";
 
@@ -62,8 +60,8 @@ const tabLabels = routeManager.nftDetailsOperator.tabLabels
 const selectedTabId = routeManager.nftDetailsOperator.selectedTabId
 
 const onUpdate = (tabId: string | null) => {
-  if (tabId !== null && props.serialNumber) {
-    routeManager.routeToSerial(props.tokenId, Number(props.serialNumber), null, tabId, true)
+  if (tabId !== null && serialNumber.value !== null) {
+    routeManager.routeToSerial(props.tokenId, serialNumber.value, null, tabId, true)
   }
 }
 
@@ -74,41 +72,33 @@ const normalizedTokenId = computed(() => {
       EntityID.fromAddress(props.tokenId, network.baseShard, network.baseRealm)
   return result !== null ? result.toString() : null
 })
-const validEntityId = computed(() => normalizedTokenId.value != null)
-
-const tokenLookup = TokenInfoCache.instance.makeLookup(normalizedTokenId)
-onMounted(() => tokenLookup.mount())
-onBeforeUnmount(() => tokenLookup.unmount())
-
-const serialNumber = computed(() => props.serialNumber)
+const serialNumber = computed(() => parseNftSerialNumber(props.serialNumber))
 const nftLookup = NftBySerialCache.instance.makeNftLookup(
     normalizedTokenId,
-    serialNumber,
+    computed(() => serialNumber.value !== null ? props.serialNumber : null),
 )
 onMounted(() => nftLookup.mount())
 onBeforeUnmount(() => nftLookup.unmount())
 
-const coreConfig = CoreConfig.inject()
-const ipfsGatewayPrefix = coreConfig.ipfsGatewayURL
-const arweaveServerURL = coreConfig.arweaveServerURL
-
-const metadata = computed(() => nftLookup.entity.value?.metadata ?? '')
-const metadataAnalyzer = new TokenMetadataAnalyzer(metadata, ipfsGatewayPrefix, arweaveServerURL)
-onMounted(() => metadataAnalyzer.mount())
-onBeforeUnmount(() => metadataAnalyzer.unmount())
+const nftInfo = computed(() => {
+  const nft = nftLookup.entity.value
+  return nft?.token_id === normalizedTokenId.value && nft.serial_number === serialNumber.value ? nft : null
+})
 
 const notification = computed(() => {
   let result
-  if (!validEntityId.value) {
+  if (normalizedTokenId.value === null) {
     result = "Invalid token ID"
-  } else if (nftLookup.entity.value == null) {
+  } else if (serialNumber.value === null) {
+    result = "Invalid NFT serial number"
+  } else if (nftInfo.value === null) {
     if (nftLookup.isLoaded.value) {
       result =
-          "Token with ID " + props.tokenId + " was not found"
+          "NFT " + normalizedTokenId.value + "/" + serialNumber.value + " was not found"
     } else {
       result = null
     }
-  } else if (nftLookup.entity.value?.deleted) {
+  } else if (nftInfo.value.deleted) {
     result = "Token is deleted"
   } else {
     result = null
