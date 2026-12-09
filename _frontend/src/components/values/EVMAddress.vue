@@ -17,18 +17,18 @@
       </Copyable>
       <div v-if="entityId && showId" class="entity-id-or-name">
         <span>(</span>
-        <router-link v-if="verified && !showType" :to="routeManager.makeRouteToContract(entityId)"
-                     class="h-is-extra-text">
-          {{ contractName }}
-        </router-link>
-        <ContractLink v-else-if="entityLinkType === ExtendedEntityType.CONTRACT && systemContract === null" :contract-id="entityId"/>
-        <AccountLink v-else-if="entityLinkType === ExtendedEntityType.ACCOUNT" :account-id="entityId"/>
-        <TokenLink v-else-if="entityLinkType === ExtendedEntityType.TOKEN" :token-id="entityId"/>
-        <span v-else-if="systemContract !== null">
+        <span v-if="systemContract !== null">
           <a :href="systemContract.sourceURL" target="_blank" rel="noopener noreferrer">
             {{ displayId }}
           </a>
         </span>
+        <router-link v-else-if="verified && !showType" :to="routeManager.makeRouteToContract(entityId)"
+                     class="h-is-extra-text">
+          {{ contractName }}
+        </router-link>
+        <ContractLink v-else-if="entityLinkType === ExtendedEntityType.CONTRACT" :contract-id="entityId"/>
+        <AccountLink v-else-if="entityLinkType === ExtendedEntityType.ACCOUNT" :account-id="entityId"/>
+        <TokenLink v-else-if="entityLinkType === ExtendedEntityType.TOKEN" :token-id="entityId"/>
         <span v-else>
           {{ displayId }}
         </span>
