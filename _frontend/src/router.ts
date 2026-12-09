@@ -26,6 +26,7 @@ import ERC20ByName from "@/pages/ERC20ByName.vue";
 import ERC721ByName from "@/pages/ERC721ByName.vue";
 import Home from "@/pages/Home.vue";
 import Metrics from "@/pages/Metrics.vue";
+import CLPR from "@/pages/CLPR.vue";
 import NftDetails from "@/pages/NftDetails.vue";
 import NftDetails_Summary from "@/pages/NftDetails_Summary.vue";
 import NftDetails_Transactions from "@/pages/NftDetails_Transactions.vue";
@@ -81,6 +82,7 @@ export enum TabId {
     Transactions = "Transactions",
     Tokens = "Tokens",
     Topics = "Topics",
+    CLPR = "CLPR",
     Contracts = "Contracts",
     Accounts = "Accounts",
     Network = "Network",
@@ -592,6 +594,16 @@ export const METRICS_ROUTE: RouteRecordRaw = {
     ]
 }
 
+export const CLPR_ROUTE: RouteRecordRaw = {
+    path: '/:network/clpr',
+    name: 'CLPR',
+    component: CLPR,
+    props: true,
+    meta: {
+        tabId: TabId.CLPR
+    }
+}
+
 export const routes: Array<RouteRecordRaw> = [
     {
         path: '/',
@@ -827,6 +839,7 @@ export const routes: Array<RouteRecordRaw> = [
     },
     BLOCK_DETAILS_ROUTE,
     METRICS_ROUTE,
+    CLPR_ROUTE,
     {
         // EIP 3091 Support
         path: '/:network/tx/:transactionLoc',

@@ -94,6 +94,10 @@ export class RouteManager {
         return this.currentNetworkEntry.value.enableExpiry
     })
 
+    public readonly enableClpr = computed(() => {
+        return this.currentNetworkEntry.value.enableClpr
+    })
+
     public readonly enableMarket = computed(() => {
         return this.currentNetworkEntry.value.enableMarket
     })
@@ -609,6 +613,10 @@ export class RouteManager {
     public makeRouteToMetrics(tabId: string | null = null): RouteLocationRaw {
         const targetTabId = tabId ?? this.metricsOperator.defaultTabId
         return {name: targetTabId, params: {network: this.currentNetwork.value}}
+    }
+
+    public makeRouteToClpr(): RouteLocationRaw {
+        return {name: 'CLPR', params: {network: this.currentNetwork.value}}
     }
 
     public makeRouteToPageNotFound(): RouteLocationRaw {
