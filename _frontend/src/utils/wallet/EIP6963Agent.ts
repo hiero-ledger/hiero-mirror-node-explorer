@@ -79,7 +79,7 @@ export class EIP6963Agent {
         let result: WalletSession | null
 
         const d = this.findProviderDetails(providerUUID)
-        if (d !== null) {
+        if (d !== null && await this.isChainOK(d)) {
             const accountAddresses = await eth_accounts(d.provider)
             const usableAccountIds: string[] = []
             const otherAccounts: string[] = []
