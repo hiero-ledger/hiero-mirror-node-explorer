@@ -17,6 +17,7 @@
     <template #right-control>
     </template>
     <template #content>
+      <ClprChannelTable :channels="channels"/>
     </template>
     <template #footer>
     </template>
@@ -31,10 +32,15 @@
 <script lang="ts" setup>
 
 import DashboardCardV2 from "@/components/DashboardCardV2.vue";
+import ClprChannelTable from "@/components/clpr/ClprChannelTable.vue";
+import {ClprChannel} from "@/schemas/MirrorNodeSchemas.ts";
+import {ref} from "vue";
 
 defineProps({
   network: String
 })
+
+const channels = ref<ClprChannel[]>([])
 
 </script>
 
@@ -43,5 +49,9 @@ defineProps({
 <!-- --------------------------------------------------------------------------------------------------------------- -->
 
 <style scoped>
+
+div.header-blurb {
+  margin: 8px 0;
+}
 
 </style>
