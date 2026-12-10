@@ -21,7 +21,7 @@
     "docker:stop": "docker-compose down"
   },
   "dependencies": {
-    "@bokuweb/zstd-wasm": "0.0.27",
+    "@bokuweb/zstd-wasm": "0.0.28",
     "@ethereum-sourcify/bytecode-utils": "1.7.1",
     "@hiero-ledger/proto": "2.32.1",
     "@hiero-ledger/sdk": "2.91.0",
