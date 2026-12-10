@@ -1,12 +1,85 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// ---------------------------------------------------------------------------------------------------------------------
-//                                                      Account
-// ---------------------------------------------------------------------------------------------------------------------
-
 import {EntityID} from "@/utils/EntityID";
 import {makeDefaultNodeDescription} from "@/schemas/MirrorNodeUtils.ts";
 import {fetchJSArray, fetchJSObject, fetchJSString} from "@/utils/JSUtils.ts";
+
+// ---------------------------------------------------------------------------------------------------------------------
+//                                                      CLPR Channels
+// ---------------------------------------------------------------------------------------------------------------------
+// GET /api/v1/clpr/channels
+
+export interface ClprChannelsResponse {
+    channels: ClprChannel[] | undefined
+    links: Links | undefined
+}
+
+export interface ClprChannel {
+    acked_message_id: number // The highest message id acknowledged by the peer ledger
+    chain_id: string // The chain id of the peer ledger
+    channel_context: string // Verifier-derived context bytes for the channel
+    channel_id: string // 0x-prefixed hex, 32 bytes
+    config_proof_bytes: string // The proof of the peer ledger configuration supplied when the channel was created
+    created_timestamp: string // The consensus timestamp when the channel was created
+    endpoint_manifest: ClprChannelEndpointManifest // The peer ledger endpoint manifest
+    endpoint_manifest_proof_bytes: string // The proof of the endpoint manifest supplied when the channel was created
+    endpoint_manifest_proof_timestamp: string | null // Timestamp of the endpoint manifest proof
+    endpoint_manifest_version: number // Endpoint manifest version
+    last_config_timestamp: string | null // Consensus timestamp of the most recent configuration update
+    next_message_id: number // ID assigned to the next outbound message
+    peer_config_timestamp: string | null // Timestamp of the peer configuration most recently applied to the channel
+    peer_manifest_recovered: boolean // Whether the peer's endpoint manifest was recovered
+    peer_throttles: ClprPeerThrottles // Throttle limits the peer ledger advertises
+    peer_verifier: string // Peer ledger's verifier
+    received_message_id: number // Highest message ID received from the peer ledger
+    received_running_hash: string // Running hash of inbound messages from the peer ledger
+    salt: string // Salt used to derive the channel ID
+    sent_running_hash: string // Running hash of outbound messages to the peer ledger
+    status: ClprChannelStatus // Channel lifecycle status
+    timestamp: TimestampRange | null // Consensus timestamp range for which this channel state was valid
+    trust_anchor: string // Peer ledger's trust anchor
+    trust_anchor_id: string // Trust anchor identifier
+    verifier_contract_id: string // Verifier contract ID
+    verifier_fingerprint: string // Verifier fingerprint
+}
+
+export enum ClprChannelStatus {
+    ACTIVE = "ACTIVE",
+    PAUSED = "PAUSED",
+    CLOSING = "CLOSING",
+    DRAINED = "DRAINED",
+    CLOSED = "CLOSED",
+}
+
+export interface ClprChannelEndpointManifest {
+    endpoints: ClprChannelEndpoint[]
+    version: number
+}
+
+export interface ClprChannelEndpoint {
+    account_id: string | null // The account id of the endpoint's node
+    service_endpoint: ClprChannelServiceEndpoint | null // The network address of the endpoint
+    tls_certificate: string | null // The TLS certificate of the endpoint
+}
+
+export interface ClprChannelServiceEndpoint {
+    ip_address: string,
+    port: number
+}
+
+export interface ClprPeerThrottles {
+    max_gas_per_message: number | null
+    max_local_endpoints: number | null
+    max_message_payload_bytes: number | null
+    max_messages_per_bundle: number | null
+    max_peer_endpoints: number | null
+    max_queue_depth: number | null
+    max_sync_bytes: number | null
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//                                                      Account
+// ---------------------------------------------------------------------------------------------------------------------
 
 export interface AccountsResponse {
     accounts: AccountInfo[] | undefined
