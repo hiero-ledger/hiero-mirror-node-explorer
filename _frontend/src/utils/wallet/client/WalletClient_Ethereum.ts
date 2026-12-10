@@ -202,23 +202,29 @@ export class WalletClient_Ethereum extends WalletClient {
 }
 
 export function networkToChainId(network: string, hex: boolean = true): string | null {
-    let result: number | null
+    let chainIdNum: number | null
     // https://docs.hedera.com/hedera/core-concepts/smart-contracts/deploying-smart-contracts/json-rpc-relay
     switch (network) {
         case "mainnet":
-            result = 295
+            chainIdNum = 295
             break
         case "testnet":
-            result = 296
+            chainIdNum = 296
             break
         case "previewnet":
-            result = 297
+            chainIdNum = 297
             break
         default:
-            result = null
+            chainIdNum = null
             break
     }
-    return result !== null ? result.toString(hex ? 16 : 10) : null
+    let result: string | null
+    if (chainIdNum !== null) {
+        result = hex ? "0x" + chainIdNum.toString(16) : chainIdNum.toString(10)
+    } else {
+        result = null
+    }
+    return result
 }
 
 
