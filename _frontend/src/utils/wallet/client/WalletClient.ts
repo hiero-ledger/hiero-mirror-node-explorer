@@ -52,10 +52,3 @@ export class WalletClientRejectError extends WalletClientError {
         super("User rejected operation ", "")
     }
 }
-
-export class WalletClientSetupRequiredError extends WalletClientError {
-
-    public constructor() {
-        super("Wallet requires some setup", "")
-    }
-}

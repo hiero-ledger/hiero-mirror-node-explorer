@@ -7,6 +7,7 @@ import axios from "axios"
 import {LocationQuery, Router} from "vue-router"
 import {fetchStringQueryParam} from "@/utils/RouteManager"
 import {AppStorage} from "@/AppStorage.ts";
+import {parseNftSerialNumber} from "@/utils/NftSerialNumber"
 
 export class NftTransactionTableController extends TableController<
     NftTransactionTransfer,
@@ -58,8 +59,9 @@ export class NftTransactionTableController extends TableController<
         order: SortOrder,
         limit: number,
     ): Promise<NftTransactionTransfer[] | null> {
-        if (this.tokenId.value === null || this.serialNumber.value === null) {
-            return Promise.resolve(null)
+        const serialNumber = parseNftSerialNumber(this.serialNumber.value)
+        if (this.tokenId.value === null || serialNumber === null) {
+            return null
         }
 
         const params = {} as {
@@ -75,7 +77,7 @@ export class NftTransactionTableController extends TableController<
         }
 
         const r = await axios.get<NftTransactionHistory>(
-            `api/v1/tokens/${this.tokenId.value}/nfts/${this.serialNumber.value}/transactions`,
+            `api/v1/tokens/${this.tokenId.value}/nfts/${serialNumber}/transactions`,
             {params: params},
         )
         return r.data.transactions ?? []

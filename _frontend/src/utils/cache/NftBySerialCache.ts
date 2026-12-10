@@ -5,6 +5,7 @@ import axios from "axios"
 import {SerialCache} from "./base/SerialCache"
 import {computed, Ref} from "vue"
 import {EntityLookup} from "./base/EntityCache"
+import {parseNftSerialNumber} from "@/utils/NftSerialNumber"
 
 export class NftBySerialCache extends SerialCache<string, Nft | null> {
     public static readonly instance = new NftBySerialCache()
@@ -14,18 +15,24 @@ export class NftBySerialCache extends SerialCache<string, Nft | null> {
     //
 
     protected async load(tokenIdSerial: string): Promise<Nft | null> {
-        let result: Promise<Nft | null>
-        const tokenIdSerialArray = tokenIdSerial.split("---")
-        try {
-            const response = await axios.get<Nft>(
-                `api/v1/tokens/${tokenIdSerialArray[0]}/nfts/${tokenIdSerialArray[1]}`,
-            )
-            result = Promise.resolve(response.data)
-        } catch (error) {
-            if (axios.isAxiosError(error) && error.response?.status == 404) {
-                result = Promise.resolve(null)
-            } else {
-                throw error
+        let result: Nft | null
+        const [tokenId, serial, ...extra] = tokenIdSerial.split("---")
+        const serialNumber = parseNftSerialNumber(serial ?? null)
+        if (serialNumber === null || extra.length !== 0) {
+            result = null
+        } else {
+            try {
+                const response = await axios.get<Nft>(
+                    `api/v1/tokens/${tokenId}/nfts/${serialNumber}`,
+                )
+                const nft = response.data
+                result = nft?.token_id === tokenId && nft.serial_number === serialNumber ? nft : null
+            } catch (error) {
+                if (axios.isAxiosError(error) && error.response?.status == 404) {
+                    result = null
+                } else {
+                    throw error
+                }
             }
         }
         return result
