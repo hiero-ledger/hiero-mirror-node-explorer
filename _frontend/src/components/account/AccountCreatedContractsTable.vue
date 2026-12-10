@@ -27,7 +27,7 @@
       @cell-click="handleClick"
   >
 
-    <o-table-column v-slot="props" field="contract_id" label="ID">
+    <o-table-column v-slot="props" field="contract_id" label="CONTRACT ID">
       <div class="entity-id">
         {{ props.row.entity_id }}
       </div>
