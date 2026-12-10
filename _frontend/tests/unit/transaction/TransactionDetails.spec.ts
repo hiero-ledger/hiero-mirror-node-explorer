@@ -51,6 +51,7 @@ import {fetchGetURLs} from "../MockUtils";
 import router from "@/utils/RouteManager.ts";
 import TransactionDetails_Summary from "@/pages/TransactionDetails_Summary.vue";
 import TransactionDetails_Result from "@/pages/TransactionDetails_Result.vue";
+import TransactionDetails_Events from "@/pages/TransactionDetails_Events.vue";
 import {SignatureCache} from "@/utils/cache/SignatureCache.ts";
 import AuthorizationListSection from "@/components/contract/AuthorizationListSection.vue";
 import AccessListSection from "@/components/contract/AccessListSection.vue";
@@ -262,6 +263,47 @@ describe("TransactionDetails.vue", () => {
         expect(wrapper.find("#maxFeePerGasValue").exists()).toBe(false)
         expect(wrapper.find("#maxPriorityFeePerGasValue").exists()).toBe(false)
         expect(wrapper.get("#gasPriceValue").text()).toBe("None")
+
+        wrapper.unmount()
+        await flushPromises()
+        SignatureCache.instance.clear()
+        mock.restore()
+    });
+
+    it("TransactionDetails_Events should display the transaction hash in hexadecimal", async () => {
+
+        await router.push("/") // To avoid "missing required param 'network'" error
+
+        const transaction = SAMPLE_CONTRACTCALL_TRANSACTIONS.transactions[0]
+        const contractResult = SAMPLE_CONTRACT_RESULT_DETAILS
+        const timestamp = transaction.consensus_timestamp
+
+        const mock = new MockAdapter(axios as any)
+        const matcher1 = "/api/v1/transactions"
+        mock.onGet(matcher1, {params: {timestamp}}).reply(200, SAMPLE_CONTRACTCALL_TRANSACTIONS);
+
+        const param2 = {timestamp: timestamp, internal: true, limit: 1}
+        const matcher2 = "/api/v1/contracts/results"
+        mock.onGet(matcher2, {params: param2}).reply(200, {
+            results: [contractResult], "links": {"next": null}
+        });
+
+        const matcher3 = "/api/v1/contracts/" + contractResult.contract_id + "/results/" + timestamp
+        mock.onGet(matcher3).reply(200, contractResult);
+
+        const wrapper = mount(TransactionDetails_Events, {
+            global: {
+                plugins: [router, Oruga],
+                provide: {"isMediumScreen": false}
+            },
+            props: {
+                transactionLoc: timestamp,
+            },
+        });
+
+        await flushPromises()
+
+        expect(wrapper.get("#transactionHashValue").text()).toBe("0xad6fb2ddb8c33ead48ddded679ec8d6d13ae7ab87da06f3172d8620a8748e50d713075c89e7dea39447b4cb8fa2cd428")
 
         wrapper.unmount()
         await flushPromises()

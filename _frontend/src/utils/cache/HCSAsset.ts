@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import {TopicMessage} from "@/schemas/MirrorNodeSchemas";
-import {decompress, init} from "@bokuweb/zstd-wasm";
-import {decompress as brotliDecompress} from "brotli-compress"
 import {base64Decode, base64Encode, byteToHex} from "@/utils/B64Utils.ts";
+import {decodeHCSAsset, MAX_HCS_ASSET_BYTES} from "@/utils/HCSAssetDecoder.ts";
 import {HCSAssetFragment} from "@/utils/HCSAssetFragment.ts";
 import {getDataURLType} from "@/utils/URLUtils.ts";
 
 export class HCSAsset {
+    private dataURL: string | null = null
+
     protected constructor(
         public readonly type: string | null,            // MIME type
         public readonly content: Uint8Array | null,
@@ -16,15 +17,11 @@ export class HCSAsset {
     }
 
     public getDataURL(): string | null {
-        let result: string | null
-        if (this.type !== null && this.content !== null) {
-            const dataPrefix = `data:${this.type};base64,`
-            const urlContent = base64Encode(this.content)
-            result = dataPrefix + urlContent
-        } else {
-            result = null
+        if (this.dataURL === null && this.type !== null && this.content !== null
+            && this.content.length <= MAX_HCS_ASSET_BYTES) {
+            this.dataURL = `data:${this.type};base64,${base64Encode(this.content)}`
         }
-        return result
+        return this.dataURL
     }
 
     public static isCompressionAlgoSupported(algo: string): boolean {
@@ -53,25 +50,16 @@ export class HCSAsset {
                 if (assetComplete) {
                     // Skip the data prefix
                     assembledContent = assembledContent.substring(assembledContent.indexOf(',') + 1)
-                    // Decode from Base64
-                    const compressedContent = base64Decode(assembledContent)
-                    let assetContent: Uint8Array
-
-                    switch (algo) {
-                        case 'brotli':
-                            assetContent = await brotliDecompress(compressedContent);
-                            break;
-                        case 'zstd':
-                        default:
-                            if (!this.isInitialized) {
-                                await init()
-                                this.isInitialized = true
-                            }
-                            assetContent = decompress(compressedContent)
+                    try {
+                        const content = await decodeHCSAsset(base64Decode(assembledContent), algo)
+                        if (content === null) {
+                            return null
+                        }
+                        const assetHash = await window.crypto.subtle.digest("SHA-256", content as BufferSource)
+                        result = new HCSAsset(assetType, content, byteToHex(new Uint8Array(assetHash)))
+                    } catch {
+                        return null
                     }
-
-                    const assetHash = await window.crypto.subtle.digest("SHA-256", assetContent as BufferSource);
-                    result = new HCSAsset(assetType, assetContent, byteToHex(new Uint8Array(assetHash)))
                 } else { // asset is incomplete
                     result = new HCSAsset(assetType, null, null)
                 }
@@ -83,6 +71,4 @@ export class HCSAsset {
         }
         return Promise.resolve(result)
     }
-
-    private static isInitialized = false
 }
