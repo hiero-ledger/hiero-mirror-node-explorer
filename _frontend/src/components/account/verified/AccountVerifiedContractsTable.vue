@@ -21,7 +21,7 @@
       @cell-click="handleClick"
   >
 
-    <o-table-column v-slot="props" field="contract_id" label="ID">
+    <o-table-column v-slot="props" field="contract_id" label="CONTRACT ID">
       <ContractIOL class="entity-id" :contract-id="props.row.contract_id"/>
     </o-table-column>
 

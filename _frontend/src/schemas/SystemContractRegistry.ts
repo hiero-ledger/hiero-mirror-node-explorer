@@ -7,10 +7,12 @@ import {routeManager} from "@/utils/RouteManager.ts";
 export class SystemContractRegistry {
 
     private readonly entries = new Map<string, SystemContractEntry>()
+    private readonly reservedDescriptions = new Set<string>()
 
     constructor() {
         this.addEntry("0.0.359", "Hedera Token Service System Contract", "IHederaTokenService", "https://github.com/hashgraph/hedera-smart-contracts/blob/main/contracts/system-contracts/hedera-token-service/HederaTokenService.sol")
         this.addEntry("0.0.360", "Hedera Exchange Rate System Contract", "IExchangeRate", "https://github.com/hashgraph/hedera-smart-contracts/blob/main/contracts/system-contracts/exchange-rate/ExchangeRateSystemContract.sol")
+        this.entries.forEach(e => this.reservedDescriptions.add(e.description.toLowerCase()))
     }
 
     public lookup(contractId: string): SystemContractEntry | null {
@@ -21,6 +23,10 @@ export class SystemContractRegistry {
         const network = routeManager.currentNetworkEntry.value
         const entityID = EntityID.fromAddress(contractAddress, network.baseShard, network.baseRealm)
         return entityID != null ? this.lookup(entityID.toString()) : null
+    }
+
+    public matchReservedDescriptions(s: string): boolean {
+        return this.reservedDescriptions.has(s.toLowerCase())
     }
 
     private addEntry(contractId: string, description: string, abiFileName: string, sourceURL: string) {

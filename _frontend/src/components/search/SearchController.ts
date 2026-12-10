@@ -202,10 +202,13 @@ export class SearchController {
             && entityID === null
             && transactionID === null
             && timestamp === null
+            && hexBytes === null
+            && alias === null
+            && domainName === null
         const tokenName = isSymbol ? searchedText : null
         const label = isSymbol ? searchedText : null
 
-        const resolvedIds = []
+        const resolvedIds: Array<EntityID> = []
         if (label) {
             const index = await PublicLabelsCache.instance.lookup()
             const labels = index.search(label)

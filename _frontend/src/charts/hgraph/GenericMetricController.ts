@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import {HgraphChartController} from "@/charts/hgraph/HgraphChartController.ts";
-import {ChartRange, computeStartDateForRange} from "@/charts/core/ChartRange.ts";
+import {ChartGranularity, ChartRange, computeStartDateForRange} from "@/charts/core/ChartRange.ts";
 import {makeLatestQuery} from "@/charts/hgraph/EcosystemMetric.ts";
 import {ThemeController} from "@/components/ThemeController.ts";
 import {RouteManager} from "@/utils/RouteManager.ts";
@@ -33,7 +33,7 @@ export abstract class GenericMetricController extends HgraphChartController {
             "  all_metrics: ecosystem_metric(" +
             "    where: {" +
             "      name: {_eq: \"" + this.metricName + "\"}, " +
-            "      period: {_eq: \"hour\"}," +
+            "      period: {_eq: \"" + this.queryPeriod(range) + "\"}," +
             "      end_date: {_gte: \"" + periodStartDate + "\"}," +
             "    }" +
             "    order_by: {end_date: asc}" +
@@ -47,6 +47,11 @@ export abstract class GenericMetricController extends HgraphChartController {
 
     protected makeLatestQuery(): string {
         return makeLatestQuery(this.metricName)
+    }
+
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    protected queryPeriod(range: ChartRange): ChartGranularity {
+        return ChartGranularity.hour
     }
 
 
