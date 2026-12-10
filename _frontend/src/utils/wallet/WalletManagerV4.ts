@@ -132,16 +132,8 @@ export class WalletManagerV4 {
             }
         }
 
-        // Updates this.accountId
-        if (this.walletSession.value !== null) {
-            const usableAccountIds = this.walletSession.value.usableAccountIds
-            this.accountId.value = usableAccountIds.length >= 1 ? usableAccountIds[0] : null
-        } else {
-            this.accountId.value = null
-        }
-
-        // Updates this.client
-        await this.updateClient()
+        // Updates this.accountId and this.client
+        await this.walletSessionDidChange()
 
         // Saves to local storage
         const network = this.routeManager.currentNetwork.value
@@ -167,8 +159,8 @@ export class WalletManagerV4 {
             this.walletSession.value = null
         }
 
-        // Updates this.accountId
-        this.accountId.value = null
+        // Updates this.accountId and this.client
+        await this.walletSessionDidChange()
 
         // Saves to local storage
         const network = this.routeManager.currentNetwork.value
@@ -176,9 +168,12 @@ export class WalletManagerV4 {
         AppStorage.setWalletAccountId(null, network)
     }
 
-    public selectAccountId(accountId: string): void {
+    public async selectAccountId(accountId: string): Promise<void> {
         if (this.accountIds.value.indexOf(accountId) != -1) {
             this.accountId.value = accountId
+
+            // Updates this.client
+            await this.accountIdDidChange()
 
             // Saves to local storage
             const network = this.routeManager.currentNetwork.value
@@ -359,8 +354,13 @@ export class WalletManagerV4 {
             this.walletSession.value = null
         }
 
-        // Restores this.accountId
+        // Updates this.accountId and this.client
+        await this.walletSessionDidChange()
+    }
+
+    private async walletSessionDidChange(): Promise<void> {
         if (this.walletSession.value !== null) {
+            const network = this.routeManager.currentNetwork.value
             const walletAccountId = AppStorage.getWalletAccountId(network)
             if (walletAccountId !== null && this.accountIds.value.indexOf(walletAccountId) != -1) {
                 this.accountId.value = walletAccountId
@@ -371,10 +371,10 @@ export class WalletManagerV4 {
             this.accountId.value = null
         }
 
-        await this.updateClient()
+        await this.accountIdDidChange()
     }
 
-    private async updateClient(): Promise<void> {
+    private async accountIdDidChange(): Promise<void> {
         if (this.walletSession.value !== null && this.accountId.value !== null) {
             this.client.value = await this.walletSession.value.makeClient(this.accountId.value)
         } else {
