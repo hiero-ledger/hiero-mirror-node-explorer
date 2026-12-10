@@ -33,14 +33,17 @@
 
 import DashboardCardV2 from "@/components/DashboardCardV2.vue";
 import ClprChannelTable from "@/components/clpr/ClprChannelTable.vue";
-import {ClprChannel} from "@/schemas/MirrorNodeSchemas.ts";
-import {ref} from "vue";
+import {onBeforeUnmount, onMounted} from "vue";
+import {ClprChannelCache} from "@/utils/cache/ClprChannelCache.ts";
 
 defineProps({
   network: String
 })
 
-const channels = ref<ClprChannel[]>([])
+const clprChannelLookup = ClprChannelCache.instance.makeLookup()
+onMounted(() => clprChannelLookup.mount())
+onBeforeUnmount(() => clprChannelLookup.unmount())
+const channels = clprChannelLookup.channels
 
 </script>
 
