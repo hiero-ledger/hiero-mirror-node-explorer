@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import {describe, expect, it} from 'vitest'
+import {describe, expect, it, onTestFinished} from 'vitest'
 import {flushPromises, mount} from "@vue/test-utils"
 import axios from "axios";
 import {IPFS_METADATA_CONTENT, IPFS_METADATA_CONTENT_URL, SAMPLE_NFTS, SAMPLE_NONFUNGIBLE,} from "../Mocks";
@@ -22,6 +22,57 @@ import NftDetails_Transactions from "@/pages/NftDetails_Transactions.vue";
 HMSF.forceUTC = true
 
 describe("NftDetails.vue", () => {
+
+    it.each(["1/2", "1.2", "%2e", "1?2", "1#2", "0", "01", "-1", "1e2", "1\n", "9007199254740992"])(
+        "Rejects an invalid route serial (%j) before requesting NFT data",
+        async (serialNumber) => {
+            const tokenId = SAMPLE_NFTS.nfts[0].token_id
+            const mock = new MockAdapter(axios)
+            onTestFinished(() => mock.restore())
+            await router.push({
+                name: "NftDetails_Transactions",
+                params: {network: "mainnet", tokenId, serialNumber},
+            })
+            expect(router.currentRoute.value.params.serialNumber).toBe(serialNumber)
+            const wrapper = mount(NftDetails, {
+                global: {plugins: [router, Oruga]},
+                props: {tokenId, serialNumber: String(router.currentRoute.value.params.serialNumber)},
+            })
+            onTestFinished(() => wrapper.unmount())
+            await flushPromises()
+
+            expect(wrapper.text()).toContain("Invalid NFT serial number")
+            expect(wrapper.findComponent(NftDetails_Transactions).exists()).toBe(false)
+            expect(mock.history.get).toHaveLength(0)
+        },
+    )
+
+    it.each([{token_id: "0.0.123"}, {serial_number: 3}])(
+        "Shows not found when the mirror node returns a different identity (%j)",
+        async (mismatch) => {
+            const nft = SAMPLE_NFTS.nfts[0]
+            const tokenId = nft.token_id
+            const serialNumber = String(nft.serial_number)
+            const path = `api/v1/tokens/${tokenId}/nfts/${serialNumber}`
+            const mock = new MockAdapter(axios)
+            onTestFinished(() => mock.restore())
+            mock.onGet(path).reply(200, {...nft, ...mismatch})
+            await router.push({
+                name: "NftDetails_Summary",
+                params: {network: "mainnet", tokenId, serialNumber},
+            })
+            const wrapper = mount(NftDetails, {
+                global: {plugins: [router, Oruga]},
+                props: {tokenId, serialNumber},
+            })
+            onTestFinished(() => wrapper.unmount())
+            await flushPromises()
+
+            expect(wrapper.text()).toContain(`NFT ${tokenId}/${serialNumber} was not found`)
+            expect(wrapper.find("#accountIdValue").exists()).toBe(false)
+            expect(mock.history.get.map(request => request.url)).toEqual([path])
+        },
+    )
 
     it("Should display details of NFT", async () => {
         await router.push("/") // To avoid "missing required param 'network'" error

@@ -4,7 +4,7 @@ import {ThemeController} from "@/components/ThemeController.ts";
 import {RouteManager} from "@/utils/RouteManager.ts";
 import {GenericMetricController} from "@/charts/hgraph/GenericMetricController.ts";
 import {EcosystemMetric} from "@/charts/hgraph/EcosystemMetric.ts";
-import {ChartRange} from "@/charts/core/ChartRange.ts";
+import {ChartGranularity, ChartRange, computeGranularityForRange} from "@/charts/core/ChartRange.ts";
 import {ChartConfiguration} from "chart.js/auto";
 
 export class ActiveAccountController extends GenericMetricController {
@@ -16,6 +16,15 @@ export class ActiveAccountController extends GenericMetricController {
     public constructor(themeController: ThemeController, routeManager: RouteManager) {
         super("Active Accounts", "active_accounts", themeController, routeManager,
             [ChartRange.month, ChartRange.all, ChartRange.year, ChartRange.day])
+    }
+
+    //
+    // GenericMetricController
+    //
+
+    protected queryPeriod(range: ChartRange): ChartGranularity {
+        // active_accounts is a distinct count: hourly values cannot be summed into days or months
+        return computeGranularityForRange(range)
     }
 
     //

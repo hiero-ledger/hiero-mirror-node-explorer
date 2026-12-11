@@ -141,7 +141,9 @@ export class ContractAnalyzer {
         } else if (this.metadata.value !== null) {
             const target = this.metadata.value.settings.compilationTarget
             const keys = Object.keys(target)
-            result = keys.length >= 1 ? target[keys[0]] : null
+            const name = keys.length >= 1 ? target[keys[0]] : null
+            // We don't display contract named as a system contract to avoid user confusion
+            result = name !== null && !systemContractRegistry.matchReservedDescriptions(name) ? name : null
         } else {
             result = null
         }
