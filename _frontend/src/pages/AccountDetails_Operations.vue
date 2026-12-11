@@ -17,8 +17,7 @@
           <PlayPauseButton :controller="transactionTableController"/>
         </template>
         <template v-else-if="selectedTab === 'contracts'">
-          <PlayPauseButton v-if="!filterVerified" :controller="contractCreateTableController"/>
-          <PlayPauseButton v-else :controller="verifiedContractsController"/>
+          <PlayPauseButton :controller="contractCreateTableController"/>
         </template>
       </template>
 
@@ -35,11 +34,6 @@
           </SelectView>
           <Download :size="24" @click="transactionDownloadDialogVisible = true"/>
           <TransactionFilterSelect v-model:selected-filter="transactionType"/>
-        </template>
-        <template v-else-if="selectedTab === 'contracts' && enableVerification && !hideVerifiedFilter">
-          <span>All</span>
-          <SwitchView v-model="filterVerified"/>
-          <span>Verified</span>
         </template>
       </template>
 
@@ -83,14 +77,9 @@
 
         <div v-else-if="selectedTab === 'contracts'" id="recentContractsTable">
           <AccountCreatedContractsTable
-              v-if="account && !filterVerified"
+              v-if="account"
               :controller="contractCreateTableController"
           />
-          <AccountVerifiedContractsTable
-              v-else-if="account"
-              :controller="verifiedContractsController"
-              :loaded="loaded"
-              :overflow="overflow"/>
           <EmptyTable v-else/>
         </div>
 
@@ -133,16 +122,12 @@ import StakingRewardsTable from "@/components/staking/StakingRewardsTable.vue";
 import {TransactionType} from "@/schemas/MirrorNodeSchemas";
 import {TransactionTableController} from "@/components/transaction/TransactionTableController";
 import EmptyTable from "@/components/EmptyTable.vue";
-import AccountVerifiedContractsTable from "@/components/account/verified/AccountVerifiedContractsTable.vue";
 import {AppStorage} from "@/AppStorage";
 import Tabs from "@/components/Tabs.vue";
 import AccountCreatedContractsTable from "@/components/account/AccountCreatedContractsTable.vue";
-import {VerifiedContractsByAccountIdCache} from "@/utils/cache/VerifiedContractsByAccountIdCache";
-import {AccountVerifiedContractsController} from "@/components/account/verified/AccountVerifiedContractsController.ts";
 import DateTimePicker from "@/components/DateTimePicker.vue";
 import TransactionDownloadDialog from "@/dialogs/download/TransactionDownloadDialog.vue";
 import {NetworkConfig} from "@/config/NetworkConfig";
-import SwitchView from "@/elements/SwitchView.vue";
 import SelectView from "@/elements/SelectView.vue";
 import DashboardCardV2 from "@/components/DashboardCardV2.vue";
 import PlayPauseButton from "@/components/PlayPauseButton.vue";
@@ -160,8 +145,6 @@ const isMediumScreen = inject('isMediumScreen', true)
 const networkConfig = NetworkConfig.inject()
 
 const enableStaking = routeManager.enableStaking
-const enableVerification = routeManager.enableVerification
-const hideVerifiedFilter = import.meta.env.VITE_APP_HIDE_VERIFIED_FILTER === 'true'
 
 const timeSelection = ref("LATEST")
 watch(timeSelection, (newValue, oldValue) => {
@@ -196,7 +179,6 @@ const handleTabUpdate = (tab: string | null) => {
   selectedTab.value = tab
   AppStorage.setAccountOperationTab(tab)
 }
-const filterVerified = ref(false)
 
 //
 // Table controllers and cache for Recent Account Operations
@@ -225,12 +207,6 @@ const contractCreateTableController = new TransactionTableController(
     "p3", "k3",
     accountIdRef)
 
-const verifiedContractsController = new AccountVerifiedContractsController(
-    VerifiedContractsByAccountIdCache.instance.makeLookup(accountIdRef),
-    ref(defaultPageSize),
-    AppStorage.ACCOUNT_OPERATION_TABLE_PAGE_SIZE_KEY
-)
-
 const rewardsTableController = new StakingRewardsTableController(
     router,
     accountLocParser.accountId,
@@ -244,8 +220,6 @@ const rewardsTableController = new StakingRewardsTableController(
 const transactionDownloadDialogVisible = ref(false)
 
 const transactionType = transactionTableController.transactionType
-const loaded = verifiedContractsController.loaded
-const overflow = verifiedContractsController.overflow
 const isInactiveEvmAddress = accountLocParser.isInactiveEvmAddress
 const account = accountLocParser.accountInfo
 
