@@ -28,7 +28,7 @@
       </o-table-column>
 
       <o-table-column v-slot="props" field="status" label="STATUS">
-        <StringValue :string-value="props.row.status"/>
+        <ClprChannelStatusLabel :status="props.row.status"/>
       </o-table-column>
 
       <o-table-column v-slot="props" field="verifier_contract_id" label="VERIFIER CONTRACT">
@@ -69,6 +69,7 @@ import StringValue from "@/components/values/StringValue.vue";
 import TimestampValue from "@/components/values/TimestampValue.vue";
 import TablePageSize from "@/components/transaction/TablePageSize.vue";
 import ClprHexLabel from "@/components/clpr/ClprHexLabel.vue";
+import ClprChannelStatusLabel from "@/components/clpr/ClprChannelStatusLabel.vue";
 
 const props = defineProps({
   channels: {
