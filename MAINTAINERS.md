@@ -16,11 +16,12 @@ Maintainers are assigned the following scopes in this repository:
 
 <!-- Please keep this sorted alphabetically by github -->
 
-| Name           | GitHub ID    | Scope      | LFID | Discord ID | Email | Company Affiliation |
-|--------------- | ------------ | ---------- | ---- | ---------- | ----- | ------------------- |
-| Simon Viénot   | svienot      | Maintainer |      |            |       | Hashgraph           |
-| Eric Le Ponner | ericleponner | Maintainer |      |            |       | Hashgraph           |
-| Simi Hunjan    | SimiHunjan   | Maintainer |      |            |       | Hashgraph           |
+| Name           | GitHub ID     | Scope      | LFID | Discord ID | Email | Company Affiliation |
+|----------------|---------------|------------| ---- | ---------- | ----- |---------------------|
+| Simon Viénot   | svienot       | Maintainer |      |            |       | Hashgraph           |
+| Eric Le Ponner | ericleponner  | Maintainer |      |            |       | Hashgraph           |
+| Simi Hunjan    | SimiHunjan    | Maintainer |      |            |       | Hashgraph           |
+| Steven Sheehy  | steven-sheehy | Maintainer |      |            |       | Hashgraph           |
 
 
 ## Emeritus Maintainers
