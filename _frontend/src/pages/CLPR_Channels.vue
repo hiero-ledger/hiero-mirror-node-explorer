@@ -26,10 +26,10 @@
 
 <script lang="ts" setup>
 
-import {ref} from "vue";
+import {onBeforeUnmount, onMounted} from "vue";
 import DashboardCardV2 from "@/components/DashboardCardV2.vue";
 import ClprChannelTable from "@/components/clpr/ClprChannelTable.vue";
-import {ClprChannel} from "@/schemas/MirrorNodeSchemas.ts";
+import {ClprChannelCache} from "@/utils/cache/ClprChannelCache.ts";
 
 defineProps({
   network: String
@@ -37,7 +37,10 @@ defineProps({
 
 const subTitle = "Every channel registered on this ledger. Peer chains are claimed, not verified."
 
-const channels = ref<ClprChannel[]>([])
+const clprChannelLookup = ClprChannelCache.instance.makeLookup()
+onMounted(() => clprChannelLookup.mount())
+onBeforeUnmount(() => clprChannelLookup.unmount())
+const channels = clprChannelLookup.channels
 
 </script>
 
