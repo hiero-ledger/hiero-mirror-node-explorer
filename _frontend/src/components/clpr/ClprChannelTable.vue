@@ -20,7 +20,7 @@
         @cell-click="handleClick"
     >
       <o-table-column v-slot="props" field="channel_id" label="CHANNEL ID">
-        <ClprHexLabel :value="props.row.channel_id"/>
+        <ClprHexLabel :value="props.row.channel_id" class="h-is-bold"/>
       </o-table-column>
 
       <o-table-column v-slot="props" field="chain_id" label="PEER CHAIN">
