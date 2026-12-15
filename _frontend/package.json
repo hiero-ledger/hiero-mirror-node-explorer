@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "vite --host",
+    "mock:mn": "node mock-server/clpr-mock-mn.ts",
     "dev:http": "cp networks-config-http-example.json ./public/networks-config.json  && vite --config nossl.config.ts",
     "build": "npm run type-check && npm run build-only",
     "clean": "rm -rf dist",
