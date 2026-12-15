@@ -76,6 +76,7 @@ import TimestampValue from "@/components/values/TimestampValue.vue";
 import TablePageSize from "@/components/transaction/TablePageSize.vue";
 import ClprHexLabel from "@/components/clpr/ClprHexLabel.vue";
 import ClprChannelStatusLabel from "@/components/clpr/ClprChannelStatusLabel.vue";
+import {routeManager} from "@/utils/RouteManager.ts";
 
 const props = defineProps({
   channels: {
@@ -84,9 +85,8 @@ const props = defineProps({
   },
 })
 
-const handleClick = (channel: ClprChannel) => {
-  alert(`Clicked channel ${channel.channel_id} -- channel details page not yet implemented.`)
-  // routeManager.routeToClprChannel(channel.channel_id, event)
+const handleClick = (channel: ClprChannel, c: unknown, i: number, ci: number, event: Event) => {
+  routeManager.routeToClprChannel(channel.channel_id, event)
 }
 
 const isMediumScreen = inject('isMediumScreen', true)
