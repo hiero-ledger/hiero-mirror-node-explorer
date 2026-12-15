@@ -516,6 +516,28 @@ export class RouteManager {
     }
 
     //
+    // ClprChannel
+    //
+
+    public makeRouteToClprChannel(channelId: string): RouteLocationRaw {
+        return {name: 'ClprChannelDetails', params: {nodeId: channelId, network: this.currentNetwork.value}}
+    }
+
+    public routeToClprChannel(channelId: string, event: Event): Promise<NavigationFailure | void | undefined> {
+        let result: Promise<NavigationFailure | void | undefined>
+        if (this.shouldOpenNewWindow(event)) {
+            const routeData = this.router.resolve(this.makeRouteToClprChannel(channelId));
+            window.open(routeData.href, '_blank');
+            result = Promise.resolve()
+        } else {
+            result = this.router.push(this.makeRouteToClprChannel(channelId))
+        }
+        return result
+    }
+
+
+
+    //
     // SearchHelp
     //
 

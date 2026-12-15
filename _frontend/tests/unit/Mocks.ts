@@ -6,6 +6,9 @@
 //
 
 import {
+    ClprChannel,
+    ClprChannelsResponse,
+    ClprChannelStatus,
     ContractStateResponse,
     KeyType,
     Schedule,
@@ -5119,3 +5122,55 @@ export const SAMPLE_NETWORK_CONFIG_JSON = [
 ]
 export const SAMPLE_NETWORK_CONFIG = NetworkConfig.parse(SAMPLE_NETWORK_CONFIG_JSON)
 
+
+//
+// CLPR
+//
+
+export const SAMPLE_CLPR_CHANNEL: ClprChannel = {
+    acked_message_id: 42,
+    chain_id: "340",
+    channel_context: "0x010203",
+    channel_id: "0x0001020304050607080900010203040506070809000102030405060708090001",
+    config_proof_bytes: "0x010203",
+    created_timestamp: "1654531800.000000000",
+    endpoint_manifest: {
+        endpoints: [],
+        version: 1
+    },
+    endpoint_manifest_proof_bytes: "0x010203",
+    endpoint_manifest_proof_timestamp: null,
+    endpoint_manifest_version: 1,
+    last_config_timestamp: null,
+    next_message_id: 42,
+    peer_config_timestamp: null,
+    peer_manifest_recovered: false,
+    peer_throttles: {
+        max_gas_per_message: null,
+        max_local_endpoints: null,
+        max_message_payload_bytes: null,
+        max_messages_per_bundle: null,
+        max_peer_endpoints: null,
+        max_queue_depth: null,
+        max_sync_bytes: null
+    },
+    peer_verifier: "Nice verifier",
+    received_message_id: 1,
+    received_running_hash: "0x010203",
+    salt: "0x010203",
+    sent_running_hash: "0x010203",
+    status: ClprChannelStatus.ACTIVE,
+    timestamp: {
+        from: "1654531900.000000000",
+        to: null
+    },
+    trust_anchor: "0x010203",
+    trust_anchor_id: "0x010203",
+    verifier_contract_id: "0.0.42",
+    verifier_fingerprint: "0x010203",
+}
+
+export const SAMPLE_CLPR_CHANNELS: ClprChannelsResponse = {
+    channels: [ SAMPLE_CLPR_CHANNEL ],
+    links: { next: null }
+}
