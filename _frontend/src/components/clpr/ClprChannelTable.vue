@@ -6,7 +6,7 @@
 
 <template>
 
-  <div v-if="channels.length" id="channel-table">
+  <div id="channel-table">
     <o-table
         :current-page="currentPage"
         :data="channels"
@@ -49,7 +49,7 @@
     </o-table>
   </div>
 
-  <EmptyTable v-else/>
+  <EmptyTable v-if="!channels.length"/>
 
 </template>
 
