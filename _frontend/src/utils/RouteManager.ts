@@ -616,6 +616,10 @@ export class RouteManager {
         return {name: targetTabId, params: {network: this.currentNetwork.value}}
     }
 
+    //
+    // CLPR
+    //
+
     public readonly clprOperator = new RouteOperator(CLPR_ROUTE, this)
 
     public routeToClpr(tabId: string | null = null, replace = false): Promise<NavigationFailure | void | undefined> {
@@ -636,6 +640,23 @@ export class RouteManager {
     public makeRouteToPageNotFound(): RouteLocationRaw {
         return {name: 'PageNotFound', params: {network: this.currentNetwork.value}}
     }
+
+    public makeRouteToClprChannel(channelId: string): RouteLocationRaw {
+        return {name: 'CLPR_ChannelDetails', params: {channelId: channelId, network: this.currentNetwork.value}}
+    }
+
+    public routeToClprChannel(channelId: string, event: Event): Promise<NavigationFailure | void | undefined> {
+        let result: Promise<NavigationFailure | void | undefined>
+        if (this.shouldOpenNewWindow(event)) {
+            const routeData = this.router.resolve(this.makeRouteToClprChannel(channelId));
+            window.open(routeData.href, '_blank');
+            result = Promise.resolve()
+        } else {
+            result = this.router.push(this.makeRouteToClprChannel(channelId))
+        }
+        return result
+    }
+
 
 
     //

@@ -9,6 +9,7 @@ import {Timestamp} from "@/utils/Timestamp";
 import {
     AccountSearchAgent,
     BlockSearchAgent,
+    ClprChannelSearchAgent,
     ContractSearchAgent,
     DomainNameSearchAgent,
     ERC20SearchAgent,
@@ -25,6 +26,7 @@ import {nameServiceProviders} from "@/utils/name_service/provider/AllProviders";
 import {InputChangeController} from "@/components/utils/InputChangeController.ts";
 import {PublicLabelsCache} from "@/utils/cache/PublicLabelsCache.ts";
 import {routeManager} from "@/utils/RouteManager.ts";
+import {ChannelID} from "@/utils/ChannelID.ts";
 
 export class SearchController {
 
@@ -58,6 +60,7 @@ export class SearchController {
     -------------------------------------+------------------+------------------------------------------------------
     hexadecimal 32 bytes                 | EVM Hash         | api/v1/contracts/results/{inputText}
                                          |                  |  + api/v1/transactions/{result.timestamp}
+                                         | CLPR Channel ID  | api/v1/clpr/channels?channel.id={inputText}
     -------------------------------------+------------------+------------------------------------------------------
     hexadecimal 20 bytes                 | Ethereum Address | api/v1/accounts/{inputText}
                                          |                  | api/v1/contracts/{inputText}
@@ -88,6 +91,7 @@ export class SearchController {
     private readonly scheduleSearchAgent = new ScheduleSearchAgent()
     private readonly transactionSearchAgent = new TransactionSearchAgent()
     private readonly blockSearchAgent = new BlockSearchAgent()
+    private readonly clprChannelSearchAgent = new ClprChannelSearchAgent()
     private readonly narrowTokenNameSearchAgent = new NarrowTokenNameSearchAgent()
     public readonly fullTokenNameSearchAgent = new FullTokenNameSearchAgent()
     public readonly erc20SearchAgent = new ERC20SearchAgent()
@@ -112,6 +116,7 @@ export class SearchController {
             this.scheduleSearchAgent,
             this.transactionSearchAgent,
             this.blockSearchAgent,
+            this.clprChannelSearchAgent,
             this.erc20SearchAgent,
             this.erc721SearchAgent,
         )
@@ -191,6 +196,7 @@ export class SearchController {
         const transactionID = TransactionID.parse(searchedText)
         const hexBytes = hexToByte(searchedText)
         const alias = AccountAlias.parse(searchedText) != null ? searchedText : null
+        const channelID = ChannelID.parse(searchedText)
         const timestamp = Timestamp.parse(searchedText)
         const domainName = /\.[a-zA-Z|ℏ]+$/.test(searchedText) ? searchedText : null
         const positiveInt = EntityID.parsePositiveInt(searchedText)
@@ -204,6 +210,7 @@ export class SearchController {
             && timestamp === null
             && hexBytes === null
             && alias === null
+            && channelID === null
             && domainName === null
         const tokenName = isSymbol ? searchedText : null
         const label = isSymbol ? searchedText : null
@@ -235,6 +242,7 @@ export class SearchController {
         this.scheduleSearchAgent.loc.value = entityID ? [entityID] : []
         this.transactionSearchAgent.loc.value = transactionID ? [transactionID] : timestamp ? [timestamp] : hexBytes ? [hexBytes] : []
         this.blockSearchAgent.loc.value = blockNb ? [blockNb] : hexBytes ? [hexBytes] : []
+        this.clprChannelSearchAgent.loc.value = channelID && routeManager.enableClpr ? [channelID] : []
 
         this.narrowTokenNameSearchAgent.loc.value = tokenName ? [tokenName] : []
         this.fullTokenNameSearchAgent.loc.value = tokenName ? [tokenName] : []

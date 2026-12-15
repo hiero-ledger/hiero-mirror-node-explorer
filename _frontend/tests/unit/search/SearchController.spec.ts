@@ -13,6 +13,8 @@ import {
     SAMPLE_ACCOUNT,
     SAMPLE_ACCOUNTS,
     SAMPLE_BLOCK,
+    SAMPLE_CLPR_CHANNEL,
+    SAMPLE_CLPR_CHANNELS,
     SAMPLE_CONTRACT,
     SAMPLE_CONTRACT_AS_ACCOUNT,
     SAMPLE_CONTRACT_RESULT_DETAILS,
@@ -151,6 +153,14 @@ describe("SearchController.vue", () => {
 
             const matcher = "/api/v1/accounts/" + SAMPLE_PATCHED_ACCOUNT.account
             mock.onGet(matcher).reply(200, SAMPLE_PATCHED_ACCOUNT)
+
+        }
+
+        {
+            // ClprChannel
+
+            const matcher0 = "api/v1/clpr/channels?channel.id=" + SAMPLE_CLPR_CHANNEL.channel_id.slice(2)
+            mock.onGet(matcher0).reply(200, SAMPLE_CLPR_CHANNELS)
 
         }
 
@@ -547,6 +557,7 @@ describe("SearchController.vue", () => {
         expect(fetchGetURLs(mock)).toStrictEqual([
             "api/v1/accounts/?account.publickey=aa2f7b3e759f4531ec2e7941afa449e6a6e610efb52adae89e9cd8e9d40ddcbf&limit=10",
             "api/v1/contracts/results/aa2f7b3e759f4531ec2e7941afa449e6a6e610efb52adae89e9cd8e9d40ddcbf",
+            "api/v1/clpr/channels?channel.id=aa2f7b3e759f4531ec2e7941afa449e6a6e610efb52adae89e9cd8e9d40ddcbf",
         ])
 
         expect(vi.getTimerCount()).toBe(0)
@@ -1428,6 +1439,7 @@ describe("SearchController.vue", () => {
         expect(fetchGetURLs(mock)).toStrictEqual([
             "api/v1/accounts/?account.publickey=c43db9eacf72c91629ac03088535dd9ae41059a2c1eefce3a528e04e7e908d2d&limit=10",
             "api/v1/contracts/results/c43db9eacf72c91629ac03088535dd9ae41059a2c1eefce3a528e04e7e908d2d",
+            "api/v1/clpr/channels?channel.id=c43db9eacf72c91629ac03088535dd9ae41059a2c1eefce3a528e04e7e908d2d",
             "api/v1/transactions?timestamp=1646025151.667604000",
         ])
 
@@ -1570,6 +1582,63 @@ describe("SearchController.vue", () => {
 
     })
 
+    //
+    // ClprChannel
+    //
 
+    it("search channel with id", async () => {
+
+        const inputText = ref<string>("")
+        const controller = new SearchController(inputText)
+        await flushPromises()
+        expect(vi.getTimerCount()).toBe(0)
+        expect(controller.visible.value).toBe(false)
+        expect(controller.actualInputText.value).toBe("")
+        expect(controller.loading.value).toBe(false)
+        expect(controller.candidateCount.value).toBe(0)
+        expect(controller.visibleAgents.value.length).toBe(0)
+        expect(controller.loadingDomainNameSearchAgents.value.length).toBe(0)
+
+        inputText.value = SAMPLE_CLPR_CHANNEL.channel_id
+        await nextTick()
+        expect(vi.getTimerCount()).toBe(1)
+        expect(controller.visible.value).toBe(false)
+        expect(controller.actualInputText.value).toBe("")
+        expect(controller.loading.value).toBe(false)
+        expect(controller.candidateCount.value).toBe(0)
+        expect(controller.visibleAgents.value.length).toBe(0)
+        expect(controller.loadingDomainNameSearchAgents.value.length).toBe(0)
+
+        vi.advanceTimersToNextTimer()
+        expect(vi.getTimerCount()).toBe(0)
+        expect(controller.visible.value).toBe(true)
+        expect(controller.actualInputText.value).toBe(SAMPLE_CLPR_CHANNEL.channel_id)
+        expect(controller.loading.value).toBe(false)
+        expect(controller.candidateCount.value).toBe(0)
+        expect(controller.visibleAgents.value.length).toBe(0)
+        expect(controller.loadingDomainNameSearchAgents.value.length).toBe(0)
+
+        await flushPromises()
+        const HEX_STRING = SAMPLE_CLPR_CHANNEL.channel_id.slice(2)
+        expect(fetchGetURLs(mock)).toStrictEqual([
+            "api/v1/accounts/?account.publickey=" + HEX_STRING + "&limit=10",
+            "api/v1/contracts/results/" + HEX_STRING,
+            "api/v1/clpr/channels?channel.id=" + HEX_STRING,
+        ])
+
+        expect(vi.getTimerCount()).toBe(0)
+        expect(controller.visible.value).toBe(true)
+        expect(controller.actualInputText.value).toBe(SAMPLE_CLPR_CHANNEL.channel_id)
+        expect(controller.loading.value).toBe(false)
+        expect(controller.candidateCount.value).toBe(1)
+        expect(controller.visibleAgents.value.length).toBe(1)
+        expect(controller.loadingDomainNameSearchAgents.value.length).toBe(0)
+        const agent0 = controller.visibleAgents.value[0]
+        expect(agent0.candidates.value.length).toBe(1)
+        expect(agent0.candidates.value[0].description).toBe(SAMPLE_CLPR_CHANNEL.channel_id)
+        expect(agent0.candidates.value[0].extra).toBeNull()
+        expect(agent0.candidates.value[0].secondary).toBe(false)
+        expect(agent0.candidates.value[0].entity).toStrictEqual(SAMPLE_CLPR_CHANNEL)
+    })
 })
 
