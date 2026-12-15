@@ -611,7 +611,12 @@ const sendError = (res: ServerResponse, code: number, message: string): void =>
 const HOP_BY_HOP = ["connection", "keep-alive", "transfer-encoding", "upgrade", "host", "content-length"]
 
 const forward = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
-    const url = new URL(req.url ?? "/", TARGET)
+    const requestedUrl = new URL(req.url ?? "/", TARGET)
+    if (requestedUrl.origin !== TARGET.origin) {
+        sendError(res, 400, "Mock mirror node: invalid absolute URL in request target")
+        return
+    }
+    const url = new URL(requestedUrl.pathname + requestedUrl.search + requestedUrl.hash, TARGET.origin)
     const headers = new Headers()
     for (const [name, value] of Object.entries(req.headers)) {
         // accept-encoding is not forwarded: fetch() decodes the response, which is then sent as is
