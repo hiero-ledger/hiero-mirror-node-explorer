@@ -242,7 +242,7 @@ export class SearchController {
         this.scheduleSearchAgent.loc.value = entityID ? [entityID] : []
         this.transactionSearchAgent.loc.value = transactionID ? [transactionID] : timestamp ? [timestamp] : hexBytes ? [hexBytes] : []
         this.blockSearchAgent.loc.value = blockNb ? [blockNb] : hexBytes ? [hexBytes] : []
-        this.clprChannelSearchAgent.loc.value = channelID ? [channelID] : []
+        this.clprChannelSearchAgent.loc.value = channelID && routeManager.enableClpr ? [channelID] : []
 
         this.narrowTokenNameSearchAgent.loc.value = tokenName ? [tokenName] : []
         this.fullTokenNameSearchAgent.loc.value = tokenName ? [tokenName] : []
