@@ -79,6 +79,7 @@ import Network_RpcRelays from "@/pages/Network_RpcRelays.vue";
 import RegisteredNodeDetails from "@/pages/RegisteredNodeDetails.vue";
 import Network_GeneralServices from "@/pages/Network_GeneralServices.vue";
 import RegisteredNodeAdminKeyDetails from "@/pages/RegisteredNodeAdminKeyDetails.vue";
+import CLPR_ChannelDetails from "@/pages/CLPR_ChannelDetails.vue";
 
 export enum TabId {
     Home = "Home",
@@ -636,6 +637,36 @@ export const CLPR_ROUTE: RouteRecordRaw = {
     ]
 }
 
+export const CLPR_CHANNEL_DETAILS_ROUTE: RouteRecordRaw = {
+    path: '/:network/clpr/channel/:channelId',
+    name: 'CLPR_ChannelDetails',
+    component: CLPR_ChannelDetails,
+    props: true,
+    // meta: {
+    //     tabId: TabId.Blocks
+    // },
+    children: [
+        // {
+        //     path: '',
+        //     name: 'BlockDetails_Summary',
+        //     component: BlockDetails_Summary,
+        //     props: true,
+        //     meta: {
+        //         tabLabel: "Summary"
+        //     }
+        // },
+        // {
+        //     path: 'transactions',
+        //     name: 'BlockDetails_Transactions',
+        //     component: BlockDetails_Transactions,
+        //     props: true,
+        //     meta: {
+        //         tabLabel: "Transactions"
+        //     }
+        // },
+    ]
+}
+
 export const routes: Array<RouteRecordRaw> = [
     {
         path: '/',
@@ -872,6 +903,7 @@ export const routes: Array<RouteRecordRaw> = [
     BLOCK_DETAILS_ROUTE,
     METRICS_ROUTE,
     CLPR_ROUTE,
+    CLPR_CHANNEL_DETAILS_ROUTE,
     {
         // EIP 3091 Support
         path: '/:network/tx/:transactionLoc',
