@@ -49,7 +49,7 @@ const option = (name: string, fallback: string): string => {
 }
 const PORT = Number(option("port", process.env.MOCK_MN_PORT ?? "8080"))
 const HTTPS = args.includes("--https")
-const TARGET = option("target", process.env.MOCK_MN_TARGET ?? "https://testnet.mirrornode.hedera.com")
+const TARGET = new URL(option("target", process.env.MOCK_MN_TARGET ?? "https://testnet.mirrornode.hedera.com"))
 
 //
 // Mock data, from the mockup
@@ -608,15 +608,22 @@ const send = (res: ServerResponse, code: number, body: unknown): void => {
 const sendError = (res: ServerResponse, code: number, message: string): void =>
     send(res, code, {_status: {messages: [{message}]}})
 
+const FORWARDED_PATH = /^\/api\/v1(\/[A-Za-z0-9_.~:%@-]+)*\/?$/
+
 const HOP_BY_HOP = ["connection", "keep-alive", "transfer-encoding", "upgrade", "host", "content-length"]
 
 const forward = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
-    const requestedUrl = new URL(req.url ?? "/", TARGET)
-    if (requestedUrl.origin !== TARGET.origin) {
-        sendError(res, 400, "Mock mirror node: invalid absolute URL in request target")
+    // Only the Mirror Node REST API is forwarded, and only to the configured target: the host of the request target
+    // is never used, and its path is restricted to the characters of the REST API paths, without any dot segment.
+    const requestedUrl = new URL(req.url ?? "/", "http://localhost")
+    if (requestedUrl.origin !== "http://localhost" || !FORWARDED_PATH.test(requestedUrl.pathname)
+        || /(^|\/)(\.|%2e){1,2}(\/|$)/i.test(requestedUrl.pathname)) {
+        sendError(res, 400, "Mock mirror node: this request cannot be forwarded")
         return
     }
-    const url = new URL(requestedUrl.pathname + requestedUrl.search + requestedUrl.hash, TARGET.origin)
+    const url = new URL(TARGET.origin)
+    url.pathname = requestedUrl.pathname
+    url.search = new URLSearchParams(requestedUrl.search).toString()
     const headers = new Headers()
     for (const [name, value] of Object.entries(req.headers)) {
         // accept-encoding is not forwarded: fetch() decodes the response, which is then sent as is
@@ -710,5 +717,5 @@ const makeCertificate = (): { key: Buffer, cert: Buffer } => {
 
 const server = HTTPS ? https.createServer(makeCertificate(), listener) : http.createServer(listener)
 server.listen(PORT, () => {
-    console.log(`Mock mirror node on ${HTTPS ? "https" : "http"}://localhost:${PORT}: CLPR endpoints mocked, everything else => ${TARGET}`)
+    console.log(`Mock mirror node on ${HTTPS ? "https" : "http"}://localhost:${PORT}: CLPR endpoints mocked, everything else => ${TARGET.origin}`)
 })
