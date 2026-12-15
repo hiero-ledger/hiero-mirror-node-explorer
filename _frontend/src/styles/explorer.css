@@ -276,6 +276,11 @@ ul {
     color: #FFFFFF;
 }
 
+.h-has-pill.h-chip-warning {
+    background-color: #d98200;
+    color: #FFFFFF;
+}
+
 .h-has-pill.h-chip-default {
     background-color: var(--chip-secondary-default);
     color: var(--text-primary);

@@ -36,7 +36,7 @@ export default tseslint.config(
         }
     },
     {
-        files: ['tests/**/*.ts'],
+        files: ['tests/**/*.ts', 'mock-server/**/*.ts'],
         extends: [
             eslint.configs.recommended,
             ...tseslint.configs.recommended,

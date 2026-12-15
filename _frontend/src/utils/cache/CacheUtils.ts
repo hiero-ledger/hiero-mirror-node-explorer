@@ -50,6 +50,7 @@ import {PublicLabelsCache} from "@/utils/cache/PublicLabelsCache.ts";
 import {HooksByAccountIdCache} from "@/utils/cache/HooksByAccountIdCache.ts";
 import {HookStorageByIdCache} from "@/utils/cache/HookStorageByIdCache.ts";
 import {RegisteredNodeCache} from "@/utils/cache/RegisteredNodeCache.ts";
+import {ClprChannelCache} from "@/utils/cache/ClprChannelCache.ts";
 
 export class CacheUtils {
 
@@ -64,6 +65,7 @@ export class CacheUtils {
         BlockByHashCache.instance.clear()
         BlockByNbCache.instance.clear()
         BlockByTsCache.instance.clear()
+        ClprChannelCache.instance.clear()
         ContractByAddressCache.instance.clear()
         ContractByIdCache.instance.clear()
         ContractResultByHashCache.instance.clear()
