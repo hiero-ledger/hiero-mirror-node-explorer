@@ -13,7 +13,7 @@
         :hoverable="true"
         :mobile-breakpoint="ORUGA_MOBILE_BREAKPOINT"
         :per-page="perPage"
-        paginated
+        :paginated="paginated"
         pagination-order="centered"
         row-key="channel_id"
         @update:current-page="currentPage = $event as number"
@@ -47,6 +47,12 @@
         <TablePageSize v-model:size="perPage"/>
       </template>
     </o-table>
+
+    <TablePageSize
+        v-if="!paginated && showPageSizeSelector"
+        v-model:size="perPage"
+        style="width: 116px; margin-left: 4px"
+    />
   </div>
 
   <EmptyTable v-if="!channels.length"/>
@@ -59,7 +65,7 @@
 
 <script lang="ts" setup>
 
-import {inject, PropType, ref} from "vue";
+import {computed, inject, PropType, ref, watch} from "vue";
 import {OTable, OTableColumn} from "@oruga-ui/oruga-next";
 import {ClprChannel} from "@/schemas/MirrorNodeSchemas.ts";
 import {ORUGA_MOBILE_BREAKPOINT} from "@/BreakPoints";
@@ -86,6 +92,13 @@ const handleClick = (channel: ClprChannel) => {
 const isMediumScreen = inject('isMediumScreen', true)
 const currentPage = ref(1)
 const perPage = ref(isMediumScreen ? 15 : 5)
+
+// Show the pagination controls and page size selector only when they are needed.
+const paginated = computed(() => props.channels.length > perPage.value)
+const showPageSizeSelector = computed(() => props.channels.length > 5)
+
+// Back to the first page whenever the list changes (status and/or chain selection)
+watch(() => props.channels, () => currentPage.value = 1)
 
 // Messages sent by this ledger and not yet acknowledged by the peer.
 const makeBacklog = (channel: ClprChannel): number | undefined =>
