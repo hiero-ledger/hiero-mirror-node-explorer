@@ -24,20 +24,15 @@
       </o-table-column>
 
       <o-table-column v-slot="props" field="connector_contract_id" label="CONTRACT">
-        <StringValue :string-value="props.row.connector_contract_id"/>
+        <ContractIOL :contract-id="props.row.connector_contract_id"/>
       </o-table-column>
 
       <o-table-column v-slot="props" field="locked_stake" label="LOCKED STAKE" position="right">
         <HbarAmount :amount="Number(props.row.locked_stake)" :decimals="2"/>
       </o-table-column>
 
-
-      <o-table-column field="balance" label="BALANCE" position="right">
-        <!--
-          <o-table-column v-slot="props" field="balance" label="BALANCE" position="right">
-            <ClprContractBalance :contract-id="props.row.connector_contract_id"/>
-          </o-table-column>
-    -->
+      <o-table-column v-slot="props" field="balance" label="BALANCE" position="right">
+        <ClprContractBalance :contract-id="props.row.connector_contract_id"/>
       </o-table-column>
 
       <o-table-column v-slot="props" field="in_flight_message_count" label="IN-FLIGHT" position="right">
@@ -87,9 +82,10 @@ import EmptyTable from "@/components/EmptyTable.vue";
 import HbarAmount from "@/components/values/HbarAmount.vue";
 import PlainAmount from "@/components/values/PlainAmount.vue";
 import TimestampValue from "@/components/values/TimestampValue.vue";
-import StringValue from "@/components/values/StringValue.vue";
 import TablePageSize from "@/components/transaction/TablePageSize.vue";
 import ClprHexLabel from "@/components/clpr/ClprHexLabel.vue";
+import ContractIOL from "@/components/values/link/ContractIOL.vue";
+import ClprContractBalance from "@/components/clpr/ClprContractBalance.vue";
 
 const props = defineProps({
   connectors: {
@@ -98,7 +94,6 @@ const props = defineProps({
   }
 })
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const handleClick = (connector: ClprConnector, c: unknown, i: number, ci: number, event: Event) => {
   routeManager.routeToClprConnector(connector.connector_id, connector.channel_id, event)
 }
