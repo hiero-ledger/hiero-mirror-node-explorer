@@ -80,6 +80,7 @@
 
 import {computed, inject, PropType, ref, watch} from "vue";
 import {OTable, OTableColumn} from "@oruga-ui/oruga-next";
+import {routeManager} from "@/utils/RouteManager.ts";
 import {ClprConnector} from "@/schemas/MirrorNodeSchemas.ts";
 import {ORUGA_MOBILE_BREAKPOINT} from "@/BreakPoints";
 import EmptyTable from "@/components/EmptyTable.vue";
@@ -99,7 +100,7 @@ const props = defineProps({
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const handleClick = (connector: ClprConnector, c: unknown, i: number, ci: number, event: Event) => {
-  alert(`NOT IMPLEMENTED -- Connector clicked: ${connector.connector_id}`)
+  routeManager.routeToClprConnector(connector.connector_id, connector.channel_id, event)
 }
 
 const isMediumScreen = inject('isMediumScreen', true)

@@ -82,6 +82,9 @@ import RegisteredNodeAdminKeyDetails from "@/pages/RegisteredNodeAdminKeyDetails
 import CLPR_ChannelDetails from "@/pages/CLPR_ChannelDetails.vue";
 import CLPR_ChannelDetails_Summary from "@/pages/CLPR_ChannelDetails_Summary.vue";
 import CLPR_ChannelDetails_Connectors from "@/pages/CLPR_ChannelDetails_Connectors.vue";
+import CLPR_ConnectorDetails from "@/pages/CLPR_ConnectorDetails.vue";
+import CLPR_ConnectorDetails_Summary from "@/pages/CLPR_ConnectorDetails_Summary.vue";
+import CLPR_ConnectorDetails_Messages from "@/pages/CLPR_ConnectorDetails_Messages.vue";
 
 export enum TabId {
     Home = "Home",
@@ -669,6 +672,36 @@ export const CLPR_CHANNEL_DETAILS_ROUTE: RouteRecordRaw = {
     ]
 }
 
+export const CLPR_CONNECTOR_DETAILS_ROUTE: RouteRecordRaw = {
+    path: '/:network/clpr/channel/:channelId/connector/:connectorId',
+    name: 'CLPR_ConnectorDetails',
+    component: CLPR_ConnectorDetails,
+    props: true,
+    meta: {
+        tabId: TabId.CLPR
+    },
+    children: [
+        {
+            path: '',
+            name: 'CLPR_ConnectorDetails_Summary',
+            component: CLPR_ConnectorDetails_Summary,
+            props: true,
+            meta: {
+                tabLabel: "Summary"
+            }
+        },
+        {
+            path: 'messages',
+            name: 'CLPR_ConnectorDetails_Messages',
+            component: CLPR_ConnectorDetails_Messages,
+            props: true,
+            meta: {
+                tabLabel: "Messages"
+            }
+        }
+    ]
+}
+
 export const routes: Array<RouteRecordRaw> = [
     {
         path: '/',
@@ -905,6 +938,7 @@ export const routes: Array<RouteRecordRaw> = [
     BLOCK_DETAILS_ROUTE,
     METRICS_ROUTE,
     CLPR_ROUTE,
+    CLPR_CONNECTOR_DETAILS_ROUTE,
     CLPR_CHANNEL_DETAILS_ROUTE,
     {
         // EIP 3091 Support
