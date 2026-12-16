@@ -78,6 +78,32 @@ export interface ClprPeerThrottles {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+//                                                      CLPR Connectors
+// ---------------------------------------------------------------------------------------------------------------------
+// GET /api/v1/clpr/channels/{channelId}/connectors
+
+export interface ClprConnectorsResponse {
+    connectors: ClprConnector[]
+    links: Links
+}
+
+export interface ClprConnector {
+    admin_key: Key | null
+    channel_id: string
+    connector_contract_id: string |null
+    connector_id: string
+    created_timestamp: string
+    deleted: boolean
+    identity_key: string
+    in_flight_message_count: number
+    locked_stake: string // tinybars
+    salt: string
+    slash_count: number
+    stake_recipient_id: string | null
+    timestamp: TimestampRange
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
 //                                                      Account
 // ---------------------------------------------------------------------------------------------------------------------
 
