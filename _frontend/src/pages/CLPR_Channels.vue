@@ -13,7 +13,7 @@
     <template #right-control>
       <div class="filters">
         <ClprChainFilterSelect v-model:selected-filter="selectedChain" :chain-ids="chainIds"/>
-        <ClprChannelFilterSelect v-model:selected-filter="selectedStatus"/>
+        <ClprStatusFilterSelect v-model:selected-filter="selectedStatus"/>
       </div>
     </template>
     <template #content>
@@ -34,7 +34,7 @@ import {computed, onBeforeUnmount, onMounted, ref} from "vue";
 import DashboardCardV2 from "@/components/DashboardCardV2.vue";
 import ClprChannelTable from "@/components/clpr/ClprChannelTable.vue";
 import ClprChainFilterSelect from "@/components/clpr/ClprChainFilterSelect.vue";
-import ClprChannelFilterSelect from "@/components/clpr/ClprChannelFilterSelect.vue";
+import ClprStatusFilterSelect from "@/components/clpr/ClprStatusFilterSelect.vue";
 import {ClprChannelStatus} from "@/schemas/MirrorNodeSchemas.ts";
 import {ClprChannelCache} from "@/utils/cache/ClprChannelCache.ts";
 
