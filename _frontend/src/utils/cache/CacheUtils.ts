@@ -51,10 +51,12 @@ import {HooksByAccountIdCache} from "@/utils/cache/HooksByAccountIdCache.ts";
 import {HookStorageByIdCache} from "@/utils/cache/HookStorageByIdCache.ts";
 import {RegisteredNodeCache} from "@/utils/cache/RegisteredNodeCache.ts";
 import {ClprChannelCache} from "@/utils/cache/ClprChannelCache.ts";
+import {ClprLedgerConfigurationCache} from "@/utils/cache/ClprLedgerConfigurationCache.ts";
+import {ClprEndpointManifestCache} from "@/utils/cache/ClprEndpointManifestCache.ts";
 
 export class CacheUtils {
 
-     
+
     public static clearAll(): void {
         AccountByAddressCache.instance.clear()
         AccountByAliasCache.instance.clear()
@@ -66,6 +68,8 @@ export class CacheUtils {
         BlockByNbCache.instance.clear()
         BlockByTsCache.instance.clear()
         ClprChannelCache.instance.clear()
+        ClprEndpointManifestCache.instance.clear()
+        ClprLedgerConfigurationCache.instance.clear()
         ContractByAddressCache.instance.clear()
         ContractByIdCache.instance.clear()
         ContractResultByHashCache.instance.clear()

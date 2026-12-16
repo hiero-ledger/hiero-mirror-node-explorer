@@ -104,6 +104,32 @@ export interface ClprConnector {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+//                                                      CLPR Configuration
+// ---------------------------------------------------------------------------------------------------------------------
+
+export interface ClprLedgerConfiguration {
+    chain_id: string
+    configuration_timestamp: string
+    consensus_timestamp: string
+    initial_trust_anchor: string
+    initial_trust_anchor_id: string
+    protocol_version: number
+    service_address: string
+    throttles: ClprPeerThrottles
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//                                                      CLPR Endpoint Manifest
+// ---------------------------------------------------------------------------------------------------------------------
+
+export interface ClprEndpointManifest {
+    configuration_timestamp: string
+    endpoints: ClprChannelEndpoint[]
+    service_address: string
+    version: number
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
 //                                                      Account
 // ---------------------------------------------------------------------------------------------------------------------
 
