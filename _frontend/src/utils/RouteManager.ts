@@ -22,6 +22,7 @@ import {
     ACCOUNT_DETAILS_ROUTE,
     BLOCK_DETAILS_ROUTE,
     CLPR_CHANNEL_DETAILS_ROUTE,
+    CLPR_CONNECTOR_DETAILS_ROUTE,
     CLPR_ROUTE,
     CONTRACT_DETAILS_ROUTE,
     METRICS_ROUTE,
@@ -642,6 +643,9 @@ export class RouteManager {
         return {name: 'PageNotFound', params: {network: this.currentNetwork.value}}
     }
 
+    //
+    // CLPR Channel
+    //
 
     public readonly clprChannelDetailsOperator = new RouteOperator(CLPR_CHANNEL_DETAILS_ROUTE, this)
 
@@ -658,6 +662,31 @@ export class RouteManager {
             result = Promise.resolve()
         } else {
             result = this.router.push(this.makeRouteToClprChannel(channelId, tabId))
+        }
+        return result
+    }
+
+    //
+    // CLPR Connector
+    //
+
+    public readonly clprConnectorDetailsOperator = new RouteOperator(CLPR_CONNECTOR_DETAILS_ROUTE, this)
+
+    public makeRouteToClprConnector(connectorId: string, channelId: string, tabId: string | null = null): RouteLocationRaw {
+        const targetTabId = tabId ?? this.clprConnectorDetailsOperator.defaultTabId
+        return {name: targetTabId, params: {connectorId: connectorId, channelId: channelId, network: this.currentNetwork.value}}
+    }
+
+    public routeToClprConnector(connectorId: string, channelId: string, event: Event | null, tabId: string | null = null): Promise<NavigationFailure | void | undefined> {
+        let result: Promise<NavigationFailure | void | undefined>
+        if (this.shouldOpenNewWindow(event)) {
+            const routeData = this.router.resolve(this.makeRouteToClprConnector(connectorId, channelId,tabId));
+            window.open(routeData.href, '_blank');
+            result = Promise.resolve()
+        } else {
+            const r = this.makeRouteToClprConnector(connectorId, channelId, tabId)
+            console.log("r=" + JSON.stringify(r))
+            result = this.router.push(r)
         }
         return result
     }
