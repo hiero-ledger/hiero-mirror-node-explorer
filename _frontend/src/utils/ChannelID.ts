@@ -19,6 +19,12 @@ export class ChannelID {
         return byteToHex(this.bytes)
     }
 
+    public toCompactString(digitKept = 6): string {
+        return "0x"
+            + byteToHex(this.bytes.slice(0, 1))
+            + "…" + byteToHex(this.bytes.slice(-digitKept / 2))
+    }
+
     //
     // Private
     //

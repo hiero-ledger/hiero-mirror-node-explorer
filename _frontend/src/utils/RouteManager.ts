@@ -21,6 +21,7 @@ import {WalletManagerV4} from "@/utils/wallet/WalletManagerV4.ts";
 import {
     ACCOUNT_DETAILS_ROUTE,
     BLOCK_DETAILS_ROUTE,
+    CLPR_CHANNEL_DETAILS_ROUTE,
     CLPR_ROUTE,
     CONTRACT_DETAILS_ROUTE,
     METRICS_ROUTE,
@@ -641,18 +642,22 @@ export class RouteManager {
         return {name: 'PageNotFound', params: {network: this.currentNetwork.value}}
     }
 
-    public makeRouteToClprChannel(channelId: string): RouteLocationRaw {
-        return {name: 'CLPR_ChannelDetails', params: {channelId: channelId, network: this.currentNetwork.value}}
+
+    public readonly clprChannelDetailsOperator = new RouteOperator(CLPR_CHANNEL_DETAILS_ROUTE, this)
+
+    public makeRouteToClprChannel(channelId: string, tabId: string | null = null): RouteLocationRaw {
+        const targetTabId = tabId ?? this.clprChannelDetailsOperator.defaultTabId
+        return {name: targetTabId, params: {channelId: channelId, network: this.currentNetwork.value}}
     }
 
-    public routeToClprChannel(channelId: string, event: Event): Promise<NavigationFailure | void | undefined> {
+    public routeToClprChannel(channelId: string, event: Event | null, tabId: string | null = null): Promise<NavigationFailure | void | undefined> {
         let result: Promise<NavigationFailure | void | undefined>
         if (this.shouldOpenNewWindow(event)) {
-            const routeData = this.router.resolve(this.makeRouteToClprChannel(channelId));
+            const routeData = this.router.resolve(this.makeRouteToClprChannel(channelId, tabId));
             window.open(routeData.href, '_blank');
             result = Promise.resolve()
         } else {
-            result = this.router.push(this.makeRouteToClprChannel(channelId))
+            result = this.router.push(this.makeRouteToClprChannel(channelId, tabId))
         }
         return result
     }

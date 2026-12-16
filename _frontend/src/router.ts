@@ -80,6 +80,8 @@ import RegisteredNodeDetails from "@/pages/RegisteredNodeDetails.vue";
 import Network_GeneralServices from "@/pages/Network_GeneralServices.vue";
 import RegisteredNodeAdminKeyDetails from "@/pages/RegisteredNodeAdminKeyDetails.vue";
 import CLPR_ChannelDetails from "@/pages/CLPR_ChannelDetails.vue";
+import CLPR_ChannelDetails_Summary from "@/pages/CLPR_ChannelDetails_Summary.vue";
+import CLPR_ChannelDetails_Connectors from "@/pages/CLPR_ChannelDetails_Connectors.vue";
 
 export enum TabId {
     Home = "Home",
@@ -642,28 +644,28 @@ export const CLPR_CHANNEL_DETAILS_ROUTE: RouteRecordRaw = {
     name: 'CLPR_ChannelDetails',
     component: CLPR_ChannelDetails,
     props: true,
-    // meta: {
-    //     tabId: TabId.Blocks
-    // },
+    meta: {
+        tabId: TabId.CLPR
+    },
     children: [
-        // {
-        //     path: '',
-        //     name: 'BlockDetails_Summary',
-        //     component: BlockDetails_Summary,
-        //     props: true,
-        //     meta: {
-        //         tabLabel: "Summary"
-        //     }
-        // },
-        // {
-        //     path: 'transactions',
-        //     name: 'BlockDetails_Transactions',
-        //     component: BlockDetails_Transactions,
-        //     props: true,
-        //     meta: {
-        //         tabLabel: "Transactions"
-        //     }
-        // },
+        {
+            path: '',
+            name: 'CLPR_ChannelDetails_Summary',
+            component: CLPR_ChannelDetails_Summary,
+            props: true,
+            meta: {
+                tabLabel: "Summary"
+            }
+        },
+        {
+            path: 'connectors',
+            name: 'CLPR_ChannelDetails_Connectors',
+            component: CLPR_ChannelDetails_Connectors,
+            props: true,
+            meta: {
+                tabLabel: "Connectors"
+            }
+        }
     ]
 }
 
