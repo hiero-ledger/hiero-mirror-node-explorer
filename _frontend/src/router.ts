@@ -81,6 +81,7 @@ import Network_GeneralServices from "@/pages/Network_GeneralServices.vue";
 import RegisteredNodeAdminKeyDetails from "@/pages/RegisteredNodeAdminKeyDetails.vue";
 import CLPR_ChannelDetails from "@/pages/CLPR_ChannelDetails.vue";
 import CLPR_ChannelDetails_Summary from "@/pages/CLPR_ChannelDetails_Summary.vue";
+import CLPR_ChannelDetails_Messages from "@/pages/CLPR_ChannelDetails_Messages.vue";
 import CLPR_ChannelDetails_Connectors from "@/pages/CLPR_ChannelDetails_Connectors.vue";
 import CLPR_ConnectorDetails from "@/pages/CLPR_ConnectorDetails.vue";
 import CLPR_ConnectorDetails_Summary from "@/pages/CLPR_ConnectorDetails_Summary.vue";
@@ -658,6 +659,15 @@ export const CLPR_CHANNEL_DETAILS_ROUTE: RouteRecordRaw = {
             props: true,
             meta: {
                 tabLabel: "Summary"
+            }
+        },
+        {
+            path: 'messages',
+            name: 'CLPR_ChannelDetails_Messages',
+            component: CLPR_ChannelDetails_Messages,
+            props: true,
+            meta: {
+                tabLabel: "Messages"
             }
         },
         {
