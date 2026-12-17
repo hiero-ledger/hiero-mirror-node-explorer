@@ -67,6 +67,21 @@ export class ClprNetworkAnalyzer {
         result.sort((pn1, pn2) => pn1.chainId.localeCompare(pn2.chainId))
         return result
     })
+
+    public readonly activeChannels = computed(() => {
+        let result: ClprChannel[] | null
+        if (this.channels.value !== null) {
+            result = []
+            for (const c of this.channels.value ?? []) {
+                if (c.status === ClprChannelStatus.ACTIVE) {
+                    result.push(c)
+                }
+            }
+        } else {
+            result = null
+        }
+       return result
+    })
 }
 
 export interface ClprPeerNetworkReport {
