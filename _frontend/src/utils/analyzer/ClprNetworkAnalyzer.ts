@@ -1,0 +1,95 @@
+// SPDX-License-Identifier: Apache-2.0
+
+import {computed} from "vue";
+import {ClprChannelCache} from "@/utils/cache/ClprChannelCache.ts";
+import {ClprChannel, ClprChannelStatus} from "@/schemas/MirrorNodeSchemas.ts";
+
+export class ClprNetworkAnalyzer {
+
+    private readonly channelCacheLookup = ClprChannelCache.instance.makeLookup()
+
+    //
+    // Public
+    //
+
+    public mount(): void {
+        this.channelCacheLookup.mount()
+    }
+
+    public unmount(): void {
+        this.channelCacheLookup.unmount()
+    }
+
+    public readonly channels = computed(() => this.channelCacheLookup.entity.value)
+
+    public readonly peerNetworks = computed(() => {
+        const networks = new Map<string, ClprPeerNetworkReport>()
+        for (const c of this.channels.value ?? []) {
+            let report = networks.get(c.chain_id) ?? null
+            if (report === null) {
+                report = {
+                    chainId:
+                    c.chain_id,
+                    channels: [],
+                    activeChannelCount: 0,
+                    pausedChannelCount: 0,
+                    closingChannelCount: 0,
+                    drainedChannelCount: 0,
+                    closedChannelCount: 0,
+                }
+                networks.set(c.chain_id, report)
+            }
+            report.channels.push(c)
+        }
+        for (const pn of networks.values()) {
+            for (const c of pn.channels) {
+                switch(c.status) {
+                    case ClprChannelStatus.ACTIVE:
+                        pn.activeChannelCount += 1
+                        break
+                    case ClprChannelStatus.PAUSED:
+                        pn.pausedChannelCount += 1
+                        break
+                    case ClprChannelStatus.CLOSING:
+                        pn.closingChannelCount += 1
+                        break
+                    case ClprChannelStatus.DRAINED:
+                        pn.drainedChannelCount += 1
+                        break
+                    case ClprChannelStatus.CLOSED:
+                        pn.closedChannelCount += 1
+                        break
+                }
+            }
+        }
+        const result: ClprPeerNetworkReport[] = []
+        networks.forEach(pn => result.push(pn))
+        result.sort((pn1, pn2) => pn1.chainId.localeCompare(pn2.chainId))
+        return result
+    })
+
+    public readonly activeChannels = computed(() => {
+        let result: ClprChannel[] | null
+        if (this.channels.value !== null) {
+            result = []
+            for (const c of this.channels.value ?? []) {
+                if (c.status === ClprChannelStatus.ACTIVE) {
+                    result.push(c)
+                }
+            }
+        } else {
+            result = null
+        }
+       return result
+    })
+}
+
+export interface ClprPeerNetworkReport {
+    chainId: string
+    channels: ClprChannel[]
+    activeChannelCount: number
+    pausedChannelCount: number
+    closingChannelCount: number
+    drainedChannelCount: number
+    closedChannelCount: number
+}
