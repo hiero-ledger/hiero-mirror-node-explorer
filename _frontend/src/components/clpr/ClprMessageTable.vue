@@ -11,12 +11,16 @@
         :current-page="currentPage"
         :data="messages"
         :hoverable="true"
+        :loading="loading"
         :mobile-breakpoint="ORUGA_MOBILE_BREAKPOINT"
         :paginated="paginated"
         :per-page="perPage"
+        :total="total"
+        backend-pagination
         pagination-order="centered"
         row-key="message_id"
         @update:current-page="currentPage = $event as number"
+        @page-change="onPageChange"
         @cell-click="handleClick"
     >
       <o-table-column v-slot="props" field="message_id" label="ID" position="right">
@@ -79,7 +83,7 @@
 
 <script lang="ts" setup>
 
-import {computed, inject, PropType, ref, watch} from "vue";
+import {PropType} from "vue";
 import {OTable, OTableColumn} from "@oruga-ui/oruga-next";
 import {ClprMessage} from "@/schemas/MirrorNodeSchemas.ts";
 import {ORUGA_MOBILE_BREAKPOINT} from "@/BreakPoints";
@@ -88,10 +92,11 @@ import TimestampValue from "@/components/values/TimestampValue.vue";
 import TablePageSize from "@/components/transaction/TablePageSize.vue";
 import ClprHexLabel from "@/components/clpr/ClprHexLabel.vue";
 import {getMessageSize} from "@/components/clpr/ClprUtils.ts";
+import {ClprMessageTableController} from "@/components/clpr/ClprMessageTableController.ts";
 
 const props = defineProps({
-  messages: {
-    type: Array as PropType<ClprMessage[]>,
+  controller: {
+    type: Object as PropType<ClprMessageTableController>,
     required: true
   }
 })
@@ -101,16 +106,14 @@ const handleClick = (message: ClprMessage, c: unknown, i: number, ci: number, ev
   // routeManager.routeToClprMessage(message.connector_id, message.channel_id, event)
 }
 
-const isMediumScreen = inject('isMediumScreen', true)
-const currentPage = ref(1)
-const perPage = ref(isMediumScreen ? 15 : 5)
-
-// Show the pagination controls and page size selector only when they are needed.
-const paginated = computed(() => props.messages.length > perPage.value)
-const showPageSizeSelector = computed(() => props.messages.length > 5)
-
-// Back to the first page whenever the list changes (channel or type selection)
-watch(() => props.messages, () => currentPage.value = 1)
+const messages = props.controller.rows
+const loading = props.controller.loading
+const total = props.controller.totalRowCount
+const currentPage = props.controller.currentPage
+const onPageChange = props.controller.onPageChange
+const perPage = props.controller.pageSize
+const paginated = props.controller.paginated
+const showPageSizeSelector = props.controller.showPageSizeSelector
 
 </script>
 
