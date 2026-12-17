@@ -93,6 +93,7 @@ import TablePageSize from "@/components/transaction/TablePageSize.vue";
 import ClprHexLabel from "@/components/clpr/ClprHexLabel.vue";
 import {getMessageSize} from "@/components/clpr/ClprUtils.ts";
 import {ClprMessageTableController} from "@/components/clpr/ClprMessageTableController.ts";
+import {routeManager} from "@/utils/RouteManager.ts";
 
 const props = defineProps({
   controller: {
@@ -106,8 +107,7 @@ const hideConnector = computed(() =>
 )
 
 const handleClick = (message: ClprMessage, c: unknown, i: number, ci: number, event: Event) => {
-  alert(`NOT IMPLEMENTED -- Clicked on message ${message.message_id}`)
-  // routeManager.routeToClprMessage(message.connector_id, message.channel_id, event)
+  routeManager.routeToClprMessage(message.message_id, message.channel_id, event)
 }
 
 const messages = props.controller.rows

@@ -86,6 +86,7 @@ import CLPR_ChannelDetails_Connectors from "@/pages/CLPR_ChannelDetails_Connecto
 import CLPR_ConnectorDetails from "@/pages/CLPR_ConnectorDetails.vue";
 import CLPR_ConnectorDetails_Summary from "@/pages/CLPR_ConnectorDetails_Summary.vue";
 import CLPR_ConnectorDetails_Messages from "@/pages/CLPR_ConnectorDetails_Messages.vue";
+import CLPR_MessageDetails from "@/pages/CLPR_MessageDetails.vue";
 
 export enum TabId {
     Home = "Home",
@@ -950,6 +951,15 @@ export const routes: Array<RouteRecordRaw> = [
     CLPR_ROUTE,
     CLPR_CONNECTOR_DETAILS_ROUTE,
     CLPR_CHANNEL_DETAILS_ROUTE,
+    {
+        path: '/:network/clpr/channel/:channelId/message/:messageId',
+        name: 'CLPR_MessageDetails',
+        component: CLPR_MessageDetails,
+        props: true,
+        meta: {
+            tabId: TabId.CLPR
+        }
+    },
     {
         // EIP 3091 Support
         path: '/:network/tx/:transactionLoc',
