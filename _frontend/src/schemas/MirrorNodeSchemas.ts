@@ -123,7 +123,7 @@ export interface ClprLedgerConfiguration {
 // ---------------------------------------------------------------------------------------------------------------------
 
 export interface ClprEndpointManifest {
-    configuration_timestamp: string
+    consensus_timestamp: string
     endpoints: ClprChannelEndpoint[]
     service_address: string
     version: number
@@ -1072,7 +1072,7 @@ export function makeShortNodeDescription(description: string): string {
     return (separator !== -1) ? (description.slice(0, separator) ?? null) : description
 }
 
- 
+
 export function makeNodeSelectorDescription(node: NetworkNode): string {
     const percentFormatter = new Intl.NumberFormat("en-US", {
         style: 'percent',
