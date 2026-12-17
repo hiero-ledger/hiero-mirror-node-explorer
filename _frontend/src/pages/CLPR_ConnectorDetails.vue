@@ -14,6 +14,10 @@
       </span>
     </template>
 
+    <template v-if="notification" #banner>
+      <NotificationBanner :message="notification"/>
+    </template>
+
     <template #left-toolbar>
       <Tabs
           :tab-ids="tabIds"
@@ -36,10 +40,12 @@
 <script lang="ts" setup>
 
 import PageFrameV2 from "@/components/page/PageFrameV2.vue";
-import {computed} from "vue";
+import {computed, onBeforeUnmount, onMounted} from "vue";
 import Tabs from "@/components/Tabs.vue";
 import {routeManager} from "@/utils/RouteManager.ts";
 import {ChannelID} from "@/utils/ChannelID.ts";
+import NotificationBanner from "@/components/NotificationBanner.vue";
+import {ClprConnectorByChannelIdCache} from "@/utils/cache/ClprConnectorByChannelICache.ts";
 
 const props = defineProps({
   connectorId: {
@@ -70,6 +76,32 @@ const selectedTabId = routeManager.clprConnectorDetailsOperator.selectedTabId
 const onUpdate = (tabId: string | null) => {
   routeManager.routeToClprConnector(props.connectorId, props.channelId, null, tabId)
 }
+
+//
+// connector
+//
+const connectorsLookup = ClprConnectorByChannelIdCache.instance.makeLookup(computed(() => props.channelId))
+onMounted(() => connectorsLookup.mount())
+onBeforeUnmount(() => connectorsLookup.unmount())
+const allConnectors = connectorsLookup.entity
+
+const connector = computed(() => {
+  return allConnectors.value?.find(c => c.connector_id === props.connectorId) ?? null
+})
+
+//
+// notification
+//
+const notification = computed(() => {
+  let result: string | null
+  if (connector.value !== null && connector.value.deleted) {
+    result = "Connector is deleted"
+  } else {
+    result = null
+  }
+  return result
+})
+
 
 </script>
 

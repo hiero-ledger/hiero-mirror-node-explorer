@@ -42,12 +42,6 @@
                     :show-none="true"/>
         </template>
       </Property>
-      <Property id="connectorState" full-width>
-        <template v-slot:name>State</template>
-        <template v-slot:value>
-          ?
-        </template>
-      </Property>
       <Property id="created" full-width>
         <template v-slot:name>Created</template>
         <template v-slot:value>
