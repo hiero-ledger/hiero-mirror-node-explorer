@@ -134,24 +134,27 @@
       Endpoint Manifest
     </template>
 
-    <template #right-control v-if="manifest">version {{ manifest.version }}</template>
-
     <template #content>
 
+      <Property id="version" full-width>
+        <template v-slot:name>Version</template>
+        <template v-slot:value v-if="manifest">
+          v{{ manifest.version }}
+        </template>
+      </Property>
+
       <Property id="consensusTimestamp" full-width>
-        <template v-slot:name>In Effect Since</template>
+        <template v-slot:name>Last Updated</template>
         <template v-slot:value>
           <TimestampValue :timestamp="manifest?.consensus_timestamp ?? null"/>
         </template>
       </Property>
 
 
-      <Property id="serviceAddress" full-width>
-        <template v-slot:name>CLPR Service Address</template>
-        <template v-slot:value>
-          <Copyable v-if="manifest" :content-to-copy="manifest.service_address">
-            {{ manifest.service_address }}
-          </Copyable>
+      <Property id="endpointCount" full-width>
+        <template v-slot:name>Endpoints</template>
+        <template v-slot:value v-if="manifest">
+          {{ manifest.endpoints.length }}
         </template>
       </Property>
 
@@ -183,7 +186,6 @@ import MirrorLink from "@/components/MirrorLink.vue";
 import ByteCountValue from "@/components/values/ByteCountValue.vue";
 import TimestampValue from "@/components/values/TimestampValue.vue";
 import ClprChannelEndpointTable from "@/components/clpr/ClprChannelEndpointTable.vue";
-import ClprHexLabel from "@/components/clpr/ClprHexLabel.vue";
 import HexaValue from "@/components/values/HexaValue.vue";
 
 const props = defineProps({
