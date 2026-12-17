@@ -55,7 +55,7 @@ jobs:
           password: ${{ github.token }}
 
       - name: Update Helm Chart Version
-        uses: step-security/mikefarah-yq@8846e5dd1d464630a33e8195401e3a3d8fb1f0d7 # v4.53.3
+        uses: step-security/mikefarah-yq@e410bb0d9b090108947689f9efe6c66039c62a05 # v4.54.3
         env:
           relver: ${{ inputs.new-version }}
         with:
