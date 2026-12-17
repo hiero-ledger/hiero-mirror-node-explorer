@@ -39,7 +39,7 @@
         <ClprHexLabel :value="props.row.target_application"/>
       </o-table-column>
 
-      <o-table-column v-slot="props" field="connector_id" label="CONNECTOR">
+      <o-table-column v-if="!hideConnector" v-slot="props" field="connector_id" label="CONNECTOR">
         <ClprHexLabel :value="props.row.connector_id"/>
       </o-table-column>
 
@@ -83,7 +83,7 @@
 
 <script lang="ts" setup>
 
-import {PropType} from "vue";
+import {computed, PropType} from "vue";
 import {OTable, OTableColumn} from "@oruga-ui/oruga-next";
 import {ClprMessage} from "@/schemas/MirrorNodeSchemas.ts";
 import {ORUGA_MOBILE_BREAKPOINT} from "@/BreakPoints";
@@ -100,6 +100,10 @@ const props = defineProps({
     required: true
   }
 })
+
+const hideConnector = computed(() =>
+    props.controller.connectorId.value !== null
+)
 
 const handleClick = (message: ClprMessage, c: unknown, i: number, ci: number, event: Event) => {
   alert(`NOT IMPLEMENTED -- Clicked on message ${message.message_id}`)
