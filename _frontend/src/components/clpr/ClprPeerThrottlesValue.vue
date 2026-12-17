@@ -6,7 +6,7 @@
 
 <template>
   <template v-if="props.throttles.max_gas_per_message !== null">
-    <span>{{ props.throttles.max_gas_per_message }} gas per messages</span><br/>
+    <span>{{ props.throttles.max_gas_per_message }} gas per message</span><br/>
   </template>
   <template v-if="props.throttles.max_local_endpoints !== null">
     <span>{{ props.throttles.max_local_endpoints }} max endpoints</span><br/>
