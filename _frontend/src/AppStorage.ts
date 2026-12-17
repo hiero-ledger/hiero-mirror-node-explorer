@@ -107,6 +107,8 @@ export class AppStorage {
     public static readonly BLOCK_TABLE_PAGE_SIZE_KEY = 'blockPageSize'
     public static readonly BLOCK_TRANSACTION_TABLE_PAGE_SIZE_KEY = 'blockTransactionPageSize'
 
+    public static readonly CLPR_MESSAGE_TABLE_PAGE_SIZE_KEY = 'clprMessagePageSize'
+
     public static getTablePageSize(key: string): number | null {
         const size = this.getLocalStorageItem(key)
         return size ? Number(size) : null

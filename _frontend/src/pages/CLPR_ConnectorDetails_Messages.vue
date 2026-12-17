@@ -12,7 +12,7 @@
     </template>
 
     <template #content>
-      Table of messages of connector {{ props.connectorId }} in channel {{ props.channelId }}
+      <ClprMessageTable :controller="messageTableController"/>
     </template>
 
   </DashboardCardV2>
@@ -25,13 +25,11 @@
 
 <script lang="ts" setup>
 
-import {computed, onBeforeUnmount, onMounted} from "vue";
 import DashboardCardV2 from "@/components/DashboardCardV2.vue";
-import Property from "@/components/Property.vue";
-import ClprChannelStatusLabel from "@/components/clpr/ClprChannelStatusLabel.vue";
-import ContractLink from "@/components/values/link/ContractLink.vue";
-import TimestampValue from "@/components/values/TimestampValue.vue";
-import {ClprChannelCache} from "@/utils/cache/ClprChannelCache.ts";
+import ClprMessageTable from "@/components/clpr/ClprMessageTable.vue";
+import {computed, inject, onBeforeUnmount, onMounted, ref} from "vue";
+import {useRouter} from "vue-router";
+import {ClprMessageTableController} from "@/components/clpr/ClprMessageTableController.ts";
 
 const props = defineProps({
   connectorId: {
@@ -45,14 +43,13 @@ const props = defineProps({
   network: String
 })
 
-const channelsLookup = ClprChannelCache.instance.makeLookup()
-onMounted(() => channelsLookup.mount())
-onBeforeUnmount(() => channelsLookup.unmount())
-const allChannels = channelsLookup.entity
-
-const channel = computed(() => {
-  return allChannels.value?.find(c => c.channel_id === props.channelId) ?? null
-})
+const isMediumScreen = inject('isMediumScreen', ref(true))
+const channelId = computed(() => props.channelId ?? null)
+const connectorId = computed(() => props.connectorId ?? null)
+const defaultPageSize = isMediumScreen ? 15 : 5
+const messageTableController = new ClprMessageTableController(useRouter(), defaultPageSize, channelId, connectorId)
+onMounted(() => messageTableController.mount())
+onBeforeUnmount(() => messageTableController.unmount())
 
 </script>
 

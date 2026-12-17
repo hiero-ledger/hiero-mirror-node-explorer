@@ -10,8 +10,8 @@ import {fetchJSArray, fetchJSObject, fetchJSString} from "@/utils/JSUtils.ts";
 // GET /api/v1/clpr/channels
 
 export interface ClprChannelsResponse {
-    channels: ClprChannel[] | undefined
-    links: Links | undefined
+    channels: ClprChannel[]
+    links: Links
 }
 
 export interface ClprChannel {
@@ -101,6 +101,45 @@ export interface ClprConnector {
     slash_count: number
     stake_recipient_id: string | null
     timestamp: TimestampRange
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//                                                      CLPR Messages
+// ---------------------------------------------------------------------------------------------------------------------
+// GET /api/v1/clpr/channels/{channelId}/messages
+
+export interface ClprMessagesResponse {
+    messages: ClprMessage[]
+    links: Links
+}
+
+export interface ClprMessage {
+    channel_id: string // 0x-prefixed hex, 32 bytes
+    connector_id: string | null // null for response and control messages
+    message_data: string | null
+    message_id: number
+    reply_status: ClprMessageReplyStatus | null
+    reply_to_message_id: number | null
+    running_hash: string
+    sender: string | null
+    target_application: string | null
+    timestamp: string
+    type: ClprMessageType
+}
+
+export enum ClprMessageReplyStatus {
+    SUCCESS = "SUCCESS",
+    APPLICATION_ERROR = "APPLICATION_ERROR",
+    CONNECTOR_NOT_FOUND = "CONNECTOR_NOT_FOUND",
+    CONNECTOR_UNDERFUNDED = "CONNECTOR_UNDERFUNDED",
+    UNKNOWN = "UNKNOWN",
+}
+
+export enum ClprMessageType {
+    DATA = "DATA",
+    RESPONSE = "RESPONSE",
+    CONTROL = "CONTROL",
+    UNKNOWN = "UNKNOWN",
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
