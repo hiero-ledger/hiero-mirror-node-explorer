@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Mock of the Mirror Node REST API, limited to the CLPR endpoints: GET /api/v1/clpr/channels,
-// /api/v1/clpr/channels/{channelId}/connectors, /api/v1/clpr/configuration and /api/v1/clpr/endpoint-manifest.
+// /api/v1/clpr/channels/{channelId}/connectors, /api/v1/clpr/channels/{channelId}/messages,
+// /api/v1/clpr/configuration and /api/v1/clpr/endpoint-manifest.
 // Every other request is forwarded to a real Mirror Node REST API.
 //
 // - Response shape and query parameters: the OpenAPI of the Mirror Node, `main` branch,
-//   https://github.com/hiero-ledger/hiero-mirror-node/blob/main/rest/api/v1/openapi.yml (getClprChannels, getClprConnectors, getClprLedgerConfiguration, getClprEndpointManifest).
+//   https://github.com/hiero-ledger/hiero-mirror-node/blob/main/rest/api/v1/openapi.yml (getClprChannels, getClprConnectors, getClprMessages, getClprLedgerConfiguration, getClprEndpointManifest).
 // - Data: the CHANNELS of proposals/clpr-explorer-mockup-v3.html (the pending registrations are not exposed anymore).
 //
 // No dependency: Node runs this TypeScript file directly (type stripping, Node >= 22.18).
@@ -24,19 +25,21 @@
 // - The pagination of `links.next`: the spec does not define it, the mock uses a private `cursor` parameter.
 // - The `timestamp` parameter without `channel.id` / `connector.id`: applied to every item, each one returning its state
 //   at that time. For configuration and endpoint-manifest, it is applied to the consensus timestamp of the records.
-// - An unknown channel in the connectors path returns an empty list.
+// - An unknown channel in the connectors or messages path returns an empty list.
+// - The messages: a Control message has a null message_data (the mockup key/value pairs are not exposed), and a sender
+//   is the long-zero address of the account of the mockup.
 // - A state is only known from the last change shown by the mockup (`since`, `changed`): as-of a time before it, the
 //   item is not returned, even if it was created earlier.
 // - The mockup has no value for some fields (salt, channel_context, proofs, peer_verifier, the connector keys and salts, configuration_timestamp, the endpoints account id
 //   and TLS certificate, the peer max_local/max_peer endpoints): they are invented or null.
 
+import type {IncomingMessage, ServerResponse} from "node:http"
 import http from "node:http"
 import https from "node:https"
 import {execFileSync} from "node:child_process"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import type {IncomingMessage, ServerResponse} from "node:http"
 
 //
 // Command line
@@ -504,6 +507,143 @@ const listConnectors = (channel: string, query: URLSearchParams): Record<string,
 }
 
 //
+// GET /api/v1/clpr/channels/{channelId}/messages
+//
+
+type MessageType = "DATA" | "RESPONSE" | "CONTROL"
+type ReplyStatus = "SUCCESS" | "APPLICATION_ERROR" | "CONNECTOR_NOT_FOUND" | "CONNECTOR_UNDERFUNDED"
+
+interface MockMessage {
+    ch: string, id: number, type: MessageType, ts: string, hash: string
+    // Data messages
+    sender?: string, target?: string, cn?: string
+    // Response messages
+    reply?: ReplyStatus, replyTo?: number
+    // Data and Response messages: the application payload, if any
+    payload?: string
+}
+
+// The MESSAGES of the mockup, the outbound queues of the channels. Not in the API, so not in the mock: the transaction
+// of a message, its size, and the key/value pairs of a control message (its message_data is null).
+// The payloads of the mockup are previews: they are completed here.
+const MOCK_MESSAGES: MockMessage[] = [
+    {ch: "1a2b", id: 1244, type: "DATA", sender: "0.0.2101", target: "0x7788…1a1a", cn: "4d5e", ts: "2026-11-10 09:12", hash: "0x91c2…ab07", payload: "0x7b227072696365223a22302e3132227d"},
+    {ch: "1a2b", id: 1243, type: "CONTROL", ts: "2026-11-10 08:00", hash: "0x5d1e…c3a9"},
+    {ch: "1a2b", id: 1242, type: "RESPONSE", reply: "CONNECTOR_UNDERFUNDED", replyTo: 998, ts: "2026-11-10 06:05", hash: "0x0e4f…8812"},
+    {ch: "1a2b", id: 1241, type: "DATA", sender: "0.0.2101", target: "0x7788…1a1a", cn: "4d5e", ts: "2026-11-09 17:45", hash: "0x73b0…e6d4", payload: "0x7b227072696365223a22302e3131227d"},
+    {ch: "1a2b", id: 1240, type: "RESPONSE", reply: "SUCCESS", replyTo: 997, ts: "2026-11-09 10:20", hash: "0xa2c8…1f35"},
+    {ch: "1a2b", id: 1239, type: "DATA", sender: "0.0.2144", target: "0x4455…9e9e", cn: "88aa", ts: "2026-11-08 14:00", hash: "0x6c19…07be", payload: "0x686f6c6c61"},
+    {ch: "2f91", id: 498, type: "RESPONSE", reply: "APPLICATION_ERROR", replyTo: 480, ts: "2026-11-10 03:05", hash: "0xf0e1…d2c3", payload: "0x08c379a00000000000000000000000000000000000000000000000000000000000000020"},
+    {ch: "2f91", id: 497, type: "DATA", sender: "0.0.3100", target: "0x91aa…0b0b", cn: "0a0a", ts: "2026-11-09 22:30", hash: "0x1357…9bdf", payload: "0x7b226f726465724964223a34327d"},
+    {ch: "2f91", id: 496, type: "DATA", sender: "0.0.3100", target: "0x91aa…0b0b", cn: "0a0a", ts: "2026-11-09 21:10", hash: "0x2468…ace0", payload: "0x7b226f726465724964223a34317d"},
+    {ch: "5b60", id: 8780, type: "DATA", sender: "0.0.4410", target: "0x0000…0c0c", cn: "6e6e", ts: "2026-11-11 07:20", hash: "0xbeef…0123", payload: "0x7b2274797065223a22686561727462656174227d"},
+    {ch: "7c10", id: 204, type: "DATA", sender: "0.0.5021", target: "0x2211…dd00", cn: "7d7d", ts: "2026-11-10 19:44", hash: "0x4455…6677", payload: "0x70696e67"},
+    {ch: "7c10", id: 203, type: "RESPONSE", reply: "SUCCESS", replyTo: 76, ts: "2026-11-10 12:10", hash: "0x8899…aabb"},
+    {ch: "7c10", id: 202, type: "DATA", sender: "0.0.5021", target: "0x2211…dd00", cn: "7d7d", ts: "2026-11-10 08:30", hash: "0xccdd…eeff", payload: "0x70696e67"},
+    {ch: "9e44", id: 32, type: "DATA", sender: "0.0.6120", target: "0xabcd…ef01", cn: "9a9a", ts: "2026-11-10 14:05", hash: "0x1020…3040", payload: "0x7b22616d6f756e74223a31307d"},
+]
+
+// The sender of the mockup is an account: it is exposed as the 20 bytes "long zero" address of that account
+const accountToHex = (account: string): string => "0x" + Number(account.split(".")[2]).toString(16).padStart(40, "0")
+
+interface MessageRecord {
+    channelId: string
+    connectorId: string | null
+    id: number
+    message: Record<string, unknown>
+}
+
+const MESSAGE_RECORDS: MessageRecord[] = MOCK_MESSAGES.map(m => {
+    const channel = MOCK_CHANNELS.find(c => c.key.startsWith(m.ch))!
+    const connector = m.cn === undefined ? null : MOCK_CONNECTORS.find(c => c.ch === m.ch && c.key.startsWith(m.cn!))!
+    const connectorId = connector === null ? null : channelId(connector.key)
+    return {
+        channelId: channelId(channel.key),
+        connectorId,
+        id: m.id,
+        message: {
+            channel_id: channelId(channel.key),
+            connector_id: connectorId,
+            message_data: m.payload ?? null,
+            message_id: m.id,
+            reply_status: m.reply ?? null,
+            reply_to_message_id: m.replyTo ?? null,
+            running_hash: expand(m.hash),
+            sender: m.sender === undefined ? null : accountToHex(m.sender),
+            target_application: m.target === undefined ? null : expand(m.target),
+            timestamp: epoch(m.ts),
+            type: m.type
+        }
+    }
+})
+
+const MESSAGES_PATH = /^\/api\/v1\/clpr\/channels\/([^/]+)\/messages$/
+
+interface MessageIdCondition {
+    operator: "eq" | "gt" | "gte" | "lt" | "lte"
+    value: bigint
+}
+
+// ne is not supported, and the value is an int64
+const parseMessageId = (text: string): MessageIdCondition => {
+    const m = /^(?:(eq|gt|gte|lt|lte):)?(\d{1,19})$/.exec(text)
+    if (m === null) {
+        throw new BadRequest("Invalid parameter: message.id")
+    }
+    return {operator: (m[1] ?? "eq") as MessageIdCondition["operator"], value: BigInt(m[2])}
+}
+
+const matchesMessageId = (id: number, c: MessageIdCondition): boolean => {
+    const v = BigInt(id)
+    switch (c.operator) {
+        case "eq":
+            return v === c.value
+        case "gt":
+            return v > c.value
+        case "gte":
+            return v >= c.value
+        case "lt":
+            return v < c.value
+        case "lte":
+            return v <= c.value
+    }
+}
+
+// Ordered by message_id. `links.next` continues from the last message id returned: it sets message.id, replacing the
+// bound of the paging direction of the request and keeping the other one.
+const listMessages = (channel: string, query: URLSearchParams): Record<string, unknown> => {
+    const channelFilter = parseId(channel, "channelId")
+    const connectorFilter = parseId(getOne(query, "connector.id"), "connector.id")
+    const limit = parseLimit(query)
+    const order = parseOrder(query)
+    const conditions = query.getAll("message.id").filter(t => t !== "").map(parseMessageId)
+
+    const sorted = MESSAGE_RECORDS
+        .filter(r => r.channelId === channelFilter)
+        .filter(r => connectorFilter === null || r.connectorId === connectorFilter)
+        .filter(r => conditions.every(c => matchesMessageId(r.id, c)))
+        .sort((a, b) => order === "asc" ? a.id - b.id : b.id - a.id)
+    const page = sorted.slice(0, limit)
+
+    let next: string | null = null
+    const single = conditions.some(c => c.operator === "eq")
+    if (!single && sorted.length > limit) {
+        const nextQuery = new URLSearchParams(query)
+        nextQuery.delete("message.id")
+        const forward = order === "asc" ? ["gt", "gte"] : ["lt", "lte"]
+        for (const c of query.getAll("message.id").filter(t => t !== "")) {
+            if (!forward.includes(parseMessageId(c).operator)) {
+                nextQuery.append("message.id", c)
+            }
+        }
+        nextQuery.append("message.id", `${order === "asc" ? "gt" : "lt"}:${page[page.length - 1].id}`)
+        nextQuery.set("limit", String(limit))
+        next = `/api/v1/clpr/channels/${channel}/messages?` + nextQuery.toString()
+    }
+    return {links: {next}, messages: page.map(r => r.message)}
+}
+
+//
 // GET /api/v1/clpr/configuration and GET /api/v1/clpr/endpoint-manifest
 //
 
@@ -662,12 +802,15 @@ const handle = async (req: IncomingMessage, res: ServerResponse): Promise<void> 
     const url = new URL(req.url ?? "/", "http://localhost")
     const path = url.pathname.replace(/\/+$/, "")
     const connectors = CONNECTORS_PATH.exec(path)
+    const messages = MESSAGES_PATH.exec(path)
     let mocked: (() => Record<string, unknown>) | null = null
     if (req.method === "GET") {
         if (path === CHANNELS_PATH) {
             mocked = () => listChannels(url.searchParams)
         } else if (connectors !== null) {
             mocked = () => listConnectors(connectors[1], url.searchParams)
+        } else if (messages !== null) {
+            mocked = () => listMessages(messages[1], url.searchParams)
         } else if (path === CONFIGURATION_PATH) {
             mocked = () => getConfiguration(url.searchParams)
         } else if (path === ENDPOINT_MANIFEST_PATH) {
