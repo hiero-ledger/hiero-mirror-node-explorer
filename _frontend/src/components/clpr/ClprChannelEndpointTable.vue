@@ -15,14 +15,17 @@
   >
     <o-table-column v-slot="props" field="string" label="SERVICE ENDPOINT">
       <p v-if="props.row.service_endpoint">{{ props.row.service_endpoint.ip_address }}:{{ props.row.service_endpoint.port }}</p>
+      <p v-else class="h-is-low-contrast">None</p>
     </o-table-column>
 
     <o-table-column v-slot="props" field="string" label="ACCOUNT">
       <p v-if="props.row.account_id">{{ props.row.account_id }}</p>
+      <p v-else class="h-is-low-contrast">None</p>
     </o-table-column>
 
     <o-table-column v-slot="props" field="string" label="TLS CERTIFICATE">
       <p v-if="props.row.tls_certificate">{{ props.row.tls_certificate }}</p>
+      <p v-else class="h-is-low-contrast">None</p>
     </o-table-column>
 
   </o-table>

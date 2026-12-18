@@ -47,6 +47,10 @@
     <template #title>
       Network Health
     </template>
+
+    <template #content v-if="flaggedChannels">
+      <ClprFlaggedChannelTable :channels="flaggedChannels"/>
+    </template>
   </DashboardCardV2>
 
 </template>
@@ -60,6 +64,7 @@
 import {computed, onBeforeUnmount, onMounted} from "vue";
 import DashboardCardV2 from "@/components/DashboardCardV2.vue";
 import {ClprNetworkAnalyzer} from "@/utils/analyzer/ClprNetworkAnalyzer.ts";
+import ClprFlaggedChannelTable from "@/components/clpr/ClprFlaggedChannelTable.vue";
 import ClprPeerNetworkTable from "@/components/clpr/ClprPeerNetworkTable.vue";
 import NetworkDashboardItemV2 from "@/components/node/NetworkDashboardItemV2.vue";
 
@@ -75,6 +80,7 @@ onMounted(() => clprNetworkAnalyzer.mount())
 onBeforeUnmount(() => clprNetworkAnalyzer.unmount())
 const peerNetworks = clprNetworkAnalyzer.peerNetworks
 const channels = clprNetworkAnalyzer.channels
+const flaggedChannels = clprNetworkAnalyzer.flaggedChannels
 
 //
 // formattedChannelCounters
