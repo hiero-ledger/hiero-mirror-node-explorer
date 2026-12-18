@@ -15,19 +15,23 @@
       <div class="network-dashboard">
         <NetworkDashboardItemV2
             title="Connected Networks"
-            :value="peerNetworks.length.toLocaleString()"
+            :value="activePeerNetworks.length.toLocaleString()"
+            extra="with an active channel (claimed)"
         />
         <NetworkDashboardItemV2
-            title="Channels (active / total)"
+            title="Channels ()"
             :value="formattedChannelCounters"
+            extra="active / total"
         />
         <NetworkDashboardItemV2
             title="Messages Sent"
-            value="?"
+            :value="sentMessageCount.toLocaleString()"
+            extra="all types, all time"
         />
         <NetworkDashboardItemV2
             title="Messages Received"
-            value="?"
+            :value="receivedMessageCount.toLocaleString()"
+            extra="peer messages processed"
         />
       </div>
     </template>
@@ -81,6 +85,10 @@ onBeforeUnmount(() => clprNetworkAnalyzer.unmount())
 const peerNetworks = clprNetworkAnalyzer.peerNetworks
 const channels = clprNetworkAnalyzer.channels
 const flaggedChannels = clprNetworkAnalyzer.flaggedChannels
+const activePeerNetworks = clprNetworkAnalyzer.activePeerNetworks
+const sentMessageCount = clprNetworkAnalyzer.sentMessageCount
+const receivedMessageCount = clprNetworkAnalyzer.receivedMessageCount
+
 
 //
 // formattedChannelCounters

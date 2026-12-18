@@ -36,6 +36,8 @@ export class ClprNetworkAnalyzer {
                     closingChannelCount: 0,
                     drainedChannelCount: 0,
                     closedChannelCount: 0,
+                    sentMessagesCount: 0,
+                    receivedMessagesCount: 0
                 }
                 networks.set(c.chain_id, report)
             }
@@ -60,11 +62,24 @@ export class ClprNetworkAnalyzer {
                         pn.closedChannelCount += 1
                         break
                 }
+                pn.sentMessagesCount += c.next_message_id-1
+                pn.receivedMessagesCount += c.received_message_id
             }
         }
         const result: ClprPeerNetworkReport[] = []
         networks.forEach(pn => result.push(pn))
         result.sort((pn1, pn2) => pn1.chainId.localeCompare(pn2.chainId))
+        return result
+    })
+
+    public readonly activePeerNetworks = computed(() => {
+        let result: ClprPeerNetworkReport[] = []
+        for (const pn of this.peerNetworks.value) {
+            const activeChannels = pn.channels.filter(c => c.status == ClprChannelStatus.ACTIVE)
+            if (activeChannels.length > 0) {
+                result.push(pn)
+            }
+        }
         return result
     })
 
@@ -97,6 +112,22 @@ export class ClprNetworkAnalyzer {
         }
         return result
     })
+
+    public readonly sentMessageCount = computed(() => {
+        let result = 0
+        for (const pn of this.peerNetworks.value) {
+            result += pn.sentMessagesCount
+        }
+        return result
+    })
+
+    public readonly receivedMessageCount = computed(() => {
+        let result = 0
+        for (const pn of this.peerNetworks.value) {
+            result += pn.receivedMessagesCount
+        }
+        return result
+    })
 }
 
 export interface ClprPeerNetworkReport {
@@ -107,4 +138,6 @@ export interface ClprPeerNetworkReport {
     closingChannelCount: number
     drainedChannelCount: number
     closedChannelCount: number
+    sentMessagesCount: number
+    receivedMessagesCount: number
 }
