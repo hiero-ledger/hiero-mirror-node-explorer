@@ -45,7 +45,7 @@ import Tabs from "@/components/Tabs.vue";
 import {routeManager} from "@/utils/RouteManager.ts";
 import {ChannelID} from "@/utils/ChannelID.ts";
 import NotificationBanner from "@/components/NotificationBanner.vue";
-import {ClprConnectorByChannelIdCache} from "@/utils/cache/ClprConnectorByChannelICache.ts";
+import {ClprConnectorByChannelIdCache} from "@/utils/cache/ClprConnectorByChannelIdCache.ts";
 
 const props = defineProps({
   connectorId: {

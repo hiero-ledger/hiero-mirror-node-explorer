@@ -110,7 +110,7 @@ import Property from "@/components/Property.vue";
 import AccountLink from "@/components/values/link/AccountLink.vue";
 import ContractLink from "@/components/values/link/ContractLink.vue";
 import TimestampValue from "@/components/values/TimestampValue.vue";
-import {ClprConnectorByChannelIdCache} from "@/utils/cache/ClprConnectorByChannelICache.ts";
+import {ClprConnectorByChannelIdCache} from "@/utils/cache/ClprConnectorByChannelIdCache.ts";
 import Copyable from "@/elements/Copyable.vue";
 import MirrorLink from "@/components/MirrorLink.vue";
 import KeyValue from "@/components/values/KeyValue.vue";
