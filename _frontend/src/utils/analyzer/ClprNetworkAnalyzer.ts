@@ -82,6 +82,21 @@ export class ClprNetworkAnalyzer {
         }
        return result
     })
+
+    public readonly flaggedChannels = computed(() => {
+        let result: ClprChannel[] | null
+        if (this.channels.value !== null) {
+            result = []
+            for (const c of this.channels.value ?? []) {
+                if (c.status !== ClprChannelStatus.ACTIVE && c.status !== ClprChannelStatus.CLOSED) {
+                    result.push(c)
+                }
+            }
+        } else {
+            result = null
+        }
+        return result
+    })
 }
 
 export interface ClprPeerNetworkReport {

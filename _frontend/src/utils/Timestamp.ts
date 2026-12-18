@@ -54,6 +54,10 @@ export class Timestamp {
         return new Timestamp(seconds, nanoseconds)
     }
 
+    public toDate(): Date {
+        return new Date(this.seconds * 1000)
+    }
+
     public nanoSeconds(from: Timestamp): number {
         const secondDelta = this.seconds - from.seconds
         const nanosecondDelta = this.nanoseconds - from.nanoseconds
