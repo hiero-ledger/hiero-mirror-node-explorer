@@ -36,6 +36,8 @@ export class ClprNetworkAnalyzer {
                     closingChannelCount: 0,
                     drainedChannelCount: 0,
                     closedChannelCount: 0,
+                    sentMessagesCount: 0,
+                    receivedMessagesCount: 0
                 }
                 networks.set(c.chain_id, report)
             }
@@ -60,6 +62,8 @@ export class ClprNetworkAnalyzer {
                         pn.closedChannelCount += 1
                         break
                 }
+                pn.sentMessagesCount += c.next_message_id-1
+                pn.receivedMessagesCount += c.received_message_id
             }
         }
         const result: ClprPeerNetworkReport[] = []
@@ -107,4 +111,6 @@ export interface ClprPeerNetworkReport {
     closingChannelCount: number
     drainedChannelCount: number
     closedChannelCount: number
+    sentMessagesCount: number
+    receivedMessagesCount: number
 }

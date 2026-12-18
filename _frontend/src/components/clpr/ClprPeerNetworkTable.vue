@@ -25,8 +25,8 @@
       <p>{{ formatStatusMix(props.row) }}</p>
     </o-table-column>
 
-    <o-table-column field="string" label="MESSAGES SENT / RECEIVED">
-      <p>? / ?</p>
+    <o-table-column v-slot="props" field="string" label="MESSAGES SENT / RECEIVED">
+      <p>{{ props.row.sentMessagesCount }} / {{ props.row.receivedMessagesCount }}</p>
     </o-table-column>
 
   </o-table>
