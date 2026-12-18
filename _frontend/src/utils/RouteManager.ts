@@ -691,6 +691,30 @@ export class RouteManager {
         return result
     }
 
+    //
+    // CLPR Message
+    //
+
+    public makeRouteToClprMessage(messageId: string | number, channelId: string): RouteLocationRaw {
+        return {
+            name: 'CLPR_MessageDetails',
+            params: {messageId: messageId, channelId: channelId, network: this.currentNetwork.value}
+        }
+    }
+
+    public routeToClprMessage(messageId: string | number, channelId: string, event: Event | null): Promise<NavigationFailure | void | undefined> {
+        let result: Promise<NavigationFailure | void | undefined>
+        if (this.shouldOpenNewWindow(event)) {
+            const routeData = this.router.resolve(this.makeRouteToClprMessage(messageId, channelId));
+            window.open(routeData.href, '_blank');
+            result = Promise.resolve()
+        } else {
+            const r = this.makeRouteToClprMessage(messageId, channelId)
+            console.log("r=" + JSON.stringify(r))
+            result = this.router.push(r)
+        }
+        return result
+    }
 
 
     //
