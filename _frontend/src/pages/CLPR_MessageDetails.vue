@@ -35,7 +35,7 @@
         <Property id="type">
           <template v-slot:name>Type</template>
           <template v-slot:value>
-            <div class="h-has-pill">
+            <div class="h-has-pill h-is-bold">
               {{ message?.type }}
             </div>
           </template>
@@ -84,10 +84,10 @@
             <HexaValue :byteString="message?.connector_id" :show-none="true"/>
           </template>
         </Property>
-        <Property id="replyStatus">
+        <Property v-if="message?.reply_status" id="replyStatus">
           <template v-slot:name>Reply Status</template>
           <template v-slot:value>
-            {{ message?.reply_status }}
+            <ClprReplyStatusLabel :status="message.reply_status"/>
           </template>
         </Property>
         <Property id="timestamp">
@@ -109,6 +109,7 @@
 
     </DashboardCardV2>
 
+<!--
     <DashboardCardV2>
       <template #title>
         Lifecycle
@@ -118,6 +119,7 @@
 
       </template>
     </DashboardCardV2>
+-->
 
     <DashboardCardV2>
       <template #title>
@@ -162,6 +164,7 @@ import TimestampValue from "@/components/values/TimestampValue.vue";
 import HexaDumpValue from "@/components/values/HexaDumpValue.vue";
 import Copyable from "@/elements/Copyable.vue";
 import {ClprMessageByIdCache} from "@/utils/cache/ClprMessageByIdCache.ts";
+import ClprReplyStatusLabel from "@/components/clpr/ClprReplyStatusLabel.vue";
 
 const props = defineProps({
   messageId: {

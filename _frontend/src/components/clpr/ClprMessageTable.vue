@@ -28,35 +28,39 @@
       </o-table-column>
 
       <o-table-column v-slot="props" field="type" label="TYPE">
-        <div class="h-has-pill" style="display: inline-block">
+        <div class="h-has-pill h-is-bold" style="display: inline-block">
           {{ props.row.type }}
         </div>
       </o-table-column>
 
       <o-table-column v-slot="props" field="sender" label="SENDER">
-        <ClprHexLabel :value="props.row.sender"/>
+        <ClprHexLabel v-if="props.row.sender" :value="props.row.sender"/>
+        <span v-else class="h-is-low-contrast">-</span>
       </o-table-column>
 
       <o-table-column v-slot="props" field="target_application" label="TARGET">
-        <ClprHexLabel :value="props.row.target_application"/>
+        <ClprHexLabel v-if="props.row.target_application" :value="props.row.target_application"/>
+        <span v-else class="h-is-low-contrast">-</span>
       </o-table-column>
 
       <o-table-column v-if="!hideConnector" v-slot="props" field="connector_id" label="CONNECTOR">
-        <ClprHexLabel :value="props.row.connector_id"/>
+        <ClprHexLabel v-if="props.row.connector_id" :value="props.row.connector_id"/>
+        <span v-else class="h-is-low-contrast">-</span>
       </o-table-column>
 
       <o-table-column v-slot="props" field="reply_status" label="REPLY STATUS">
-        {{ props.row.reply_status }}
+        <ClprReplyStatusLabel v-if="props.row.reply_status" :status="props.row.reply_status"/>
+        <span v-else class="h-is-low-contrast">-</span>
       </o-table-column>
 
       <o-table-column v-slot="props" field="reply_to_message_id" label="REPLIES TO">
         <span v-if="props.row.reply_to_message_id !== null">peer msg {{ props.row.reply_to_message_id }}</span>
-        <span v-else class="h-is-low-contrast">None</span>
+        <span v-else class="h-is-low-contrast">-</span>
       </o-table-column>
 
       <o-table-column v-slot="props" field="size" label="SIZE" position="right">
         <span v-if="props.row.message_data !== null">{{ getMessageSize(props.row) }} B</span>
-        <span v-else class="h-is-low-contrast">None</span>
+        <span v-else class="h-is-low-contrast">-</span>
       </o-table-column>
 
       <o-table-column v-slot="props" field="timestamp" label="TIME">
@@ -96,6 +100,7 @@ import ClprHexLabel from "@/components/clpr/ClprHexLabel.vue";
 import {getMessageSize} from "@/components/clpr/ClprUtils.ts";
 import {ClprMessageTableController} from "@/components/clpr/ClprMessageTableController.ts";
 import {routeManager} from "@/utils/RouteManager.ts";
+import ClprReplyStatusLabel from "@/components/clpr/ClprReplyStatusLabel.vue";
 
 const props = defineProps({
   controller: {
