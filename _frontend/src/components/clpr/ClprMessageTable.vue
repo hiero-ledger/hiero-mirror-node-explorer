@@ -28,7 +28,9 @@
       </o-table-column>
 
       <o-table-column v-slot="props" field="type" label="TYPE">
-        {{ props.row.type }}
+        <div class="h-has-pill" style="display: inline-block">
+          {{ props.row.type }}
+        </div>
       </o-table-column>
 
       <o-table-column v-slot="props" field="sender" label="SENDER">

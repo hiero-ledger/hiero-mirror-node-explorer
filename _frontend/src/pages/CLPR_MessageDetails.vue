@@ -35,7 +35,9 @@
         <Property id="type">
           <template v-slot:name>Type</template>
           <template v-slot:value>
-            {{ message?.type }}
+            <div class="h-has-pill">
+              {{ message?.type }}
+            </div>
           </template>
         </Property>
         <Property id="targetApplication">
