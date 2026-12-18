@@ -23,11 +23,11 @@
         />
         <NetworkDashboardItemV2
             title="Messages Sent"
-            value="?"
+            :value="sentMessageCount.toLocaleString()"
         />
         <NetworkDashboardItemV2
             title="Messages Received"
-            value="?"
+            :value="receivedMessageCount.toLocaleString()"
         />
       </div>
     </template>
@@ -63,8 +63,7 @@
 
 import {computed, onBeforeUnmount, onMounted} from "vue";
 import DashboardCardV2 from "@/components/DashboardCardV2.vue";
-import {ClprChannelStatus} from "@/schemas/MirrorNodeSchemas.ts";
-import {ClprNetworkAnalyzer, ClprPeerNetworkReport} from "@/utils/analyzer/ClprNetworkAnalyzer.ts";
+import {ClprNetworkAnalyzer} from "@/utils/analyzer/ClprNetworkAnalyzer.ts";
 import ClprFlaggedChannelTable from "@/components/clpr/ClprFlaggedChannelTable.vue";
 import ClprPeerNetworkTable from "@/components/clpr/ClprPeerNetworkTable.vue";
 import NetworkDashboardItemV2 from "@/components/node/NetworkDashboardItemV2.vue";
@@ -82,17 +81,10 @@ onBeforeUnmount(() => clprNetworkAnalyzer.unmount())
 const peerNetworks = clprNetworkAnalyzer.peerNetworks
 const channels = clprNetworkAnalyzer.channels
 const flaggedChannels = clprNetworkAnalyzer.flaggedChannels
+const activePeerNetworks = clprNetworkAnalyzer.activePeerNetworks
+const sentMessageCount = clprNetworkAnalyzer.sentMessageCount
+const receivedMessageCount = clprNetworkAnalyzer.receivedMessageCount
 
-const activePeerNetworks = computed(() => {
-  let result: ClprPeerNetworkReport[] = []
-  for (const pn of peerNetworks.value) {
-    const activeChannels = pn.channels.filter(c => c.status == ClprChannelStatus.ACTIVE)
-    if (activeChannels.length > 0) {
-      result.push(pn)
-    }
-  }
-  return result
-})
 
 //
 // formattedChannelCounters

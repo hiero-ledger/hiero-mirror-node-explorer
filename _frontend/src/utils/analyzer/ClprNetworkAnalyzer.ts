@@ -72,6 +72,17 @@ export class ClprNetworkAnalyzer {
         return result
     })
 
+    public readonly activePeerNetworks = computed(() => {
+        let result: ClprPeerNetworkReport[] = []
+        for (const pn of this.peerNetworks.value) {
+            const activeChannels = pn.channels.filter(c => c.status == ClprChannelStatus.ACTIVE)
+            if (activeChannels.length > 0) {
+                result.push(pn)
+            }
+        }
+        return result
+    })
+
     public readonly activeChannels = computed(() => {
         let result: ClprChannel[] | null
         if (this.channels.value !== null) {
@@ -98,6 +109,22 @@ export class ClprNetworkAnalyzer {
             }
         } else {
             result = null
+        }
+        return result
+    })
+
+    public readonly sentMessageCount = computed(() => {
+        let result = 0
+        for (const pn of this.peerNetworks.value) {
+            result += pn.sentMessagesCount
+        }
+        return result
+    })
+
+    public readonly receivedMessageCount = computed(() => {
+        let result = 0
+        for (const pn of this.peerNetworks.value) {
+            result += pn.receivedMessagesCount
         }
         return result
     })
