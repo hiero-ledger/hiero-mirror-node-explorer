@@ -16,18 +16,22 @@
         <NetworkDashboardItemV2
             title="Connected Networks"
             :value="activePeerNetworks.length.toLocaleString()"
+            extra="with an active channel (claimed)"
         />
         <NetworkDashboardItemV2
-            title="Channels (active / total)"
+            title="Channels ()"
             :value="formattedChannelCounters"
+            extra="active / total"
         />
         <NetworkDashboardItemV2
             title="Messages Sent"
             :value="sentMessageCount.toLocaleString()"
+            extra="all types, all time"
         />
         <NetworkDashboardItemV2
             title="Messages Received"
             :value="receivedMessageCount.toLocaleString()"
+            extra="peer messages processed"
         />
       </div>
     </template>
