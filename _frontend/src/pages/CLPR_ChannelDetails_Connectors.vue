@@ -27,7 +27,7 @@
 
 import DashboardCardV2 from "@/components/DashboardCardV2.vue";
 import {computed, onBeforeUnmount, onMounted} from "vue";
-import {ClprConnectorByChannelIdCache} from "@/utils/cache/ClprConnectorByChannelICache.ts";
+import {ClprConnectorByChannelIdCache} from "@/utils/cache/ClprConnectorByChannelIdCache.ts";
 import ClprConnectorTable from "@/components/clpr/ClprConnectorTable.vue";
 
 const props = defineProps({
