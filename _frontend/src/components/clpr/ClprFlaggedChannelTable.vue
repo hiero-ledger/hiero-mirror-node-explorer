@@ -31,9 +31,9 @@
 
       <o-table-column v-slot="props" field="status_since" label="STATUS SINCE">
         <span v-if="makeStatusDate(props.row) !== null">
-          <RelativeTimeView :date="makeStatusDate(props.row)!" class="h-is-bold"/>
+          <RelativeTimeView :date="makeStatusDate(props.row)!"/>
           &nbsp;
-          <DateTimeView :date="makeStatusDate(props.row)!"/>
+          <DateTimeView :date="makeStatusDate(props.row)!" class="h-is-low-contrast"/>
         </span>
       </o-table-column>
     </o-table>
