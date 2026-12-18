@@ -41,7 +41,7 @@
         <Property id="targetApplication">
           <template v-slot:name>Target Application</template>
           <template v-slot:value>
-            {{ message?.target_application }}
+            <HexaValue :byteString="message?.target_application" :show-none="true"/>
           </template>
         </Property>
         <!--
@@ -149,21 +149,21 @@
 <script lang="ts" setup>
 
 import PageFrameV2 from "@/components/page/PageFrameV2.vue";
-import {computed, ref} from "vue";
+import {computed, onBeforeUnmount, onMounted} from "vue";
 import NotificationBanner from "@/components/NotificationBanner.vue";
 import DashboardCardV2 from "@/components/DashboardCardV2.vue";
 import MirrorLink from "@/components/MirrorLink.vue";
 import Property from "@/components/Property.vue";
 import HexaValue from "@/components/values/HexaValue.vue";
-import {ClprMessage} from "@/schemas/MirrorNodeSchemas.ts";
 import {getMessageSize} from "@/components/clpr/ClprUtils.ts";
 import TimestampValue from "@/components/values/TimestampValue.vue";
 import HexaDumpValue from "@/components/values/HexaDumpValue.vue";
 import Copyable from "@/elements/Copyable.vue";
+import {ClprMessageByIdCache} from "@/utils/cache/ClprMessageByIdCache.ts";
 
 const props = defineProps({
   messageId: {
-    type: Number,
+    type: String,
     required: true
   },
   channelId: {
@@ -173,11 +173,18 @@ const props = defineProps({
   network: String
 })
 
+const messageId = computed(() => props.messageId)
+const channelId = computed(() => props.channelId)
+
 const pageTitle = computed(() => "CLPR Message " + props.messageId)
-const message = ref<ClprMessage | null>(null)
 const dataSize = computed<number | null>(() =>
     message.value !== null ? getMessageSize(message.value) : null
 )
+
+const messageLookup = ClprMessageByIdCache.instance.makeMessageLookup(channelId, messageId)
+onMounted(() => messageLookup.mount())
+onBeforeUnmount(() => messageLookup.unmount())
+const message = messageLookup.entity
 
 //
 // notification
