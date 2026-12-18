@@ -81,8 +81,9 @@ const makeBacklog = (channel: ClprChannel): number | undefined =>
         : undefined
 
 const makeStatusDate = (channel: ClprChannel): Date | null =>  {
-  const timestamp = channel.timestamp?.to ?? channel.created_timestamp
-  return Timestamp.parse(timestamp)?.toDate() ?? null
+  const from = channel.timestamp?.from ?? null
+  const timestamp = from !== null ? Timestamp.parse(from) : null
+  return timestamp?.toDate() ?? null
 }
 
 </script>
