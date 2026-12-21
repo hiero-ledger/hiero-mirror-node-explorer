@@ -21,19 +21,6 @@ const props = defineProps<{
 }>()
 
 //
-// now
-//
-const now = ref(new Date())
-let intervalId = -1
-onMounted(() => {
-  intervalId = window.setInterval(() => now.value = new Date(), 12 * 3600);
-})
-onBeforeUnmount(() => {
-  window.clearInterval(intervalId)
-  intervalId = -1
-})
-
-//
 // formattedElapsedTime
 //
 const formatter = new Intl.DateTimeFormat("en-US", {
