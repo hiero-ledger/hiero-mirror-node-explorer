@@ -35,7 +35,7 @@ import {ERC721Cache} from "@/utils/cache/ERC721Cache.ts";
 import {PublicLabelsCache} from "@/utils/cache/PublicLabelsCache.ts";
 import {routeManager} from "@/utils/RouteManager.ts";
 import {EthereumAddress} from "@/utils/EthereumAddress.ts";
-import {ChannelID} from "@/utils/ChannelID.ts";
+import {Bytes32} from "@/utils/Bytes32.ts";
 
 export abstract class SearchAgent<L, E> {
 
@@ -813,7 +813,7 @@ export class ERC721SearchAgent extends TokenNameSearchAgent {
     }
 }
 
-export class ClprChannelSearchAgent extends SearchAgent<ChannelID, ClprChannel> {
+export class ClprChannelSearchAgent extends SearchAgent<Bytes32, ClprChannel> {
 
     //
     // Public
@@ -827,9 +827,9 @@ export class ClprChannelSearchAgent extends SearchAgent<ChannelID, ClprChannel> 
     // SearchAgent
     //
 
-    protected async load(channelId: ChannelID): Promise<SearchCandidate<ClprChannel>[]> {
+    protected async load(channelId: Bytes32): Promise<SearchCandidate<ClprChannel>[]> {
         let result: SearchCandidate<ClprChannel>[]
-        
+
         try {
             const r = (await axios.get<ClprChannelsResponse>("api/v1/clpr/channels?channel.id=" + channelId.toString())).data
             if (r.channels?.length === 1) {

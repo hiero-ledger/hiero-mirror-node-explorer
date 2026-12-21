@@ -39,7 +39,7 @@ import PageFrameV2 from "@/components/page/PageFrameV2.vue";
 import {computed} from "vue";
 import Tabs from "@/components/Tabs.vue";
 import {routeManager} from "@/utils/RouteManager.ts";
-import {ChannelID} from "@/utils/ChannelID.ts";
+import {Bytes32} from "@/utils/Bytes32.ts";
 
 const props = defineProps({
   channelId: {
@@ -52,7 +52,7 @@ const props = defineProps({
 const pageTitle = computed(() => "CLPR Channel " + compactChannelId.value)
 
 const compactChannelId = computed(() => {
-  const channelId = ChannelID.parse(props.channelId)
+  const channelId = Bytes32.parse(props.channelId)
   return channelId?.toCompactString() ?? channelId
 })
 

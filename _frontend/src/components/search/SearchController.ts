@@ -26,7 +26,7 @@ import {nameServiceProviders} from "@/utils/name_service/provider/AllProviders";
 import {InputChangeController} from "@/components/utils/InputChangeController.ts";
 import {PublicLabelsCache} from "@/utils/cache/PublicLabelsCache.ts";
 import {routeManager} from "@/utils/RouteManager.ts";
-import {ChannelID} from "@/utils/ChannelID.ts";
+import {Bytes32} from "@/utils/Bytes32.ts";
 
 export class SearchController {
 
@@ -196,7 +196,7 @@ export class SearchController {
         const transactionID = TransactionID.parse(searchedText)
         const hexBytes = hexToByte(searchedText)
         const alias = AccountAlias.parse(searchedText) != null ? searchedText : null
-        const channelID = ChannelID.parse(searchedText)
+        const bytes32 = Bytes32.parse(searchedText)
         const timestamp = Timestamp.parse(searchedText)
         const domainName = /\.[a-zA-Z|ℏ]+$/.test(searchedText) ? searchedText : null
         const positiveInt = EntityID.parsePositiveInt(searchedText)
@@ -210,7 +210,7 @@ export class SearchController {
             && timestamp === null
             && hexBytes === null
             && alias === null
-            && channelID === null
+            && bytes32 === null
             && domainName === null
         const tokenName = isSymbol ? searchedText : null
         const label = isSymbol ? searchedText : null
@@ -242,7 +242,7 @@ export class SearchController {
         this.scheduleSearchAgent.loc.value = entityID ? [entityID] : []
         this.transactionSearchAgent.loc.value = transactionID ? [transactionID] : timestamp ? [timestamp] : hexBytes ? [hexBytes] : []
         this.blockSearchAgent.loc.value = blockNb ? [blockNb] : hexBytes ? [hexBytes] : []
-        this.clprChannelSearchAgent.loc.value = channelID && routeManager.enableClpr ? [channelID] : []
+        this.clprChannelSearchAgent.loc.value = bytes32 && routeManager.enableClpr ? [bytes32] : []
 
         this.narrowTokenNameSearchAgent.loc.value = tokenName ? [tokenName] : []
         this.fullTokenNameSearchAgent.loc.value = tokenName ? [tokenName] : []
