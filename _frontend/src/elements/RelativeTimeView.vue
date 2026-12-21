@@ -24,12 +24,13 @@ const props = defineProps<{
 // now
 //
 const now = ref(new Date())
-let timeoutID = -1
+let intervalId = -1
 onMounted(() => {
-  timeoutID = window.setTimeout(() => now.value = new Date(), 12 * 3600);
+  intervalId = window.setInterval(() => now.value = new Date(), 3600_000);
 })
 onBeforeUnmount(() => {
-  window.clearTimeout(timeoutID)
+  window.clearInterval(intervalId)
+  intervalId = -1
 })
 
 //
