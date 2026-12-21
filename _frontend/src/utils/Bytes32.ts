@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import {aliasToBase32, base32ToAlias, byteToHex, hexToByte} from "@/utils/B64Utils";
+import {byteToHex, hexToByte} from "@/utils/B64Utils";
 
 export class Bytes32 {
 
