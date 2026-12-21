@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import {Ref, ref} from "vue";
+import {computed, Ref, ref} from "vue";
 import {Lookup} from "@/utils/cache/base/Lookup";
 
 export class SingletonCache<E> {
@@ -41,18 +41,23 @@ export class SingletonLookup<E> implements Lookup<E> {
     public readonly entity: Ref<E | null> = ref(null)
 
     private readonly cache: SingletonCache<E>
+    private readonly running = ref<boolean>(false)
 
     constructor(cache: SingletonCache<E>) {
         this.cache = cache
     }
 
     public mount(): void {
+        this.running.value = true
         this.cache.lookup()
             .then((s: E) => this.entity.value = s)
             .catch(() => this.entity.value = null)
+            .finally(() => this.running.value = false)
     }
 
     public unmount(): void {
         this.entity.value = null
     }
+
+    public readonly isRunning = computed(() => this.running.value)
 }
