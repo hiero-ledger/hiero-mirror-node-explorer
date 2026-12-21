@@ -33,7 +33,7 @@
       <Property id="maxMessagePayloadBytes" full-width>
         <template v-slot:name>MAX MESSAGE PAYLOAD</template>
         <template v-slot:value>
-          <ByteCountValue
+          <ByteCountView
               v-if="configuration?.throttles.max_message_payload_bytes"
               :count="configuration.throttles.max_message_payload_bytes"/>
         </template>
@@ -99,7 +99,7 @@
       <Property id="maxSyncBytes" full-width>
         <template v-slot:name>MAX SYNC SIZE</template>
         <template v-slot:value>
-          <ByteCountValue
+          <ByteCountView
               v-if="configuration?.throttles.max_sync_bytes"
               :count="configuration.throttles.max_sync_bytes"/>
         </template>
@@ -183,7 +183,7 @@ import {ClprEndpointManifestCache} from "@/utils/cache/ClprEndpointManifestCache
 import Copyable from "@/elements/Copyable.vue";
 import Property from "@/components/Property.vue";
 import MirrorLink from "@/components/MirrorLink.vue";
-import ByteCountValue from "@/components/values/ByteCountValue.vue";
+import ByteCountView from "@/elements/ByteCountView.vue";
 import TimestampValue from "@/components/values/TimestampValue.vue";
 import ClprChannelEndpointTable from "@/components/clpr/ClprChannelEndpointTable.vue";
 import HexaValue from "@/components/values/HexaValue.vue";
