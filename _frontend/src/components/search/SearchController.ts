@@ -10,6 +10,7 @@ import {
     AccountSearchAgent,
     BlockSearchAgent,
     ClprChannelSearchAgent,
+    ClprConnectorSearchAgent,
     ContractSearchAgent,
     DomainNameSearchAgent,
     ERC20SearchAgent,
@@ -61,6 +62,7 @@ export class SearchController {
     hexadecimal 32 bytes                 | EVM Hash         | api/v1/contracts/results/{inputText}
                                          |                  |  + api/v1/transactions/{result.timestamp}
                                          | CLPR Channel ID  | api/v1/clpr/channels?channel.id={inputText}
+                                         | CLPR Connect. ID | api/v1/clpr/channels/{all}/connectors?connector.id={inputText}
     -------------------------------------+------------------+------------------------------------------------------
     hexadecimal 20 bytes                 | Ethereum Address | api/v1/accounts/{inputText}
                                          |                  | api/v1/contracts/{inputText}
@@ -92,6 +94,7 @@ export class SearchController {
     private readonly transactionSearchAgent = new TransactionSearchAgent()
     private readonly blockSearchAgent = new BlockSearchAgent()
     private readonly clprChannelSearchAgent = new ClprChannelSearchAgent()
+    private readonly clprConnectorSearchAgent = new ClprConnectorSearchAgent()
     private readonly narrowTokenNameSearchAgent = new NarrowTokenNameSearchAgent()
     public readonly fullTokenNameSearchAgent = new FullTokenNameSearchAgent()
     public readonly erc20SearchAgent = new ERC20SearchAgent()
@@ -117,6 +120,7 @@ export class SearchController {
             this.transactionSearchAgent,
             this.blockSearchAgent,
             this.clprChannelSearchAgent,
+            this.clprConnectorSearchAgent,
             this.erc20SearchAgent,
             this.erc721SearchAgent,
         )
@@ -243,6 +247,7 @@ export class SearchController {
         this.transactionSearchAgent.loc.value = transactionID ? [transactionID] : timestamp ? [timestamp] : hexBytes ? [hexBytes] : []
         this.blockSearchAgent.loc.value = blockNb ? [blockNb] : hexBytes ? [hexBytes] : []
         this.clprChannelSearchAgent.loc.value = bytes32 && routeManager.enableClpr ? [bytes32] : []
+        this.clprConnectorSearchAgent.loc.value = bytes32 && routeManager.enableClpr ? [bytes32] : []
 
         this.narrowTokenNameSearchAgent.loc.value = tokenName ? [tokenName] : []
         this.fullTokenNameSearchAgent.loc.value = tokenName ? [tokenName] : []

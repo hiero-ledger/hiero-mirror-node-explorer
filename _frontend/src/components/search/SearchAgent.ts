@@ -9,6 +9,8 @@ import {
     Block,
     ClprChannel,
     ClprChannelsResponse,
+    ClprConnector,
+    ClprConnectorsResponse,
     ContractResponse,
     ContractResultDetails,
     Schedule,
@@ -36,6 +38,8 @@ import {PublicLabelsCache} from "@/utils/cache/PublicLabelsCache.ts";
 import {routeManager} from "@/utils/RouteManager.ts";
 import {EthereumAddress} from "@/utils/EthereumAddress.ts";
 import {Bytes32} from "@/utils/Bytes32.ts";
+import {ClprChannelCache} from "@/utils/cache/ClprChannelCache.ts";
+import {shortenHex} from "@/components/clpr/ClprUtils.ts";
 
 export abstract class SearchAgent<L, E> {
 
@@ -846,5 +850,51 @@ export class ClprChannelSearchAgent extends SearchAgent<Bytes32, ClprChannel> {
         }
 
         return result
+    }
+}
+
+export class ClprConnectorSearchAgent extends SearchAgent<Bytes32, ClprConnector> {
+
+    //
+    // Public
+    //
+
+    public constructor() {
+        super("CLPR Connector");
+    }
+
+    //
+    // SearchAgent
+    //
+
+    protected async load(connectorId: Bytes32): Promise<SearchCandidate<ClprConnector>[]> {
+        let result: SearchCandidate<ClprConnector>[]
+
+        try {
+            result = []
+            for (const ch of await ClprChannelCache.instance.lookup()) {
+                const url = "api/v1/clpr/channels/" + ch.channel_id + "/connectors?connector.id=" + connectorId.toString()
+                const r = (await axios.get<ClprConnectorsResponse>(url)).data
+                for (const co of r.connectors) {
+                    result.push(this.makeCandidate(co, ch))
+                }
+            }
+        } catch(error) {
+            result = []
+        }
+
+        return result
+    }
+
+    //
+    // Private
+    //
+
+    private makeCandidate(connector: ClprConnector, channel: ClprChannel): SearchCandidate<ClprConnector> {
+        const description = connector.connector_id
+        const extra = "Channel " + shortenHex(channel.channel_id)
+        const route = routeManager.makeRouteToClprConnector(
+            connector.connector_id, channel.channel_id, null)
+        return new SearchCandidate<ClprConnector>(description, extra, route, connector, this)
     }
 }
