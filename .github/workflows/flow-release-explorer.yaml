@@ -39,10 +39,16 @@ jobs:
         uses: PandasWhoCode/initialize-github-job@b445cee052fb84ff29e508f84b9857095f6bc247 # v2.1.0
         with:
           checkout: "true"
+          # initialize-github-job passes this straight to actions/checkout, which rejects an empty token.
+          checkout-token: ${{ github.token }}
           checkout-fetch-depth: "0"
           checkout-persist: "false"
-          setup-python: "true"
-          python-version: "3.12"
+          # uv's managed CPython builds run on the runner's glibc 2.35; setup-python's 3.12 builds need 2.38.
+          setup-uv: "true"
+          uv-version: "0.14.0"
+          uv-python-version: "3.12.16"
+          uv-activate-env: "true"
+          uv-token: ${{ github.token }}
 
       - name: Check Release Branch
         env:
@@ -82,7 +88,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
-          python -m pip install requests==2.34.2
+          uv pip install requests==2.34.2
           python .github/workflows/support/scripts/process_json_release_notes.py ./changes.json ./RELEASE_NOTES.md
 
       - name: Render Release Notes to Summary
