@@ -515,7 +515,7 @@ describe("AccountDetails.vue", () => {
             "api/v1/network/exchangerate",
             "api/v1/balances",
             "api/v1/accounts/" + SAMPLE_ACCOUNT_DELETED.account + "/hooks",
-            "api/v1/contracts/0x00000000000000000000000000000000000b2608",
+            "api/v1/contracts/0x00000000000000000000000000000000000b2609",
             "api/v1/tokens/" + SAMPLE_ACCOUNT_DELETED.account,
         ].sort())
 
@@ -571,7 +571,7 @@ describe("AccountDetails.vue", () => {
             "api/v1/network/exchangerate",
             "api/v1/balances",
             "api/v1/accounts/" + SAMPLE_ACCOUNT_STAKING_NODE.account + "/hooks",
-            "api/v1/contracts/0x00000000000000000000000000000000000b2608",
+            "api/v1/contracts/0x00000000000000000000000000000000000b260a",
             "api/v1/tokens/" + SAMPLE_ACCOUNT_STAKING_NODE.account,
         ].sort())
 
@@ -624,7 +624,7 @@ describe("AccountDetails.vue", () => {
                 provide: {[networkConfigKey]: networkConfig, "isMediumScreen": false}
             },
             props: {
-                accountId: SAMPLE_ACCOUNT_STAKING_NODE.account ?? undefined
+                accountId: SAMPLE_ACCOUNT_STAKING_ACCOUNT.account ?? undefined
             },
         });
         routeManager.configure(routeManager.coreConfig.value, networkConfig) // global.provide is not enough
@@ -633,19 +633,19 @@ describe("AccountDetails.vue", () => {
         // console.log(wrapper.html())
 
         expect(fetchGetURLs(mock).sort()).toStrictEqual([
-            "api/v1/network/exchangerate",
             "api/v1/accounts/" + SAMPLE_ACCOUNT_STAKING_ACCOUNT.account,
-            "api/v1/network/nodes",
-            "api/v1/network/exchangerate",
-            "api/v1/network/supply",
-            "api/v1/contracts/" + SAMPLE_ACCOUNT_STAKING_ACCOUNT.account,
-            "api/v1/network/exchangerate",
-            "api/v1/balances",
             "api/v1/accounts/" + SAMPLE_ACCOUNT_STAKING_ACCOUNT.account + "/hooks",
+            "api/v1/balances",
             "api/v1/contracts/" + SAMPLE_ACCOUNT_STAKING_ACCOUNT.staked_account_id,
-            "api/v1/contracts/0x00000000000000000000000000000000000b2608",
+            "api/v1/contracts/" + SAMPLE_ACCOUNT_STAKING_ACCOUNT.account,
+            "api/v1/contracts/0x00000000000000000000000000000000000b260b",
+            "api/v1/network/exchangerate",
+            "api/v1/network/exchangerate",
+            "api/v1/network/exchangerate",
+            "api/v1/network/nodes",
+            "api/v1/network/supply",
             "api/v1/tokens/" + SAMPLE_ACCOUNT_STAKING_ACCOUNT.account,
-        ].sort())
+        ])
 
         expect(wrapper.get("#stakedToName").text()).toBe("Staked to")
         expect(wrapper.get("#stakedToValue").text()).toBe("Account 0.0.5Node 2 (Hedera)")
