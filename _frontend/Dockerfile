@@ -3,7 +3,7 @@
 # Define Global Build Arguments
 #
 ########################################################################################################################
-ARG NGINX_TAG="1.27.3@sha256:bc2f6a7c8ddbccf55bdb19659ce3b0a92ca6559e86d42677a5a02ef6bda2fcef"
+ARG NGINX_TAG="1.31.11@sha256:b7045cf4e8f06ed868be035be6769cf74868104a44c0f137edb65385c9ebbae1"
 ARG SOURCE_DATE_EPOCH="0"
 
 ########################################################################################################################
@@ -38,11 +38,13 @@ COPY nginx-docker.conf /etc/nginx/nginx.conf
 FROM scratch AS production-final
 COPY --from=production-interim / /
 
-ENV NGINX_VERSION=1.27.3
-ENV NJS_VERSION=0.8.7
-ENV NJS_RELEASE=1~bookworm
-ENV PKG_RELEASE=1~bookworm
-ENV DYNPKG_RELEASE=1~bookworm
+# Mirror the environment of the nginx image above (FROM scratch drops it).
+ENV NGINX_VERSION=1.31.11
+ENV NJS_VERSION=1.0.2
+ENV NJS_RELEASE=1~trixie
+ENV ACME_VERSION=0.4.2
+ENV PKG_RELEASE=1~trixie
+ENV DYNPKG_RELEASE=1~trixie
 
 LABEL maintainer="NGINX Docker Maintainers <docker-maint@nginx.com>"
 
