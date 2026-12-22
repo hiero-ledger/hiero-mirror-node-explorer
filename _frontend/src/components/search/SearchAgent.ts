@@ -66,6 +66,7 @@ export abstract class SearchAgent<L, E> {
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     protected /* abstract */ async load(loc: L, abortController: AbortController): Promise<SearchCandidate<E>[]> {
+        /* v8 ignore next -- @preserve */
         return Promise.reject("To be subclassed")
     }
 
@@ -560,6 +561,7 @@ export abstract class TokenNameSearchAgent extends SearchAgent<string, TokenLike
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     protected async loadTokens(tokenName: string): Promise<TokenLike[]> {
+        /* v8 ignore next -- @preserve */
         throw "Must be subclassed"
     }
 
@@ -829,7 +831,7 @@ export class ClprChannelSearchAgent extends SearchAgent<ChannelID, ClprChannel> 
 
     protected async load(channelId: ChannelID): Promise<SearchCandidate<ClprChannel>[]> {
         let result: SearchCandidate<ClprChannel>[]
-        
+
         try {
             const r = (await axios.get<ClprChannelsResponse>("api/v1/clpr/channels?channel.id=" + channelId.toString())).data
             if (r.channels?.length === 1) {

@@ -65,6 +65,7 @@ export abstract class TableLoader<R> {
     //
 
     protected async load(): Promise<R[]> {
+        /* v8 ignore next -- @preserve */
         throw new Error("To be subclassed")
     }
 
