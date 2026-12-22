@@ -17,8 +17,7 @@ import {
     SAMPLE_ACCOUNT_STAKING_NODE,
     SAMPLE_ACCOUNTS,
     SAMPLE_BLOCK,
-    SAMPLE_CLPR_CHANNEL,
-    SAMPLE_CLPR_CHANNELS, SAMPLE_CLPR_CONNECTOR, SAMPLE_CLPR_CONNECTORS,
+    SAMPLE_CLPR_CHANNEL_ACTIVE, SAMPLE_CLPR_CONNECTOR, SAMPLE_CLPR_CONNECTORS,
     SAMPLE_CONTRACT,
     SAMPLE_CONTRACT_AS_ACCOUNT,
     SAMPLE_CONTRACT_RESULT_DETAILS,
@@ -193,6 +192,11 @@ describe("SearchController.vue", () => {
         {
             // ClprChannel
 
+            const matcher0 = "api/v1/clpr/channels?channel.id=" + SAMPLE_CLPR_CHANNEL_ACTIVE.channel_id.slice(2)
+            mock.onGet(matcher0).reply(200, {
+                channels: [SAMPLE_CLPR_CHANNEL_ACTIVE],
+                links: { next: null }
+            })
             mock.onGet("api/v1/clpr/channels").reply(200, SAMPLE_CLPR_CHANNELS)
 
             const SAMPLE_CHANNEL_ID = SAMPLE_CLPR_CHANNEL.channel_id.slice(2)
@@ -1818,7 +1822,7 @@ describe("SearchController.vue", () => {
         expect(controller.visibleAgents.value.length).toBe(0)
         expect(controller.loadingDomainNameSearchAgents.value.length).toBe(0)
 
-        inputText.value = SAMPLE_CLPR_CHANNEL.channel_id
+        inputText.value = SAMPLE_CLPR_CHANNEL_ACTIVE.channel_id
         await nextTick()
         expect(vi.getTimerCount()).toBe(1)
         expect(controller.visible.value).toBe(false)
@@ -1831,14 +1835,14 @@ describe("SearchController.vue", () => {
         vi.advanceTimersToNextTimer()
         expect(vi.getTimerCount()).toBe(0)
         expect(controller.visible.value).toBe(true)
-        expect(controller.actualInputText.value).toBe(SAMPLE_CLPR_CHANNEL.channel_id)
+        expect(controller.actualInputText.value).toBe(SAMPLE_CLPR_CHANNEL_ACTIVE.channel_id)
         expect(controller.loading.value).toBe(false)
         expect(controller.candidateCount.value).toBe(0)
         expect(controller.visibleAgents.value.length).toBe(0)
         expect(controller.loadingDomainNameSearchAgents.value.length).toBe(0)
 
         await flushPromises()
-        const HEX_STRING = SAMPLE_CLPR_CHANNEL.channel_id.slice(2)
+        const HEX_STRING = SAMPLE_CLPR_CHANNEL_ACTIVE.channel_id.slice(2)
         expect(fetchGetURLs(mock)).toStrictEqual([
             "api/v1/accounts/?account.publickey=" + HEX_STRING + "&limit=10",
             "api/v1/contracts/results/" + HEX_STRING,
@@ -1849,17 +1853,17 @@ describe("SearchController.vue", () => {
 
         expect(vi.getTimerCount()).toBe(0)
         expect(controller.visible.value).toBe(true)
-        expect(controller.actualInputText.value).toBe(SAMPLE_CLPR_CHANNEL.channel_id)
+        expect(controller.actualInputText.value).toBe(SAMPLE_CLPR_CHANNEL_ACTIVE.channel_id)
         expect(controller.loading.value).toBe(false)
         expect(controller.candidateCount.value).toBe(1)
         expect(controller.visibleAgents.value.length).toBe(1)
         expect(controller.loadingDomainNameSearchAgents.value.length).toBe(0)
         const agent0 = controller.visibleAgents.value[0]
         expect(agent0.candidates.value.length).toBe(1)
-        expect(agent0.candidates.value[0].description).toBe(SAMPLE_CLPR_CHANNEL.channel_id)
+        expect(agent0.candidates.value[0].description).toBe(SAMPLE_CLPR_CHANNEL_ACTIVE.channel_id)
         expect(agent0.candidates.value[0].extra).toBeNull()
         expect(agent0.candidates.value[0].secondary).toBe(false)
-        expect(agent0.candidates.value[0].entity).toStrictEqual(SAMPLE_CLPR_CHANNEL)
+        expect(agent0.candidates.value[0].entity).toStrictEqual(SAMPLE_CLPR_CHANNEL_ACTIVE)
     })
 
     //
