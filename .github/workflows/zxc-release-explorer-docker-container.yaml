@@ -41,7 +41,7 @@ jobs:
           setup-jq: "true"
           jq-version: "1.8.2"
           setup-node: "true"
-          node-version: "26.10"
+          node-version: "26.10.0"
           node-cache: npm
           node-cache-dependency-path: _frontend/package-lock.json
 
