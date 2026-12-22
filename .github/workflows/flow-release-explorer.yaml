@@ -39,6 +39,8 @@ jobs:
         uses: PandasWhoCode/initialize-github-job@b445cee052fb84ff29e508f84b9857095f6bc247 # v2.1.0
         with:
           checkout: "true"
+          # initialize-github-job passes this straight to actions/checkout, which rejects an empty token.
+          checkout-token: ${{ github.token }}
           checkout-fetch-depth: "0"
           checkout-persist: "false"
           setup-python: "true"
