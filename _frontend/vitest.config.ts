@@ -9,7 +9,8 @@ export default mergeConfig(
     test: {
       environment: 'jsdom',
       // cache: false, // If test fails in CI only, run locally with cache=false to be closer to CI environment
-      exclude: [...configDefaults.exclude, 'e2e/*'],
+      // scripts/ holds Node.js tooling tested with node:test (npm run test:scripts).
+      exclude: [...configDefaults.exclude, 'e2e/*', 'scripts/**'],
       root: fileURLToPath(new URL('./', import.meta.url)),
       setupFiles: ['./tests/unit/globalSetup.js', '@vitest/web-worker'],
       coverage: {

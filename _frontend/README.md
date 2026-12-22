@@ -33,6 +33,28 @@ npm run dev
 npm run build
 ```
 
+## Dependencies
+
+Every npm dependency, direct and indirect, is pinned to an exact version:
+
+- `dependencies` and `devDependencies` in `package.json` name exact versions, never ranges.
+- The `overrides` in `package.json` are **generated**: one pin for every package in `package-lock.json`. Do not edit them by hand.
+- Overrides added on purpose, e.g. to force a patched version of a vulnerable indirect dependency, go in `dependency-overrides.json`.
+
+Run these from `_frontend/` with Node.js `26.10.0`, the version CI uses. Other npm versions can resolve the tree differently.
+
+```bash
+# After changing a version in package.json or dependency-overrides.json
+npm run deps:update
+
+# Check the pins, as CI does
+npm run deps:check
+```
+
+`deps:update` resolves `package-lock.json` using only the overrides in `dependency-overrides.json`. It then regenerates the pins and verifies that npm reproduces the same tree with them. Commit `package.json` and `package-lock.json` (and `dependency-overrides.json` if you changed it).
+
+The PR build fails when a direct dependency is not an exact version, when the generated pins do not match `package-lock.json`, when an override in `dependency-overrides.json` is no longer in effect, or when `npm ls` reports a problem.
+
 ## Configuration
 
 The configuration of the explorer is based on these 2 files, which need to be found at the root of the app in order for the
