@@ -5124,6 +5124,70 @@ export const SAMPLE_NETWORK_CONFIG = NetworkConfig.parse(SAMPLE_NETWORK_CONFIG_J
 
 
 //
+// ERC20
+//
+
+export const SAMPLE_ERC2O_CONTRACT_1 = {
+    "contractId": "0.0.40814",
+    "address": "0x0000000000000000000000000000000000009f6e",
+    "name": "Victor",
+    "symbol": "VICTOR",
+    "totalSupply": 1200_000,
+    "decimals": 8
+}
+
+export const SAMPLE_ERC2O_CONTRACT_2 = {
+    "contractId": "0.0.40815",
+    "address": "0x0000000000000000000000000000000000009f6e",
+    "name": "Victor Hugo",
+    "symbol": "VIUGO",
+    "totalSupply": 1200_000,
+    "decimals": 8
+}
+
+export const SAMPLE_ERC2O_CONTRACT_3 = {
+    "contractId": "0.0.40816",
+    "address": "0x0000000000000000000000000000000000009f6e",
+    "name": "Albert Victor",
+    "symbol": "AVIC",
+    "totalSupply": 1200_000,
+    "decimals": 8
+}
+
+export const SAMPLE_ERC20_CONTRACTS = [
+    SAMPLE_ERC2O_CONTRACT_1,
+    SAMPLE_ERC2O_CONTRACT_2,
+    SAMPLE_ERC2O_CONTRACT_3
+]
+
+//
+// ERC271
+//
+
+export const SAMPLE_ERC721_CONTRACT_1 = {
+    "contractId": "0.0.1220438",
+    "address": "0x0000000000000000000000000000000000129f56",
+    "name": "Victor",
+    "symbol": "VICTOR",
+}
+
+export const SAMPLE_ERC721_CONTRACT_2 = {
+    "contractId": "0.0.1220440",
+    "address": "0x0000000000000000000000000000000000129f58",
+    "name": "Albert Victor",
+    "symbol": "AVIC",
+}
+
+
+
+export const SAMPLE_ERC721_CONTRACTS = [
+    SAMPLE_ERC721_CONTRACT_1,
+    SAMPLE_ERC721_CONTRACT_2,
+]
+
+
+
+//
 // CLPR
 //
 
