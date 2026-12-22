@@ -12,6 +12,7 @@ export class SystemContractRegistry {
     constructor() {
         this.addEntry("0.0.359", "Hedera Token Service System Contract", "IHederaTokenService", "https://github.com/hashgraph/hedera-smart-contracts/blob/main/contracts/system-contracts/hedera-token-service/HederaTokenService.sol")
         this.addEntry("0.0.360", "Hedera Exchange Rate System Contract", "IExchangeRate", "https://github.com/hashgraph/hedera-smart-contracts/blob/main/contracts/system-contracts/exchange-rate/ExchangeRateSystemContract.sol")
+        this.addEntry("0.0.366", "CLPR System Contract", "ClprSystemContract", "https://github.com/hiero-ledger/hiero-consensus-node/blob/main/hedera-node/test-clients/src/main/resources/contract/contracts/ClprSystemContract/IClprSystemContract.sol")
         this.entries.forEach(e => this.reservedDescriptions.add(e.description.toLowerCase()))
     }
 
