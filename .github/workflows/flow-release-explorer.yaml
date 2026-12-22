@@ -1,4 +1,9 @@
 name: "Release Explorer"
+# Cut an explorer release. The version is calendar based, YY.M.MICRO (e.g. 26.12.0; see
+# .github/workflows/support/scripts/calver.py). The release notes are generated from the
+# Conventional Commits since the previous release with git-semver. The container image and the
+# Helm chart are published first; the tag and the GitHub Release are created only once both
+# succeeded, so a failed publish leaves no tag behind.
 on:
   workflow_dispatch:
     inputs:
@@ -15,61 +20,82 @@ defaults:
 permissions:
   contents: read
 
+# Two concurrent releases would compute the same version.
+concurrency:
+  group: release-explorer
+  cancel-in-progress: false
+
 jobs:
   prepare-release:
     name: Release / Prepare
     runs-on: hiero-mirror-node-linux-medium
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       version: ${{ steps.release.outputs.version }}
     steps:
-      - name: Harden Runner
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+      - name: Prepare Runner
+        uses: PandasWhoCode/initialize-github-job@b445cee052fb84ff29e508f84b9857095f6bc247 # v2.1.0
         with:
-          egress-policy: audit
+          checkout: "true"
+          checkout-fetch-depth: "0"
+          checkout-persist: "false"
+          setup-python: "true"
+          python-version: "3.12"
 
-      - name: Checkout Code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          token: ${{ secrets.GH_ACCESS_TOKEN }}
-          fetch-depth: 0
-
-      - name: Setup Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26.10
-
-      - name: Install Semantic Release
-        run: |
-          npm install -g semantic-release@24.2.0 @semantic-release/git@10.0.1 @semantic-release/github@11.0.1 \
-            @semantic-release/exec@6.0.3 semantic-release-helm3@2.9.3 \
-            conventional-changelog-conventionalcommits@8.0.0 \
-            @commitlint/cli@19.5.0 @commitlint/config-conventional@19.5.0 \
-            marked-mangle@1.1.10 marked-gfm-heading-id@4.1.1 semantic-release-conventional-commits@3.0.0
-
-      - name: Setup JQ
-        uses: step-security/install-jq-action@01c80bba4b4dfda4f9f5df20aa272d43e93a9fb1 # v4.0.1
-        with:
-          version: 1.7
-
-      - name: Calculate Next Version
-        working-directory: _frontend
+      - name: Check Release Branch
         env:
-          GITHUB_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          REF_NAME: ${{ github.ref_name }}
+          DRY_RUN: ${{ inputs.dry-run-enabled }}
         run: |
-          if [[ "${{ github.event.repository.default_branch }}" == "${{ github.ref_name }}" ]]; then
-            semantic-release --dry-run
-          else
-            if [[ "${{ inputs.dry-run-enabled }}" == "true" ]]; then
-              jq -r '.version' './package.json' > VERSION
-            else
-              gh run cancel ${{ github.run_id }}
-            fi
+          if [[ "${REF_NAME}" != "${DEFAULT_BRANCH}" && "${DRY_RUN}" != "true" ]]; then
+            echo "::error::Releases are cut from ${DEFAULT_BRANCH}; ${REF_NAME} only supports a dry run."
+            exit 1
           fi
 
-      - name: Retrieve Version
-        working-directory: _frontend
+      - name: Test Version Calculation
+        run: python -m unittest discover --start-directory .github/workflows/support/scripts --pattern 'test_*.py' --verbose
+
+      - name: Calculate Next Version
         id: release
-        run: echo "version=$(cat VERSION)" >> "${GITHUB_OUTPUT}"
+        run: |
+          VERSION="$(python .github/workflows/support/scripts/calver.py next)"
+          echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
+          echo "### Release Version: v${VERSION}" >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Setup Git-Semver
+        uses: PandasWhoCode/setup-git-semver@93aeff41eb3a53f552acadb23f26b946cd681e46 # v1.0.9
+
+      - name: Get All Changes in JSON Format
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          # git-semver reads the history up to the release tag, which does not exist yet: stand
+          # in a local tag at the release commit. It is never pushed; Finalize creates the real one.
+          git tag "v${VERSION}" HEAD
+          git-semver log --conventional-commits "${VERSION}" | tee changes.json
+
+      - name: Process All Changes to Markdown File
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python -m pip install requests==2.34.2
+          python .github/workflows/support/scripts/process_json_release_notes.py ./changes.json ./RELEASE_NOTES.md
+
+      - name: Render Release Notes to Summary
+        run: |
+          echo "" >> "${GITHUB_STEP_SUMMARY}"
+          cat RELEASE_NOTES.md >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Upload Release Notes
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: release-notes
+          path: RELEASE_NOTES.md
+          if-no-files-found: error
 
   publish-container:
     name: Publish
@@ -101,36 +127,30 @@ jobs:
     name: Release / Finalize
     runs-on: hiero-mirror-node-linux-medium
     needs:
+      - prepare-release
       - publish-container
       - publish-chart
     if: ${{ inputs.dry-run-enabled != true }}
     steps:
-      - name: Harden Runner
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+      - name: Prepare Runner
+        uses: PandasWhoCode/initialize-github-job@b445cee052fb84ff29e508f84b9857095f6bc247 # v2.1.0
+
+      - name: Download Release Notes
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
-          egress-policy: audit
+          name: release-notes
 
-      - name: Checkout Code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          token: ${{ secrets.GH_ACCESS_TOKEN }}
-          fetch-depth: 0
-
-      - name: Setup Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26.10
-
-      - name: Install Semantic Release
-        run: |
-          npm install -g semantic-release@24.2.0 @semantic-release/git@10.0.1 @semantic-release/github@11.0.1 \
-            @semantic-release/exec@6.0.3 semantic-release-helm3@2.9.3 \
-            conventional-changelog-conventionalcommits@8.0.0 \
-            @commitlint/cli@19.5.0 @commitlint/config-conventional@19.5.0 \
-            marked-mangle@1.1.10 marked-gfm-heading-id@4.1.1 semantic-release-conventional-commits@3.0.0
-
-      - name: Finalize Release
-        working-directory: _frontend
+      - name: Create Tag and GitHub Release
         env:
-          GITHUB_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
-        run: npx semantic-release
+          GH_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
+          VERSION: ${{ needs.prepare-release.outputs.version }}
+          # The commit the version was calculated for and the image and chart were built from.
+          TARGET: ${{ github.sha }}
+        run: |
+          gh release create "v${VERSION}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --target "${TARGET}" \
+            --title "v${VERSION}" \
+            --notes-file RELEASE_NOTES.md \
+            --latest
+          echo "### Released [v${VERSION}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/v${VERSION})" >> "${GITHUB_STEP_SUMMARY}"

@@ -3,7 +3,7 @@ on:
   workflow_call:
     inputs:
       new-version:
-        description: "New Release Version (ie. 0.30.0):"
+        description: "New Release Version (ie. 26.12.0):"
         type: string
         required: true
       dry-run-enabled:
@@ -33,41 +33,17 @@ jobs:
       run:
         working-directory: ./_frontend
     steps:
-      - name: Harden Runner
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+      - name: Prepare Runner
+        uses: PandasWhoCode/initialize-github-job@b445cee052fb84ff29e508f84b9857095f6bc247 # v2.1.0
         with:
-          egress-policy: audit
-
-      - name: Checkout Code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Install JSON Tools
-        run: |         
-          if ! command -v jq >/dev/null 2>&1; then
-            echo "::group::Setup JQ Command"
-            sudo apt update
-            sudo apt install -y jq
-            echo "::endgroup::"
-          fi
-          
-          JQ_VERSION="$(jq --version)"
-          if [[ "${JQ_VERSION}" != "jq-1.6" ]]; then
-            echo "::group::Updating JQ Version"
-            sudo apt update
-            sudo apt upgrade -y jq
-            echo "::endgroup::"
-          fi
-          
-          if ! command -v tee >/dev/null 2>&1; then
-            echo "::group::Setup Tee Command"
-            sudo apt update
-            sudo apt install -y coreutils
-            echo "::endgroup::"
-          fi
-          
-          echo "::group::Show JQ Version"
-          jq --version
-          echo "::endgroup::"
+          checkout: "true"
+          checkout-persist: "false"
+          setup-jq: "true"
+          jq-version: "1.8.2"
+          setup-node: "true"
+          node-version: "26.10.0"
+          node-cache: npm
+          node-cache-dependency-path: _frontend/package-lock.json
 
       - name: Retrieve Commit Hash
         id: commit
@@ -77,20 +53,15 @@ jobs:
           echo "source-date=$(git log -1 --pretty=%ct)" >> "${GITHUB_OUTPUT}"
 
       - name: Update Application Version
+        env:
+          NEW_VERSION: ${{ inputs.new-version }}
         run: |
-          cat package.json | \
-            jq --arg version "${{ inputs.new-version }}" '.version = $version' | \
-            tee package.json
+          # Write to a temporary file first: piping into `tee package.json` truncates the file before it is read.
+          jq --arg version "${NEW_VERSION}" '.version = $version' package.json > package.json.tmp
+          mv package.json.tmp package.json
 
       - name: Show Package Configuration
         run: cat package.json
-
-      - name: Setup NodeJS
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26.10
-          cache: npm
-          cache-dependency-path: _frontend/package-lock.json
 
       - name: Setup Docker Buildx QEMU
         uses: step-security/setup-qemu-action@d21542abd2ae44772cf2276e75ee4ec531d598b6 # v4.4.0
