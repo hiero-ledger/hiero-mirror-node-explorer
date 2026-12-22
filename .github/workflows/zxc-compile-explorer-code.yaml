@@ -87,6 +87,13 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
+      # Every dependency must be pinned: see _frontend/scripts/dependency-overrides.mjs.
+      - name: Test Dependency Pinning Tooling
+        run: npm run test:scripts
+
+      - name: Check Dependency Pins
+        run: npm run deps:check
+
       - name: Compile Code
         run: npm run build
 
