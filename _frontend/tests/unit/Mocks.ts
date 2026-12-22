@@ -2667,7 +2667,7 @@ export const SAMPLE_ACCOUNT_DUDE = {
 }
 
 export const SAMPLE_ACCOUNT_DELETED = {
-    "account": "0.0.730632",
+    "account": "0.0.730633",
     "alias": null,
     "auto_renew_period": 6666000,
     "balance": {
@@ -2695,7 +2695,7 @@ export const SAMPLE_ACCOUNT_DELETED = {
 }
 
 export const SAMPLE_ACCOUNT_STAKING_NODE = {
-    "account": "0.0.730632",
+    "account": "0.0.730634",
     "alias": null,
     "auto_renew_period": 6666000,
     "balance": {
@@ -2719,7 +2719,7 @@ export const SAMPLE_ACCOUNT_STAKING_NODE = {
 }
 
 export const SAMPLE_ACCOUNT_STAKING_ACCOUNT = {
-    "account": "0.0.730632",
+    "account": "0.0.730635",
     "alias": null,
     "auto_renew_period": 6666000,
     "balance": {

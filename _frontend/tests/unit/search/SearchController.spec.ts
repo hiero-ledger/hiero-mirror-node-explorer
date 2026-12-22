@@ -11,6 +11,10 @@ import MockAdapter from "axios-mock-adapter";
 import axios from "axios";
 import {
     SAMPLE_ACCOUNT,
+    SAMPLE_ACCOUNT_DELETED,
+    SAMPLE_ACCOUNT_DUDE,
+    SAMPLE_ACCOUNT_STAKING_ACCOUNT,
+    SAMPLE_ACCOUNT_STAKING_NODE,
     SAMPLE_ACCOUNTS,
     SAMPLE_BLOCK,
     SAMPLE_CLPR_CHANNEL,
@@ -66,6 +70,17 @@ describe("SearchController.vue", () => {
             const matcher3 = "api/v1/accounts/?account.publickey="
                 + SAMPLE_ACCOUNTS.accounts[0].key.key + "&limit=10"
             mock.onGet(matcher3).reply(200, SAMPLE_ACCOUNTS)
+
+            const matcher4 = "api/v1/accounts/?account.publickey="
+                + SAMPLE_ACCOUNT_DUDE.key.key + "&limit=10"
+            mock.onGet(matcher4).reply(200, {
+                accounts: [
+                    SAMPLE_ACCOUNT_DUDE,
+                    SAMPLE_ACCOUNT_DELETED,
+                    SAMPLE_ACCOUNT_STAKING_NODE,
+                    SAMPLE_ACCOUNT_STAKING_ACCOUNT
+                ]
+            })
         }
 
         {
@@ -521,7 +536,7 @@ describe("SearchController.vue", () => {
 
     })
 
-    it("search account with public key", async () => {
+    it("search account with public key (single match)", async () => {
 
         const inputText = ref<string>("")
         const controller = new SearchController(inputText)
@@ -573,6 +588,77 @@ describe("SearchController.vue", () => {
         expect(candidates[0].extra).toBeNull()
         expect(candidates[0].secondary).toBe(false)
         expect(candidates[0].entity).toStrictEqual(SAMPLE_ACCOUNT)
+
+    })
+
+    it("search account with public key (multiple matches)", async () => {
+
+        const inputText = ref<string>("")
+        const controller = new SearchController(inputText)
+        await flushPromises()
+        expect(vi.getTimerCount()).toBe(0)
+        expect(controller.visible.value).toBe(false)
+        expect(controller.actualInputText.value).toBe("")
+        expect(controller.loading.value).toBe(false)
+        expect(controller.candidateCount.value).toBe(0)
+        expect(controller.visibleAgents.value.length).toBe(0)
+        expect(controller.loadingDomainNameSearchAgents.value.length).toBe(0)
+
+        inputText.value = SAMPLE_ACCOUNT_DUDE.key.key
+        await nextTick()
+        expect(vi.getTimerCount()).toBe(1)
+        expect(controller.visible.value).toBe(false)
+        expect(controller.actualInputText.value).toBe("")
+        expect(controller.loading.value).toBe(false)
+        expect(controller.candidateCount.value).toBe(0)
+        expect(controller.visibleAgents.value.length).toBe(0)
+        expect(controller.loadingDomainNameSearchAgents.value.length).toBe(0)
+
+        vi.advanceTimersToNextTimer()
+        expect(vi.getTimerCount()).toBe(0)
+        expect(controller.visible.value).toBe(true)
+        expect(controller.actualInputText.value).toBe(SAMPLE_ACCOUNT_DUDE.key.key)
+        expect(controller.loading.value).toBe(false)
+        expect(controller.candidateCount.value).toBe(0)
+        expect(controller.visibleAgents.value.length).toBe(0)
+        expect(controller.loadingDomainNameSearchAgents.value.length).toBe(0)
+
+        await flushPromises()
+        expect(fetchGetURLs(mock)).toStrictEqual([
+            "api/v1/accounts/?account.publickey=38f1ea460e95d97eea13aefac760eaf990154b80a3608ab01d4a264944d68746&limit=10",
+            "api/v1/contracts/results/38f1ea460e95d97eea13aefac760eaf990154b80a3608ab01d4a264944d68746",
+            "api/v1/clpr/channels?channel.id=38f1ea460e95d97eea13aefac760eaf990154b80a3608ab01d4a264944d68746",
+        ])
+
+        expect(vi.getTimerCount()).toBe(0)
+        expect(controller.visible.value).toBe(true)
+        expect(controller.actualInputText.value).toBe(SAMPLE_ACCOUNT_DUDE.key.key)
+        expect(controller.loading.value).toBe(false)
+        expect(controller.candidateCount.value).toBe(4)
+        expect(controller.visibleAgents.value.length).toBe(1)
+        expect(controller.loadingDomainNameSearchAgents.value.length).toBe(0)
+        const candidates = controller.visibleAgents.value[0].candidates.value
+        expect(candidates.length).toBe(4)
+
+        expect(candidates[0].description).toBe(SAMPLE_ACCOUNT_DUDE.account)
+        expect(candidates[0].extra).toBeNull()
+        expect(candidates[0].secondary).toBe(false)
+        expect(candidates[0].entity).toStrictEqual(SAMPLE_ACCOUNT_DUDE)
+
+        expect(candidates[1].description).toBe(SAMPLE_ACCOUNT_DELETED.account)
+        expect(candidates[1].extra).toBeNull()
+        expect(candidates[1].secondary).toBe(false)
+        expect(candidates[1].entity).toStrictEqual(SAMPLE_ACCOUNT_DELETED)
+
+        expect(candidates[2].description).toBe(SAMPLE_ACCOUNT_STAKING_NODE.account)
+        expect(candidates[2].extra).toBeNull()
+        expect(candidates[2].secondary).toBe(false)
+        expect(candidates[2].entity).toStrictEqual(SAMPLE_ACCOUNT_STAKING_NODE)
+
+        expect(candidates[3].description).toBe(SAMPLE_ACCOUNT_STAKING_ACCOUNT.account)
+        expect(candidates[3].extra).toBeNull()
+        expect(candidates[3].secondary).toBe(false)
+        expect(candidates[3].entity).toStrictEqual(SAMPLE_ACCOUNT_STAKING_ACCOUNT)
 
     })
 
