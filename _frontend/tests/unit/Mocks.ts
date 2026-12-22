@@ -5191,9 +5191,9 @@ export const SAMPLE_ERC721_CONTRACTS = [
 // CLPR
 //
 
-export const SAMPLE_CLPR_CHANNEL: ClprChannel = {
+export const SAMPLE_CLPR_CHANNEL_ACTIVE: ClprChannel = {
     acked_message_id: 42,
-    chain_id: "340",
+    chain_id: "hedera:testnet",
     channel_context: "0x010203",
     channel_id: "0x0001020304050607080900010203040506070809000102030405060708090001",
     config_proof_bytes: "0x010203",
@@ -5234,7 +5234,250 @@ export const SAMPLE_CLPR_CHANNEL: ClprChannel = {
     verifier_fingerprint: "0x010203",
 }
 
+export const SAMPLE_CLPR_CHANNEL_PAUSED: ClprChannel = {
+    acked_message_id: 42,
+    chain_id: "hedera:testnet",
+    channel_context: "0x010203",
+    channel_id: "0x0001020304050607080900010203040506070809000102030405060708090002",
+    config_proof_bytes: "0x010203",
+    created_timestamp: "1654531800.000000000",
+    endpoint_manifest: {
+        endpoints: [],
+        version: 1
+    },
+    endpoint_manifest_proof_bytes: "0x010203",
+    endpoint_manifest_proof_timestamp: null,
+    endpoint_manifest_version: 1,
+    last_config_timestamp: null,
+    next_message_id: 42,
+    peer_config_timestamp: null,
+    peer_manifest_recovered: false,
+    peer_throttles: {
+        max_gas_per_message: null,
+        max_local_endpoints: null,
+        max_message_payload_bytes: null,
+        max_messages_per_bundle: null,
+        max_peer_endpoints: null,
+        max_queue_depth: null,
+        max_sync_bytes: null
+    },
+    peer_verifier: "Nice verifier",
+    received_message_id: 1,
+    received_running_hash: "0x010203",
+    salt: "0x010203",
+    sent_running_hash: "0x010203",
+    status: ClprChannelStatus.PAUSED,
+    timestamp: {
+        from: "1654531900.000000000",
+        to: null
+    },
+    trust_anchor: "0x010203",
+    trust_anchor_id: "0x010203",
+    verifier_contract_id: "0.0.42",
+    verifier_fingerprint: "0x010203",
+}
+
+export const SAMPLE_CLPR_CHANNEL_CLOSING: ClprChannel = {
+    acked_message_id: 42,
+    chain_id: "eip155:1",
+    channel_context: "0x010203",
+    channel_id: "0x0001020304050607080900010203040506070809000102030405060708090003",
+    config_proof_bytes: "0x010203",
+    created_timestamp: "1654531800.000000000",
+    endpoint_manifest: {
+        endpoints: [],
+        version: 1
+    },
+    endpoint_manifest_proof_bytes: "0x010203",
+    endpoint_manifest_proof_timestamp: null,
+    endpoint_manifest_version: 1,
+    last_config_timestamp: null,
+    next_message_id: 42,
+    peer_config_timestamp: null,
+    peer_manifest_recovered: false,
+    peer_throttles: {
+        max_gas_per_message: null,
+        max_local_endpoints: null,
+        max_message_payload_bytes: null,
+        max_messages_per_bundle: null,
+        max_peer_endpoints: null,
+        max_queue_depth: null,
+        max_sync_bytes: null
+    },
+    peer_verifier: "Nice verifier",
+    received_message_id: 1,
+    received_running_hash: "0x010203",
+    salt: "0x010203",
+    sent_running_hash: "0x010203",
+    status: ClprChannelStatus.CLOSING,
+    timestamp: {
+        from: "1654531900.000000000",
+        to: null
+    },
+    trust_anchor: "0x010203",
+    trust_anchor_id: "0x010203",
+    verifier_contract_id: "0.0.42",
+    verifier_fingerprint: "0x010203",
+}
+
+export const SAMPLE_CLPR_CHANNEL_DRAINED: ClprChannel = {
+    acked_message_id: 42,
+    chain_id: "eip155:1",
+    channel_context: "0x010203",
+    channel_id: "0x0001020304050607080900010203040506070809000102030405060708090004",
+    config_proof_bytes: "0x010203",
+    created_timestamp: "1654531800.000000000",
+    endpoint_manifest: {
+        endpoints: [],
+        version: 1
+    },
+    endpoint_manifest_proof_bytes: "0x010203",
+    endpoint_manifest_proof_timestamp: null,
+    endpoint_manifest_version: 1,
+    last_config_timestamp: null,
+    next_message_id: 42,
+    peer_config_timestamp: null,
+    peer_manifest_recovered: false,
+    peer_throttles: {
+        max_gas_per_message: null,
+        max_local_endpoints: null,
+        max_message_payload_bytes: null,
+        max_messages_per_bundle: null,
+        max_peer_endpoints: null,
+        max_queue_depth: null,
+        max_sync_bytes: null
+    },
+    peer_verifier: "Nice verifier",
+    received_message_id: 1,
+    received_running_hash: "0x010203",
+    salt: "0x010203",
+    sent_running_hash: "0x010203",
+    status: ClprChannelStatus.DRAINED,
+    timestamp: {
+        from: "1654531900.000000000",
+        to: null
+    },
+    trust_anchor: "0x010203",
+    trust_anchor_id: "0x010203",
+    verifier_contract_id: "0.0.42",
+    verifier_fingerprint: "0x010203",
+}
+
+export const SAMPLE_CLPR_CHANNEL_CLOSED: ClprChannel = {
+    acked_message_id: 42,
+    chain_id: "eip155:137",
+    channel_context: "0x010203",
+    channel_id: "0x0001020304050607080900010203040506070809000102030405060708090005",
+    config_proof_bytes: "0x010203",
+    created_timestamp: "1654531800.000000000",
+    endpoint_manifest: {
+        endpoints: [],
+        version: 1
+    },
+    endpoint_manifest_proof_bytes: "0x010203",
+    endpoint_manifest_proof_timestamp: null,
+    endpoint_manifest_version: 1,
+    last_config_timestamp: null,
+    next_message_id: 42,
+    peer_config_timestamp: null,
+    peer_manifest_recovered: false,
+    peer_throttles: {
+        max_gas_per_message: null,
+        max_local_endpoints: null,
+        max_message_payload_bytes: null,
+        max_messages_per_bundle: null,
+        max_peer_endpoints: null,
+        max_queue_depth: null,
+        max_sync_bytes: null
+    },
+    peer_verifier: "Nice verifier",
+    received_message_id: 1,
+    received_running_hash: "0x010203",
+    salt: "0x010203",
+    sent_running_hash: "0x010203",
+    status: ClprChannelStatus.CLOSED,
+    timestamp: {
+        from: "1654531900.000000000",
+        to: null
+    },
+    trust_anchor: "0x010203",
+    trust_anchor_id: "0x010203",
+    verifier_contract_id: "0.0.42",
+    verifier_fingerprint: "0x010203",
+}
+
 export const SAMPLE_CLPR_CHANNELS: ClprChannelsResponse = {
-    channels: [ SAMPLE_CLPR_CHANNEL ],
+    channels: [
+        SAMPLE_CLPR_CHANNEL_ACTIVE,
+        SAMPLE_CLPR_CHANNEL_PAUSED,
+        SAMPLE_CLPR_CHANNEL_CLOSING,
+        SAMPLE_CLPR_CHANNEL_DRAINED,
+        SAMPLE_CLPR_CHANNEL_CLOSED,
+    ],
     links: { next: null }
 }
+
+export const SAMPLE_CLPR_FLAGGED_CHANNELS: ClprChannel[] = [
+    SAMPLE_CLPR_CHANNEL_PAUSED,
+    SAMPLE_CLPR_CHANNEL_CLOSING,
+    SAMPLE_CLPR_CHANNEL_DRAINED,
+]
+
+export const SAMPLE_PEER_NETWORK_REPORT_1 = {
+    chainId: SAMPLE_CLPR_CHANNEL_ACTIVE.chain_id,
+    channels: [
+        SAMPLE_CLPR_CHANNEL_ACTIVE,
+        SAMPLE_CLPR_CHANNEL_PAUSED
+    ],
+    activeChannelCount: 1,
+    pausedChannelCount: 1,
+    closingChannelCount: 0,
+    drainedChannelCount: 0,
+    closedChannelCount: 0,
+    sentMessagesCount:
+        SAMPLE_CLPR_CHANNEL_ACTIVE.next_message_id - 1 +
+        SAMPLE_CLPR_CHANNEL_PAUSED.next_message_id - 1 ,
+    receivedMessagesCount:
+        SAMPLE_CLPR_CHANNEL_ACTIVE.received_message_id +
+        SAMPLE_CLPR_CHANNEL_PAUSED.received_message_id,
+}
+
+export const SAMPLE_PEER_NETWORK_REPORT_2 = {
+    chainId: SAMPLE_CLPR_CHANNEL_CLOSING.chain_id,
+    channels: [
+        SAMPLE_CLPR_CHANNEL_CLOSING,
+        SAMPLE_CLPR_CHANNEL_DRAINED
+    ],
+    activeChannelCount: 0,
+    pausedChannelCount: 0,
+    closingChannelCount: 1,
+    drainedChannelCount: 1,
+    closedChannelCount: 0,
+    sentMessagesCount:
+        SAMPLE_CLPR_CHANNEL_CLOSING.next_message_id - 1 +
+        SAMPLE_CLPR_CHANNEL_DRAINED.next_message_id - 1 ,
+    receivedMessagesCount:
+        SAMPLE_CLPR_CHANNEL_CLOSING.received_message_id +
+        SAMPLE_CLPR_CHANNEL_DRAINED.received_message_id,
+}
+
+export const SAMPLE_PEER_NETWORK_REPORT_3 = {
+    chainId: SAMPLE_CLPR_CHANNEL_CLOSED.chain_id,
+    channels: [
+        SAMPLE_CLPR_CHANNEL_CLOSED
+    ],
+    activeChannelCount: 0,
+    pausedChannelCount: 0,
+    closingChannelCount: 0,
+    drainedChannelCount: 0,
+    closedChannelCount: 1,
+    sentMessagesCount: SAMPLE_CLPR_CHANNEL_CLOSED.next_message_id - 1,
+    receivedMessagesCount: SAMPLE_CLPR_CHANNEL_CLOSED.received_message_id,
+}
+
+export const SAMPLE_PEER_NETWORK_REPORTS = [
+    SAMPLE_PEER_NETWORK_REPORT_2,
+    SAMPLE_PEER_NETWORK_REPORT_3,
+    SAMPLE_PEER_NETWORK_REPORT_1,
+]
+
