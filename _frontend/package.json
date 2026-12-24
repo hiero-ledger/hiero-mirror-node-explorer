@@ -32,7 +32,7 @@
     "@hiero-ledger/proto": "2.32.1",
     "@hiero-ledger/sdk": "2.91.0",
     "@kabuto-sh/ns": "0.16.0",
-    "@lucide/vue": "1.91.0",
+    "@lucide/vue": "1.94.0",
     "@oruga-ui/oruga-next": "0.14.7",
     "@oruga-ui/theme-oruga": "0.10.0",
     "@reown/appkit": "2.0.0",
