@@ -11,13 +11,23 @@ import MockAdapter from "axios-mock-adapter";
 import axios from "axios";
 import {
     SAMPLE_ACCOUNT,
+    SAMPLE_ACCOUNT_DELETED,
+    SAMPLE_ACCOUNT_DUDE,
+    SAMPLE_ACCOUNT_STAKING_ACCOUNT,
+    SAMPLE_ACCOUNT_STAKING_NODE,
     SAMPLE_ACCOUNTS,
     SAMPLE_BLOCK,
-    SAMPLE_CLPR_CHANNEL,
-    SAMPLE_CLPR_CHANNELS,
+    SAMPLE_CLPR_CHANNEL_ACTIVE,
     SAMPLE_CONTRACT,
     SAMPLE_CONTRACT_AS_ACCOUNT,
     SAMPLE_CONTRACT_RESULT_DETAILS,
+    SAMPLE_ERC20_CONTRACTS,
+    SAMPLE_ERC2O_CONTRACT_1,
+    SAMPLE_ERC2O_CONTRACT_2,
+    SAMPLE_ERC2O_CONTRACT_3,
+    SAMPLE_ERC721_CONTRACT_1,
+    SAMPLE_ERC721_CONTRACT_2,
+    SAMPLE_ERC721_CONTRACTS,
     SAMPLE_SCHEDULE,
     SAMPLE_SCHEDULING_SCHEDULED_TRANSACTIONS,
     SAMPLE_TOKEN,
@@ -29,6 +39,7 @@ import {
 import {fetchGetURLs} from "../MockUtils";
 import {base64Decode, byteToHex} from "@/utils/B64Utils.ts";
 import {SelectedTokensCache} from "@/utils/cache/SelectedTokensCache.ts";
+import {ERC20SearchAgent, ERC721SearchAgent} from "@/components/search/SearchAgent.ts";
 
 describe("SearchController.vue", () => {
 
@@ -66,6 +77,17 @@ describe("SearchController.vue", () => {
             const matcher3 = "api/v1/accounts/?account.publickey="
                 + SAMPLE_ACCOUNTS.accounts[0].key.key + "&limit=10"
             mock.onGet(matcher3).reply(200, SAMPLE_ACCOUNTS)
+
+            const matcher4 = "api/v1/accounts/?account.publickey="
+                + SAMPLE_ACCOUNT_DUDE.key.key + "&limit=10"
+            mock.onGet(matcher4).reply(200, {
+                accounts: [
+                    SAMPLE_ACCOUNT_DUDE,
+                    SAMPLE_ACCOUNT_DELETED,
+                    SAMPLE_ACCOUNT_STAKING_NODE,
+                    SAMPLE_ACCOUNT_STAKING_ACCOUNT
+                ]
+            })
         }
 
         {
@@ -157,10 +179,23 @@ describe("SearchController.vue", () => {
         }
 
         {
+            // ERC20 / ERC721
+
+            const matcher0 = "http://localhost:3000/mainnet/erc-20.json"
+            mock.onGet(matcher0).reply(200, SAMPLE_ERC20_CONTRACTS)
+
+            const matcher1 = "http://localhost:3000/mainnet/erc-721.json"
+            mock.onGet(matcher1).reply(200, SAMPLE_ERC721_CONTRACTS)
+        }
+
+        {
             // ClprChannel
 
-            const matcher0 = "api/v1/clpr/channels?channel.id=" + SAMPLE_CLPR_CHANNEL.channel_id.slice(2)
-            mock.onGet(matcher0).reply(200, SAMPLE_CLPR_CHANNELS)
+            const matcher0 = "api/v1/clpr/channels?channel.id=" + SAMPLE_CLPR_CHANNEL_ACTIVE.channel_id.slice(2)
+            mock.onGet(matcher0).reply(200, {
+                channels: [SAMPLE_CLPR_CHANNEL_ACTIVE],
+                links: { next: null }
+            })
 
         }
 
@@ -521,7 +556,7 @@ describe("SearchController.vue", () => {
 
     })
 
-    it("search account with public key", async () => {
+    it("search account with public key (single match)", async () => {
 
         const inputText = ref<string>("")
         const controller = new SearchController(inputText)
@@ -573,6 +608,77 @@ describe("SearchController.vue", () => {
         expect(candidates[0].extra).toBeNull()
         expect(candidates[0].secondary).toBe(false)
         expect(candidates[0].entity).toStrictEqual(SAMPLE_ACCOUNT)
+
+    })
+
+    it("search account with public key (multiple matches)", async () => {
+
+        const inputText = ref<string>("")
+        const controller = new SearchController(inputText)
+        await flushPromises()
+        expect(vi.getTimerCount()).toBe(0)
+        expect(controller.visible.value).toBe(false)
+        expect(controller.actualInputText.value).toBe("")
+        expect(controller.loading.value).toBe(false)
+        expect(controller.candidateCount.value).toBe(0)
+        expect(controller.visibleAgents.value.length).toBe(0)
+        expect(controller.loadingDomainNameSearchAgents.value.length).toBe(0)
+
+        inputText.value = SAMPLE_ACCOUNT_DUDE.key.key
+        await nextTick()
+        expect(vi.getTimerCount()).toBe(1)
+        expect(controller.visible.value).toBe(false)
+        expect(controller.actualInputText.value).toBe("")
+        expect(controller.loading.value).toBe(false)
+        expect(controller.candidateCount.value).toBe(0)
+        expect(controller.visibleAgents.value.length).toBe(0)
+        expect(controller.loadingDomainNameSearchAgents.value.length).toBe(0)
+
+        vi.advanceTimersToNextTimer()
+        expect(vi.getTimerCount()).toBe(0)
+        expect(controller.visible.value).toBe(true)
+        expect(controller.actualInputText.value).toBe(SAMPLE_ACCOUNT_DUDE.key.key)
+        expect(controller.loading.value).toBe(false)
+        expect(controller.candidateCount.value).toBe(0)
+        expect(controller.visibleAgents.value.length).toBe(0)
+        expect(controller.loadingDomainNameSearchAgents.value.length).toBe(0)
+
+        await flushPromises()
+        expect(fetchGetURLs(mock)).toStrictEqual([
+            "api/v1/accounts/?account.publickey=38f1ea460e95d97eea13aefac760eaf990154b80a3608ab01d4a264944d68746&limit=10",
+            "api/v1/contracts/results/38f1ea460e95d97eea13aefac760eaf990154b80a3608ab01d4a264944d68746",
+            "api/v1/clpr/channels?channel.id=38f1ea460e95d97eea13aefac760eaf990154b80a3608ab01d4a264944d68746",
+        ])
+
+        expect(vi.getTimerCount()).toBe(0)
+        expect(controller.visible.value).toBe(true)
+        expect(controller.actualInputText.value).toBe(SAMPLE_ACCOUNT_DUDE.key.key)
+        expect(controller.loading.value).toBe(false)
+        expect(controller.candidateCount.value).toBe(4)
+        expect(controller.visibleAgents.value.length).toBe(1)
+        expect(controller.loadingDomainNameSearchAgents.value.length).toBe(0)
+        const candidates = controller.visibleAgents.value[0].candidates.value
+        expect(candidates.length).toBe(4)
+
+        expect(candidates[0].description).toBe(SAMPLE_ACCOUNT_DUDE.account)
+        expect(candidates[0].extra).toBeNull()
+        expect(candidates[0].secondary).toBe(false)
+        expect(candidates[0].entity).toStrictEqual(SAMPLE_ACCOUNT_DUDE)
+
+        expect(candidates[1].description).toBe(SAMPLE_ACCOUNT_DELETED.account)
+        expect(candidates[1].extra).toBeNull()
+        expect(candidates[1].secondary).toBe(false)
+        expect(candidates[1].entity).toStrictEqual(SAMPLE_ACCOUNT_DELETED)
+
+        expect(candidates[2].description).toBe(SAMPLE_ACCOUNT_STAKING_NODE.account)
+        expect(candidates[2].extra).toBeNull()
+        expect(candidates[2].secondary).toBe(false)
+        expect(candidates[2].entity).toStrictEqual(SAMPLE_ACCOUNT_STAKING_NODE)
+
+        expect(candidates[3].description).toBe(SAMPLE_ACCOUNT_STAKING_ACCOUNT.account)
+        expect(candidates[3].extra).toBeNull()
+        expect(candidates[3].secondary).toBe(false)
+        expect(candidates[3].entity).toStrictEqual(SAMPLE_ACCOUNT_STAKING_ACCOUNT)
 
     })
 
@@ -1345,7 +1451,7 @@ describe("SearchController.vue", () => {
 
     })
 
-    it.skip("search transaction with hedera hash", async () => {
+    it("search transaction with hedera hash", async () => {
 
         const inputText = ref<string>("")
         const controller = new SearchController(inputText)
@@ -1583,6 +1689,107 @@ describe("SearchController.vue", () => {
     })
 
     //
+    // ERC20 / ERC721
+    //
+
+    it("search ERC20/721 contract", async () => {
+
+        const inputText = ref<string>("")
+        const controller = new SearchController(inputText)
+        await flushPromises()
+        expect(vi.getTimerCount()).toBe(0)
+        expect(controller.visible.value).toBe(false)
+        expect(controller.actualInputText.value).toBe("")
+        expect(controller.loading.value).toBe(false)
+        expect(controller.candidateCount.value).toBe(0)
+        expect(controller.visibleAgents.value.length).toBe(0)
+        expect(controller.loadingDomainNameSearchAgents.value.length).toBe(0)
+
+        inputText.value = SAMPLE_ERC2O_CONTRACT_1.name
+        await nextTick()
+        expect(vi.getTimerCount()).toBe(1)
+        expect(controller.visible.value).toBe(false)
+        expect(controller.actualInputText.value).toBe("")
+        expect(controller.loading.value).toBe(false)
+        expect(controller.candidateCount.value).toBe(0)
+        expect(controller.visibleAgents.value.length).toBe(0)
+        expect(controller.loadingDomainNameSearchAgents.value.length).toBe(0)
+
+        vi.advanceTimersToNextTimer()
+        expect(vi.getTimerCount()).toBe(0)
+        expect(controller.visible.value).toBe(true)
+        expect(controller.actualInputText.value).toBe(SAMPLE_ERC2O_CONTRACT_1.name)
+        expect(controller.loading.value).toBe(false)
+        expect(controller.candidateCount.value).toBe(0)
+        expect(controller.visibleAgents.value.length).toBe(0)
+        expect(controller.loadingDomainNameSearchAgents.value.length).toBe(0)
+
+        await flushPromises()
+        expect(fetchGetURLs(mock)).toStrictEqual([
+            "api/v1/tokens/?name=Victor&limit=100",
+            "http://localhost:3000/mainnet/erc-20.json",
+            "http://localhost:3000/mainnet/erc-721.json",
+        ])
+
+        expect(vi.getTimerCount()).toBe(0)
+        expect(controller.visible.value).toBe(true)
+        expect(controller.actualInputText.value).toBe(SAMPLE_ERC2O_CONTRACT_1.name)
+        expect(controller.loading.value).toBe(false)
+        // expect(controller.candidateCount.value).toBe(5)
+        expect(controller.visibleAgents.value.length).toBe(2)
+        expect(controller.loadingDomainNameSearchAgents.value.length).toBe(0)
+
+        const agent0 = controller.visibleAgents.value[0]
+        expect(agent0 instanceof ERC20SearchAgent)
+
+        expect(agent0.candidates.value.length).toBe(3)
+        expect(agent0.candidates.value[0].description).toBe(SAMPLE_ERC2O_CONTRACT_1.name)
+        expect(agent0.candidates.value[0].extra).toBe(" " + SAMPLE_ERC2O_CONTRACT_1.contractId)
+        expect(agent0.candidates.value[0].secondary).toBe(false)
+        expect(agent0.candidates.value[0].entity).toStrictEqual({
+            token_id: SAMPLE_ERC2O_CONTRACT_1.contractId,
+            name: SAMPLE_ERC2O_CONTRACT_1.name,
+        })
+
+        expect(agent0.candidates.value[1].description).toBe(SAMPLE_ERC2O_CONTRACT_2.name)
+        expect(agent0.candidates.value[1].extra).toBe(" " + SAMPLE_ERC2O_CONTRACT_2.contractId)
+        expect(agent0.candidates.value[1].secondary).toBe(false)
+        expect(agent0.candidates.value[1].entity).toStrictEqual({
+            token_id: SAMPLE_ERC2O_CONTRACT_2.contractId,
+            name: SAMPLE_ERC2O_CONTRACT_2.name,
+        })
+
+        expect(agent0.candidates.value[2].description).toBe(SAMPLE_ERC2O_CONTRACT_3.name)
+        expect(agent0.candidates.value[2].extra).toBe(" " + SAMPLE_ERC2O_CONTRACT_3.contractId)
+        expect(agent0.candidates.value[2].secondary).toBe(false)
+        expect(agent0.candidates.value[2].entity).toStrictEqual({
+            token_id: SAMPLE_ERC2O_CONTRACT_3.contractId,
+            name: SAMPLE_ERC2O_CONTRACT_3.name,
+        })
+
+        const agent1 = controller.visibleAgents.value[1]
+        expect(agent1 instanceof ERC721SearchAgent)
+
+        expect(agent1.candidates.value[0].description).toBe(SAMPLE_ERC721_CONTRACT_1.name)
+        expect(agent1.candidates.value[0].extra).toBe(" " + SAMPLE_ERC721_CONTRACT_1.contractId)
+        expect(agent1.candidates.value[0].secondary).toBe(false)
+        expect(agent1.candidates.value[0].entity).toStrictEqual({
+            token_id: SAMPLE_ERC721_CONTRACT_1.contractId,
+            name: SAMPLE_ERC721_CONTRACT_1.name,
+        })
+
+        expect(agent1.candidates.value[1].description).toBe(SAMPLE_ERC721_CONTRACT_2.name)
+        expect(agent1.candidates.value[1].extra).toBe(" " + SAMPLE_ERC721_CONTRACT_2.contractId)
+        expect(agent1.candidates.value[1].secondary).toBe(false)
+        expect(agent1.candidates.value[1].entity).toStrictEqual({
+            token_id: SAMPLE_ERC721_CONTRACT_2.contractId,
+            name: SAMPLE_ERC721_CONTRACT_2.name,
+        })
+
+    })
+
+
+    //
     // ClprChannel
     //
 
@@ -1599,7 +1806,7 @@ describe("SearchController.vue", () => {
         expect(controller.visibleAgents.value.length).toBe(0)
         expect(controller.loadingDomainNameSearchAgents.value.length).toBe(0)
 
-        inputText.value = SAMPLE_CLPR_CHANNEL.channel_id
+        inputText.value = SAMPLE_CLPR_CHANNEL_ACTIVE.channel_id
         await nextTick()
         expect(vi.getTimerCount()).toBe(1)
         expect(controller.visible.value).toBe(false)
@@ -1612,14 +1819,14 @@ describe("SearchController.vue", () => {
         vi.advanceTimersToNextTimer()
         expect(vi.getTimerCount()).toBe(0)
         expect(controller.visible.value).toBe(true)
-        expect(controller.actualInputText.value).toBe(SAMPLE_CLPR_CHANNEL.channel_id)
+        expect(controller.actualInputText.value).toBe(SAMPLE_CLPR_CHANNEL_ACTIVE.channel_id)
         expect(controller.loading.value).toBe(false)
         expect(controller.candidateCount.value).toBe(0)
         expect(controller.visibleAgents.value.length).toBe(0)
         expect(controller.loadingDomainNameSearchAgents.value.length).toBe(0)
 
         await flushPromises()
-        const HEX_STRING = SAMPLE_CLPR_CHANNEL.channel_id.slice(2)
+        const HEX_STRING = SAMPLE_CLPR_CHANNEL_ACTIVE.channel_id.slice(2)
         expect(fetchGetURLs(mock)).toStrictEqual([
             "api/v1/accounts/?account.publickey=" + HEX_STRING + "&limit=10",
             "api/v1/contracts/results/" + HEX_STRING,
@@ -1628,17 +1835,17 @@ describe("SearchController.vue", () => {
 
         expect(vi.getTimerCount()).toBe(0)
         expect(controller.visible.value).toBe(true)
-        expect(controller.actualInputText.value).toBe(SAMPLE_CLPR_CHANNEL.channel_id)
+        expect(controller.actualInputText.value).toBe(SAMPLE_CLPR_CHANNEL_ACTIVE.channel_id)
         expect(controller.loading.value).toBe(false)
         expect(controller.candidateCount.value).toBe(1)
         expect(controller.visibleAgents.value.length).toBe(1)
         expect(controller.loadingDomainNameSearchAgents.value.length).toBe(0)
         const agent0 = controller.visibleAgents.value[0]
         expect(agent0.candidates.value.length).toBe(1)
-        expect(agent0.candidates.value[0].description).toBe(SAMPLE_CLPR_CHANNEL.channel_id)
+        expect(agent0.candidates.value[0].description).toBe(SAMPLE_CLPR_CHANNEL_ACTIVE.channel_id)
         expect(agent0.candidates.value[0].extra).toBeNull()
         expect(agent0.candidates.value[0].secondary).toBe(false)
-        expect(agent0.candidates.value[0].entity).toStrictEqual(SAMPLE_CLPR_CHANNEL)
+        expect(agent0.candidates.value[0].entity).toStrictEqual(SAMPLE_CLPR_CHANNEL_ACTIVE)
     })
 })
 
