@@ -14,7 +14,7 @@ import {
     SAMPLE_ACCOUNTS,
     SAMPLE_BLOCK,
     SAMPLE_CLPR_CHANNEL,
-    SAMPLE_CLPR_CHANNELS,
+    SAMPLE_CLPR_CHANNELS, SAMPLE_CLPR_CONNECTOR, SAMPLE_CLPR_CONNECTORS,
     SAMPLE_CONTRACT,
     SAMPLE_CONTRACT_AS_ACCOUNT,
     SAMPLE_CONTRACT_RESULT_DETAILS,
@@ -29,6 +29,7 @@ import {
 import {fetchGetURLs} from "../MockUtils";
 import {base64Decode, byteToHex} from "@/utils/B64Utils.ts";
 import {SelectedTokensCache} from "@/utils/cache/SelectedTokensCache.ts";
+import {shortenHex} from "@/components/clpr/ClprUtils.ts";
 
 describe("SearchController.vue", () => {
 
@@ -159,9 +160,18 @@ describe("SearchController.vue", () => {
         {
             // ClprChannel
 
-            const matcher0 = "api/v1/clpr/channels?channel.id=" + SAMPLE_CLPR_CHANNEL.channel_id.slice(2)
-            mock.onGet(matcher0).reply(200, SAMPLE_CLPR_CHANNELS)
+            mock.onGet("api/v1/clpr/channels").reply(200, SAMPLE_CLPR_CHANNELS)
 
+            const SAMPLE_CHANNEL_ID = SAMPLE_CLPR_CHANNEL.channel_id.slice(2)
+            const matcher1 = "api/v1/clpr/channels?channel.id=" + SAMPLE_CHANNEL_ID
+            mock.onGet(matcher1).reply(200, SAMPLE_CLPR_CHANNELS)
+
+            // ClprConnectors
+
+            const SAMPLE_CONNECTOR_ID = SAMPLE_CLPR_CONNECTOR.connector_id.slice(2)
+            const matcher2 = "api/v1/clpr/channels/0x" + SAMPLE_CHANNEL_ID + "/connectors?connector.id=" + SAMPLE_CONNECTOR_ID
+            // api/v1/clpr/channels/0x0001020304050607080900010203040506070809000102030405060708090001/connectors?connector.id=7d7d000000000000000000000000000000000000000000000000000000003f3f
+            mock.onGet(matcher2).reply(200, SAMPLE_CLPR_CONNECTORS)
         }
 
         vi.useFakeTimers()
@@ -558,6 +568,8 @@ describe("SearchController.vue", () => {
             "api/v1/accounts/?account.publickey=aa2f7b3e759f4531ec2e7941afa449e6a6e610efb52adae89e9cd8e9d40ddcbf&limit=10",
             "api/v1/contracts/results/aa2f7b3e759f4531ec2e7941afa449e6a6e610efb52adae89e9cd8e9d40ddcbf",
             "api/v1/clpr/channels?channel.id=aa2f7b3e759f4531ec2e7941afa449e6a6e610efb52adae89e9cd8e9d40ddcbf",
+            "api/v1/clpr/channels",
+            "api/v1/clpr/channels/0x0001020304050607080900010203040506070809000102030405060708090001/connectors?connector.id=aa2f7b3e759f4531ec2e7941afa449e6a6e610efb52adae89e9cd8e9d40ddcbf",
         ])
 
         expect(vi.getTimerCount()).toBe(0)
@@ -1440,7 +1452,9 @@ describe("SearchController.vue", () => {
             "api/v1/accounts/?account.publickey=c43db9eacf72c91629ac03088535dd9ae41059a2c1eefce3a528e04e7e908d2d&limit=10",
             "api/v1/contracts/results/c43db9eacf72c91629ac03088535dd9ae41059a2c1eefce3a528e04e7e908d2d",
             "api/v1/clpr/channels?channel.id=c43db9eacf72c91629ac03088535dd9ae41059a2c1eefce3a528e04e7e908d2d",
+            "api/v1/clpr/channels",
             "api/v1/transactions?timestamp=1646025151.667604000",
+            "api/v1/clpr/channels/0x0001020304050607080900010203040506070809000102030405060708090001/connectors?connector.id=c43db9eacf72c91629ac03088535dd9ae41059a2c1eefce3a528e04e7e908d2d",
         ])
 
         expect(vi.getTimerCount()).toBe(0)
@@ -1624,6 +1638,8 @@ describe("SearchController.vue", () => {
             "api/v1/accounts/?account.publickey=" + HEX_STRING + "&limit=10",
             "api/v1/contracts/results/" + HEX_STRING,
             "api/v1/clpr/channels?channel.id=" + HEX_STRING,
+            "api/v1/clpr/channels",
+            "api/v1/clpr/channels/" + SAMPLE_CLPR_CHANNEL.channel_id + "/connectors?connector.id=" + HEX_STRING,
         ])
 
         expect(vi.getTimerCount()).toBe(0)
@@ -1639,6 +1655,68 @@ describe("SearchController.vue", () => {
         expect(agent0.candidates.value[0].extra).toBeNull()
         expect(agent0.candidates.value[0].secondary).toBe(false)
         expect(agent0.candidates.value[0].entity).toStrictEqual(SAMPLE_CLPR_CHANNEL)
+    })
+
+    //
+    // ClprConnect
+    //
+
+    it("search connector with id", async () => {
+
+        const inputText = ref<string>("")
+        const controller = new SearchController(inputText)
+        await flushPromises()
+        expect(vi.getTimerCount()).toBe(0)
+        expect(controller.visible.value).toBe(false)
+        expect(controller.actualInputText.value).toBe("")
+        expect(controller.loading.value).toBe(false)
+        expect(controller.candidateCount.value).toBe(0)
+        expect(controller.visibleAgents.value.length).toBe(0)
+        expect(controller.loadingDomainNameSearchAgents.value.length).toBe(0)
+
+        inputText.value = SAMPLE_CLPR_CONNECTOR.connector_id
+        await nextTick()
+        expect(vi.getTimerCount()).toBe(1)
+        expect(controller.visible.value).toBe(false)
+        expect(controller.actualInputText.value).toBe("")
+        expect(controller.loading.value).toBe(false)
+        expect(controller.candidateCount.value).toBe(0)
+        expect(controller.visibleAgents.value.length).toBe(0)
+        expect(controller.loadingDomainNameSearchAgents.value.length).toBe(0)
+
+        vi.advanceTimersToNextTimer()
+        expect(vi.getTimerCount()).toBe(0)
+        expect(controller.visible.value).toBe(true)
+        expect(controller.actualInputText.value).toBe(SAMPLE_CLPR_CONNECTOR.connector_id)
+        expect(controller.loading.value).toBe(false)
+        expect(controller.candidateCount.value).toBe(0)
+        expect(controller.visibleAgents.value.length).toBe(0)
+        expect(controller.loadingDomainNameSearchAgents.value.length).toBe(0)
+
+        await flushPromises()
+        const SAMPLE_CHANNEL_ID = SAMPLE_CLPR_CHANNEL.channel_id
+        const SAMPLE_CONNECTOR_ID = SAMPLE_CLPR_CONNECTOR.connector_id.slice(2)
+        expect(fetchGetURLs(mock)).toStrictEqual([
+            "api/v1/accounts/?account.publickey=" + SAMPLE_CONNECTOR_ID + "&limit=10",
+            "api/v1/contracts/results/" + SAMPLE_CONNECTOR_ID,
+            "api/v1/clpr/channels?channel.id=" + SAMPLE_CONNECTOR_ID,
+            "api/v1/clpr/channels",
+            "api/v1/clpr/channels/" + SAMPLE_CHANNEL_ID + "/connectors?connector.id=" + SAMPLE_CONNECTOR_ID,
+        ])
+
+        expect(vi.getTimerCount()).toBe(0)
+        expect(controller.visible.value).toBe(true)
+        expect(controller.actualInputText.value).toBe(SAMPLE_CLPR_CONNECTOR.connector_id)
+        expect(controller.loading.value).toBe(false)
+        expect(controller.candidateCount.value).toBe(1)
+        expect(controller.visibleAgents.value.length).toBe(1)
+        expect(controller.loadingDomainNameSearchAgents.value.length).toBe(0)
+        const agent0 = controller.visibleAgents.value[0]
+        expect(agent0.candidates.value.length).toBe(1)
+        expect(agent0.candidates.value[0].description).toBe(SAMPLE_CLPR_CONNECTOR.connector_id)
+        expect(agent0.candidates.value[0].extra).toBe("Channel " + shortenHex(SAMPLE_CLPR_CHANNEL.channel_id))
+        expect(agent0.candidates.value[0].secondary).toBe(false)
+        expect(agent0.candidates.value[0].entity).toStrictEqual(SAMPLE_CLPR_CONNECTOR)
     })
 })
 

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import {aliasToBase32, base32ToAlias, byteToHex, hexToByte} from "@/utils/B64Utils";
+import {byteToHex, hexToByte} from "@/utils/B64Utils";
 
-export class ChannelID {
+export class Bytes32 {
 
     public readonly bytes: Uint8Array
 
@@ -10,9 +10,9 @@ export class ChannelID {
     // Public
     //
 
-    public static parse(a: string): ChannelID | null {
+    public static parse(a: string): Bytes32 | null {
         const bytes = hexToByte(a)
-        return bytes !== null && bytes.length == 32 ? new ChannelID(bytes) : null
+        return bytes !== null && bytes.length == 32 ? new Bytes32(bytes) : null
     }
 
     public toString(): string {
