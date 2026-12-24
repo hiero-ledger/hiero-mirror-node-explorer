@@ -42,6 +42,7 @@ export abstract class CounterController<M> {
         protected readonly routeManager: RouteManager) {}
 
     protected async loadData(): Promise<M|null> {
+        /* v8 ignore next -- @preserve */
         throw "to be subclassed"
     }
 

@@ -32,6 +32,7 @@ export class SingletonCache<E> {
     //
 
     protected async load(): Promise<E> {
+        /* v8 ignore next -- @preserve */
         throw new Error("Must be subclassed")
     }
 }
