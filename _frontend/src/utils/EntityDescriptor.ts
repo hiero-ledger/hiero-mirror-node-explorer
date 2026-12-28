@@ -3,6 +3,7 @@
 import {Transaction, TransactionType} from "@/schemas/MirrorNodeSchemas";
 import {ContractByIdCache} from "@/utils/cache/ContractByIdCache";
 import {AccountByIdCache} from "@/utils/cache/AccountByIdCache";
+import {TokenInfoCache} from "@/utils/cache/TokenInfoCache.ts";
 
 export class EntityDescriptor {
 
@@ -32,16 +33,20 @@ export class EntityDescriptor {
                         result = new EntityDescriptor("Contract ID", "ContractDetails")
                     } else if (row.entity_id && await AccountByIdCache.instance.lookup(row.entity_id)) {
                         result = new EntityDescriptor("Account ID", "AccountDetails")
-                    } else {
+                    } else if (row.entity_id && await TokenInfoCache.instance.lookup(row.entity_id)) {
                         result = new EntityDescriptor("Token ID", "TokenDetails")
+                    } else {
+                        result = EntityDescriptor.DEFAULT_ENTITY_DESCRIPTOR
                     }
                     break;
 
                 case TransactionType.CONTRACTCALL:
                     if (row.entity_id && await ContractByIdCache.instance.lookup(row.entity_id)) {
                         result = new EntityDescriptor("Contract ID", "ContractDetails")
-                    } else {
+                    } else if (row.entity_id && await TokenInfoCache.instance.lookup(row.entity_id)) {
                         result = new EntityDescriptor("Token ID", "TokenDetails")
+                    } else {
+                        result = new EntityDescriptor("Contract ID", null)
                     }
                     break;
 
