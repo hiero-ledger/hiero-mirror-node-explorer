@@ -35,6 +35,11 @@ jobs:
     outputs:
       version: ${{ steps.release.outputs.version }}
     steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Prepare Runner
         uses: PandasWhoCode/initialize-github-job@b445cee052fb84ff29e508f84b9857095f6bc247 # v2.1.0
         with:
@@ -138,6 +143,11 @@ jobs:
       - publish-chart
     if: ${{ inputs.dry-run-enabled != true }}
     steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Prepare Runner
         uses: PandasWhoCode/initialize-github-job@b445cee052fb84ff29e508f84b9857095f6bc247 # v2.1.0
 
