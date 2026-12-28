@@ -192,7 +192,7 @@ export class WalletConnectAgent {
     ])
 
 
-    private static makeNamespaces(networks: [string]): ProposalTypes.OptionalNamespaces {
+    public static makeNamespaces(networks: [string]): ProposalTypes.OptionalNamespaces {
         const hederaChains: string[] = []
         // const eip155Chains: string[] = []
         for (const network of networks) {

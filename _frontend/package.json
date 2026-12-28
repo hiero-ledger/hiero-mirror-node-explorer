@@ -51,6 +51,7 @@
     "jszip": "3.10.2",
     "multiformats": "14.0.8",
     "prismjs": "1.30.0",
+    "qrcode.vue": "3.11.1",
     "topojson-client": "3.1.0",
     "vue": "3.5.48",
     "vue-router": "5.7.7"
@@ -1207,6 +1208,7 @@
     "pvutils": "1.1.5",
     "qified": "0.10.1",
     "qrcode": "1.5.3",
+    "qrcode.vue": "$qrcode.vue",
     "qs": "6.16.1",
     "queue-microtask": "1.2.3",
     "quick-format-unescaped": "4.0.4",
