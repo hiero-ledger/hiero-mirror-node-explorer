@@ -38,7 +38,7 @@
     "@reown/appkit": "2.0.0",
     "@vuepic/vue-datepicker": "14.1.0",
     "@vueuse/core": "15.1.0",
-    "@walletconnect/sign-client": "2.26.1",
+    "@walletconnect/sign-client": "2.26.2",
     "axios": "1.22.0",
     "base32-decode": "1.0.0",
     "base32-encode": "2.0.0",
