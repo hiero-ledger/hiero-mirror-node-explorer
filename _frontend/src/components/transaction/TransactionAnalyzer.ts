@@ -4,7 +4,7 @@ import {computed, ComputedRef, ref, Ref, watch, WatchStopHandle} from "vue";
 import {TokenRelationship, Transaction, TransactionType} from "@/schemas/MirrorNodeSchemas";
 import {EntityDescriptor} from "@/utils/EntityDescriptor";
 import {computeNetAmount, isSuccessfulResult, makeOperatorAccountLabel} from "@/utils/TransactionTools";
-import {systemContractRegistry} from "@/schemas/SystemContractRegistry";
+import {SystemContractEntry, systemContractRegistry} from "@/schemas/SystemContractRegistry";
 import {TransactionID} from "@/utils/TransactionID";
 import {ContractByIdCache} from "@/utils/cache/ContractByIdCache";
 import {BlockByTsCache} from "@/utils/cache/BlockByTsCache";
@@ -93,10 +93,10 @@ export class TransactionAnalyzer {
         return hash ? TransactionHash.parseBase64(hash)?.toString() ?? null : null
     })
 
-    public readonly systemContract: ComputedRef<string | null> = computed(() => {
-        let result: string | null
+    public readonly systemContract: ComputedRef<SystemContractEntry | null> = computed(() => {
+        let result: SystemContractEntry | null
         if (this.transaction.value?.name === TransactionType.CONTRACTCALL && this.transaction.value.entity_id) {
-            result = systemContractRegistry.lookup(this.transaction.value.entity_id)?.description ?? null
+            result = systemContractRegistry.lookup(this.transaction.value.entity_id)
         } else {
             result = null
         }
