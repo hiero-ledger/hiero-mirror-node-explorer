@@ -24,8 +24,7 @@
     </o-table-column>
 
     <o-table-column v-slot="props" field="string" label="TLS CERTIFICATE">
-      <p v-if="props.row.tls_certificate">{{ props.row.tls_certificate }}</p>
-      <p v-else class="h-is-low-contrast">None</p>
+      <HexaValue :byte-string="props.row.tls_certificate"/>
     </o-table-column>
 
   </o-table>
@@ -43,6 +42,7 @@
 import {ORUGA_MOBILE_BREAKPOINT} from "@/BreakPoints.ts";
 import {OTable, OTableColumn} from "@oruga-ui/oruga-next";
 import EmptyTable from "@/components/EmptyTable.vue";
+import HexaValue from "@/components/values/HexaValue.vue";
 import {ClprChannelEndpoint} from "@/schemas/MirrorNodeSchemas.ts";
 
 const props = defineProps<{
@@ -50,3 +50,15 @@ const props = defineProps<{
 }>()
 
 </script>
+
+<!-- --------------------------------------------------------------------------------------------------------------- -->
+<!--                                                      STYLE                                                      -->
+<!-- --------------------------------------------------------------------------------------------------------------- -->
+
+<style scoped>
+
+:deep(table.o-table > tbody > tr) {
+  cursor: initial;
+}
+
+</style>
