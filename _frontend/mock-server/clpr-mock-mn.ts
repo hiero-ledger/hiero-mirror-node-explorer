@@ -30,14 +30,15 @@
 //   is the long-zero address of the account of the mockup.
 // - A state is only known from the last change shown by the mockup (`since`, `changed`): as-of a time before it, the
 //   item is not returned, even if it was created earlier.
-// - The mockup has no value for some fields (salt, channel_context, proofs, peer_verifier, the connector keys and salts, configuration_timestamp, the endpoints account id
-//   and TLS certificate, the peer max_local/max_peer endpoints): they are invented or null.
+// - The mockup has no value for some fields (salt, channel_context, proofs, peer_verifier, the connector keys and salts, configuration_timestamp, the peer max_local/max_peer
+//   endpoints): they are invented or null. The account and TLS certificate of the endpoints are invented too.
 
 import type {IncomingMessage, ServerResponse} from "node:http"
 import http from "node:http"
 import https from "node:https"
 import {execFileSync} from "node:child_process"
 import fs from "node:fs"
+import {createHash} from "node:crypto"
 import os from "node:os"
 import path from "node:path"
 
@@ -177,6 +178,41 @@ interface Version {
     channel: Record<string, unknown>
 }
 
+// The endpoints of the mockup are "ip:port" strings. The API also has the account of the node of each endpoint and
+// its TLS certificate, which the mockup does not have: they are invented, consistently for a given address (the same
+// endpoint has the same account and certificate in every manifest).
+// The endpoints of the ledger manifest of the mockup (the latest version has them all, the previous one the first 4)
+const MANIFEST_ENDPOINTS = [
+    "52.14.88.201:50212", "52.14.90.17:50212", "34.72.10.5:50212", "34.72.10.6:50212", "18.205.14.9:50212"
+]
+const ENDPOINT_ADDRESSES: string[] = Array.from(new Set([
+    ...MOCK_CHANNELS.flatMap(c => c.peer.manifest),
+    ...MANIFEST_ENDPOINTS
+])).sort()
+
+// 0.0.N as the hex of the protobuf AccountID (the account number is field 3, a varint); the nodes are 0.0.3, 0.0.4…
+const accountIdBytes = (num: number): string => {
+    const varint: number[] = []
+    for (let n = num; ; n >>= 7) {
+        varint.push((n & 0x7f) | (n > 0x7f ? 0x80 : 0))
+        if (n <= 0x7f) {
+            break
+        }
+    }
+    return "0x" + [0x18, ...varint].map(b => b.toString(16).padStart(2, "0")).join("")
+}
+
+// A made up DER-like certificate: a SEQUENCE header followed by 64 bytes derived from the address
+const certificateBytes = (address: string): string =>
+    "0x3082" + createHash("sha256").update("cert:" + address).digest("hex")
+    + createHash("sha256").update("key:" + address).digest("hex")
+
+const makeEndpoint = (address: string): Record<string, unknown> => ({
+    account_id: accountIdBytes(3 + ENDPOINT_ADDRESSES.indexOf(address)),
+    service_endpoint: {ip_address: address.split(":")[0], port: Number(address.split(":")[1])},
+    tls_certificate: certificateBytes(address)
+})
+
 const makeChannel = (
     raw: MockChannel,
     state: { status: ChannelStatus, since: string, queue: Queue, anchor: string, anchorId: string },
@@ -190,11 +226,7 @@ const makeChannel = (
         config_proof_bytes: "0x1122",
         created_timestamp: epoch(raw.created),
         endpoint_manifest: {
-            endpoints: raw.peer.manifest.map(e => ({
-                account_id: null,
-                service_endpoint: {ip_address: e.split(":")[0], port: Number(e.split(":")[1])},
-                tls_certificate: null
-            })),
+            endpoints: raw.peer.manifest.map(makeEndpoint),
             version: raw.peer.manifestVersion
         },
         endpoint_manifest_proof_bytes: "0x3344",
@@ -662,11 +694,11 @@ const LEDGER_VERSIONS = [
 const MANIFEST_VERSIONS = [
     {
         version: 7, ts: "2026-10-29 00:00",
-        endpoints: ["52.14.88.201:50212", "52.14.90.17:50212", "34.72.10.5:50212", "34.72.10.6:50212", "18.205.14.9:50212"]
+        endpoints: MANIFEST_ENDPOINTS
     },
     {
         version: 6, ts: "2026-09-29 00:00",
-        endpoints: ["52.14.88.201:50212", "52.14.90.17:50212", "34.72.10.5:50212", "34.72.10.6:50212"]
+        endpoints: MANIFEST_ENDPOINTS.slice(0, 4)
     },
 ]
 
@@ -693,11 +725,7 @@ const makeConfiguration = (v: typeof LEDGER_VERSIONS[number]): Record<string, un
 
 const makeManifest = (v: typeof MANIFEST_VERSIONS[number]): Record<string, unknown> => ({
     consensus_timestamp: epoch(v.ts),
-    endpoints: v.endpoints.map(e => ({
-        account_id: null,
-        service_endpoint: {ip_address: e.split(":")[0], port: Number(e.split(":")[1])},
-        tls_certificate: null
-    })),
+    endpoints: v.endpoints.map(makeEndpoint),
     service_address: LEDGER_FIXED.service,
     version: v.version
 })
