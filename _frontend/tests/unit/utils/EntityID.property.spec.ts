@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import {describe, expect, test} from 'vitest'
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import {EntityID} from "@/utils/EntityID";
 
 describe("EntityID.ts (property-based)", () => {
