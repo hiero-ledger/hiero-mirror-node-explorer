@@ -43,7 +43,7 @@ import PageFrameV2 from "@/components/page/PageFrameV2.vue";
 import {computed, onBeforeUnmount, onMounted} from "vue";
 import Tabs from "@/components/Tabs.vue";
 import {routeManager} from "@/utils/RouteManager.ts";
-import {ChannelID} from "@/utils/ChannelID.ts";
+import {Bytes32} from "@/utils/Bytes32.ts";
 import NotificationBanner from "@/components/NotificationBanner.vue";
 import {ClprConnectorByChannelIdCache} from "@/utils/cache/ClprConnectorByChannelIdCache.ts";
 
@@ -62,7 +62,7 @@ const props = defineProps({
 const pageTitle = computed(() => "CLPR Connector " + compactConnectorId.value)
 
 const compactConnectorId = computed(() => {
-  const connectorId = ChannelID.parse(props.connectorId)
+  const connectorId = Bytes32.parse(props.connectorId)
   return connectorId?.toCompactString() ?? connectorId
 })
 

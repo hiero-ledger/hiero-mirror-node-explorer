@@ -9,6 +9,7 @@ import {
     ClprChannel,
     ClprChannelsResponse,
     ClprChannelStatus,
+    ClprConnector, ClprConnectorsResponse,
     ContractStateResponse,
     KeyType,
     Schedule,
@@ -5172,5 +5173,32 @@ export const SAMPLE_CLPR_CHANNEL: ClprChannel = {
 
 export const SAMPLE_CLPR_CHANNELS: ClprChannelsResponse = {
     channels: [ SAMPLE_CLPR_CHANNEL ],
+    links: { next: null }
+}
+
+export const SAMPLE_CLPR_CONNECTOR: ClprConnector = {
+    "admin_key": {
+        "_type": KeyType.ECDSA_SECP256K1,
+        "key": "0000000000000000000000000000000000000000000000000000000000000c19"
+    },
+    "channel_id": "0x7c1000000000000000000000000000000000000000000000000000000000aa21",
+    "connector_contract_id": "0.0.950",
+    "connector_id": "0x7d7d000000000000000000000000000000000000000000000000000000003f3f",
+    "created_timestamp": "1791205200.000000000",
+    "deleted": false,
+    "identity_key": "0x047d7d3f3f",
+    "in_flight_message_count": 3,
+    "locked_stake": "100000000",
+    "salt": "0x000000000000000000000000000000000000000000000000000000000000007d",
+    "slash_count": 1,
+    "stake_recipient_id": null,
+    "timestamp": {
+        "from": "1794339840.000000000",
+        "to": null
+    }
+}
+
+export const SAMPLE_CLPR_CONNECTORS: ClprConnectorsResponse = {
+    connectors: [ SAMPLE_CLPR_CONNECTOR ],
     links: { next: null }
 }
