@@ -604,7 +604,7 @@ describe("TransactionDetails.vue", () => {
         mock.restore()
     });
 
-    it("TransactionDetails_Summary should display the name of the system contract called", async () => {
+    it("TransactionDetails_Summary should display the system contract name and link to its source code", async () => {
 
         await router.push("/") // To avoid "missing required param 'network'" error
 
@@ -651,6 +651,13 @@ describe("TransactionDetails.vue", () => {
 
         expect(wrapper.get("#transactionTypeValue").text()).toBe("CONTRACT CALL")
         expect(wrapper.get("#entityId").text()).toBe("Contract IDHedera Token Service System Contract")
+        const sourceLink = wrapper.get("#entityIdValue a")
+        expect(sourceLink.text()).toBe("Hedera Token Service System Contract")
+        expect(sourceLink.attributes("href")).toBe(
+            "https://github.com/hiero-ledger/hiero-contracts/blob/main/contracts/token-service/IHederaTokenService.sol"
+        )
+        expect(sourceLink.attributes("target")).toBe("_blank")
+        expect(sourceLink.attributes("rel")).toBe("noopener noreferrer")
 
         wrapper.unmount()
         await flushPromises()

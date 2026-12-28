@@ -142,7 +142,11 @@
       </Property>
       <Property v-if="systemContract" id="entityId">
         <template #name>Contract ID</template>
-        <template #value>{{ systemContract }}</template>
+        <template #value>
+          <a :href="systemContract.sourceURL" rel="noopener noreferrer" target="_blank">
+            {{ systemContract.description }}
+          </a>
+        </template>
       </Property>
       <Property v-else-if="transaction?.entity_id" id="entityId">
         <template #name>{{ entity?.label }}</template>
