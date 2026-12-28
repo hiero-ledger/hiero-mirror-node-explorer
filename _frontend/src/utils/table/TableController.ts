@@ -144,6 +144,7 @@ export abstract class TableController<R, K> implements PlayPauseController {
     public abstract keyFromString(s: string): K | null
 
     public async load(key: K | null, operator: KeyOperator, order: SortOrder, limit: number): Promise<R[] | null> {
+        /* v8 ignore next -- @preserve */
         throw new Error("To be subclassed: key=" + key + ", operator=" + operator + ", order=" + order + ", limit=" + limit)
     }
 

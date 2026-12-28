@@ -28,6 +28,7 @@ export abstract class TransactionController extends TaskController {
     //
 
     protected async executeTransaction(): Promise<Transaction | string | null> {
+        /* v8 ignore next -- @preserve */
         throw "Must be subclassed"
     }
 

@@ -78,6 +78,7 @@ export abstract class EntityLoader<E> {
     //
 
     protected async load(): Promise<E | null> {
+        /* v8 ignore next -- @preserve */
         throw Error("must be subclassed")
     }
 

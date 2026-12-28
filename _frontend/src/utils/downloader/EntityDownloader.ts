@@ -158,6 +158,7 @@ export abstract class EntityDownloader<E, R> {
     }
 
     protected async loadNext(nextURL: string | null): Promise<AxiosResponse<R>> {
+        /* v8 ignore next -- @preserve */
         throw "To be subclassed (nextURL=" + nextURL + ")"
     }
 

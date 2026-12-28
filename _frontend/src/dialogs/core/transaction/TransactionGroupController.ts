@@ -72,6 +72,7 @@ export abstract class TransactionGroupController extends TaskController {
     public abstract getTransactionCount(): number
 
     protected async executeTransaction(index: number): Promise<Transaction | string | null> {
+        /* v8 ignore next -- @preserve */
         throw "To be subclassed (i=" + index + ")"
     }
 

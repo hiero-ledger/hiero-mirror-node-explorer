@@ -13,6 +13,7 @@ export abstract class TaskController {
     public abstract canBeExecuted(): boolean
 
     public async execute(): Promise<void> {
+        /* v8 ignore next -- @preserve */
         throw "Must be subclassed"
     }
 

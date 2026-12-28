@@ -52,6 +52,7 @@ export abstract class EntityCache<K, E> {
     //
 
     protected async load(key: K): Promise<E> {
+        /* v8 ignore next -- @preserve */
         throw new Error("Must be subclassed to load " + key)
     }
 

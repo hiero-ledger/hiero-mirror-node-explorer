@@ -138,6 +138,7 @@ export abstract class ChartController<M> {
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     protected async loadData(range: ChartRange): Promise<LoadedData<M>> {
+        /* v8 ignore next -- @preserve */
         throw "to be subclassed"
     }
 

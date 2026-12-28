@@ -87,10 +87,12 @@ export abstract class TableControllerV2<R, K> implements PlayPauseController {
     public abstract keyFromString(s: string): K | null
 
     public async headLoad(headKey: K, limit: number): Promise<R[] | null> {
+        /* v8 ignore next -- @preserve */
         throw new Error("To be subclassed: headKey=" + headKey + ", limit=" + limit)
     }
 
     public async tailLoad(tailKey: K | null, limit: number): Promise<R[] | null> {
+        /* v8 ignore next -- @preserve */
         throw new Error("To be subclassed: tailKey=" + tailKey + ", limit=" + limit)
     }
 

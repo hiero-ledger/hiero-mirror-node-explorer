@@ -70,6 +70,7 @@ export abstract class SearchAgent<L, E> {
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     protected /* abstract */ async load(loc: L, abortController: AbortController): Promise<SearchCandidate<E>[]> {
+        /* v8 ignore next -- @preserve */
         return Promise.reject("To be subclassed")
     }
 
@@ -564,6 +565,7 @@ export abstract class TokenNameSearchAgent extends SearchAgent<string, TokenLike
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     protected async loadTokens(tokenName: string): Promise<TokenLike[]> {
+        /* v8 ignore next -- @preserve */
         throw "Must be subclassed"
     }
 
