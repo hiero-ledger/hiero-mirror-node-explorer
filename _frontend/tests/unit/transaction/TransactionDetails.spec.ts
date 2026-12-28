@@ -553,6 +553,7 @@ describe("TransactionDetails.vue", () => {
             "api/v1/transactions",
             "api/v1/contracts/" + SAMPLE_FAILED_TRANSACTION.entity_id,
             "api/v1/contracts/results",
+            "api/v1/tokens/" + SAMPLE_FAILED_TRANSACTION.entity_id,
             "api/v1/blocks",
         ])
 
@@ -642,6 +643,7 @@ describe("TransactionDetails.vue", () => {
             "api/v1/contracts/results",
             "api/v1/transactions/" + transaction.transaction_id,
             "api/v1/contracts/0.0.29511696",
+            "api/v1/tokens/0.0.359",
             "api/v1/blocks",
         ])
 
@@ -1080,8 +1082,8 @@ describe("TransactionDetails.vue", () => {
             "api/v1/contracts/" + PARENT.transfers[1].account,
             "api/v1/contracts/" + PARENT.transfers[0].account,
             "api/v1/tokens/" + CHILD1.entity_id,
-            "api/v1/blocks",
             "api/v1/tokens/" + PARENT.entity_id,
+            "api/v1/blocks",
         ])
 
         const children = wrapper.get("#childTransactionsValue")
@@ -1621,8 +1623,8 @@ describe("TransactionDetails.vue", () => {
             "api/v1/tokens/" + SAMPLE_ETHEREUM_TRANSACTIONS_ASSOCIATING_TOKEN.transactions[0].transfers[3].account,
             "api/v1/contracts/results/" + SAMPLE_ETHEREUM_TRANSACTIONS_ASSOCIATING_TOKEN.transactions[0].transaction_id,
             "api/v1/accounts/" + SAMPLE_ETHEREUM_TRANSACTIONS_ASSOCIATING_TOKEN.transactions[0].entity_id,
-            "api/v1/blocks",
             "api/v1/tokens/" + SAMPLE_ETHEREUM_TRANSACTIONS_ASSOCIATING_TOKEN.transactions[0].entity_id,
+            "api/v1/blocks",
         ])
 
         expect(wrapper.get("#transactionIDValue").text()).toBe(TransactionID.normalizeForDisplay(transactionId))
@@ -1819,7 +1821,6 @@ describe("TransactionDetails.vue", () => {
             "api/v1/contracts/" + transaction.node,
             "api/v1/contracts/" + transaction.transfers[2].account,
             "api/v1/contracts/" + contractResult.contract_id + "/results/" + transaction.consensus_timestamp,
-            "api/v1/blocks",
             "api/v1/tokens/" + transaction.entity_id,
             "api/v1/contracts/0.0.1", // authList[0].address as entity id
             "api/v1/contracts/0.0.2", // authList[1].address as entity id
@@ -1828,6 +1829,7 @@ describe("TransactionDetails.vue", () => {
             "api/v1/contracts/" + accessList[1].address,
             "api/v1/contracts/" + authList[0].address,
             "api/v1/contracts/" + authList[1].address,
+            "api/v1/blocks",
             "api/v1/tokens/" + "0.0.1", // authList[0].address as entity id
             "api/v1/accounts/" + "0xec5a142db59c15c177f65985fbb380b55555c849",
             "api/v1/accounts/" + "0xa02457e5dfd32bda5fc7e1f1b008aa5979568150",
