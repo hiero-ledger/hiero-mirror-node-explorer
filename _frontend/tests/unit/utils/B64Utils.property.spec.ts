@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import {describe, expect, test} from 'vitest'
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import {aliasToBase32, base32ToAlias, base64Decode, base64Encode, byteToHex, hexToByte} from "@/utils/B64Utils";
 
 describe("B64Utils.ts (property-based)", () => {
