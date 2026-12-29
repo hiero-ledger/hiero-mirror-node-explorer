@@ -30,47 +30,29 @@
       </Property>
       <Property id="status" full-width>
         <template v-slot:name>Status</template>
-        <template v-slot:value>
-          <ClprChannelStatusLabel v-if="channel" :status="channel.status"/>
-        </template>
-      </Property>
-      <Property id="lastConfigTimestamp" full-width>
-        <template v-slot:name>Last Status or Anchor Change</template>
-        <template v-slot:value>
-          <TimestampValue :timestamp="channel?.last_config_timestamp ?? null"/>
+        <template v-if="statusDate" v-slot:value>
+          <div style="display: flex; align-items: baseline; gap:12px">
+            <ClprChannelStatusLabel v-if="channel" :status="channel.status"/>
+            <span class="text-secondary h-is-low-contrast">since <DateTimeView :date="statusDate"/></span>
+          </div>
         </template>
       </Property>
       <Property id="verifier" full-width>
-        <template v-slot:name>Verifier</template>
+        <template v-slot:name>Verifier Contract</template>
         <template v-slot:value>
           <ContractLink :contract-id="channel?.verifier_contract_id"/>
-        </template>
-      </Property>
-      <Property id="verifierFingerprint" full-width>
-        <template v-slot:name>Verifier Fingerprint</template>
-        <template v-slot:value>
-          <Copyable v-if="channel !== null" :content-to-copy="channel.verifier_fingerprint">
-            {{ channel.verifier_fingerprint }}
-          </Copyable>
-        </template>
-      </Property>
-      <Property id="trustAnchor" full-width>
-        <template v-slot:name>Trust Anchor</template>
-        <template v-slot:value>
-          <Copyable v-if="channel !== null" :content-to-copy="channel.trust_anchor">
-            {{ channel.trust_anchor }}
-          </Copyable>
-        </template>
-      </Property>
-      <Property id="ownershipCommitment" full-width>
-        <template v-slot:name>Ownership Commitment</template>
-        <template v-slot:value>?
         </template>
       </Property>
       <Property id="created" full-width>
         <template v-slot:name>Created</template>
         <template v-slot:value>
           <TimestampValue :timestamp="channel?.created_timestamp ?? null"/>
+        </template>
+      </Property>
+      <Property id="lastUpdated" full-width>
+        <template v-slot:name>Last Updated</template>
+        <template v-slot:value>
+          <TimestampValue :timestamp="channel?.last_config_timestamp ?? null"/>
         </template>
       </Property>
     </template>
@@ -108,7 +90,9 @@
       <Property id="" full-width>
         <template v-slot:name>Received Through</template>
         <template v-slot:value v-if="channel !== null">
-          {{ channel?.received_message_id }} (peer message ID)
+          {{ channel?.received_message_id }}
+          &nbsp;
+          <span class="h-is-low-contrast">(peer message ID)</span>
         </template>
       </Property>
       <div class="note" style="color: var(--text-secondary); font-size: 12px"> Backlog = next message ID − 1 − acknowledged through. A backlog that keeps growing while the channel is ACTIVE means the peer has stopped acknowledging. </div>
@@ -121,12 +105,6 @@
     </template>
 
     <template #content>
-      <Property id="peerExplorer" full-width>
-        <template v-slot:name>Peer Explorer</template>
-        <template v-slot:value>?
-        </template>
-      </Property>
-
       <Property id="peerEndpointManifest" full-width>
         <template v-slot:name>Peer Endpoint Manifest</template>
         <template v-slot:value v-if="channel">
@@ -141,20 +119,12 @@
         </template>
       </Property>
 
-      <Property id="lastConfigTimestamp" full-width>
-        <template v-slot:name>Last Config Update</template>
-        <template v-slot:value>
-          <TimestampValue :timestamp="channel?.last_config_timestamp ?? null"/>
-        </template>
-      </Property>
-
-      <Property id="peerConfigTimestamp" full-width>
-        <template v-slot:name>CONFIG ACKNOWLEDGED BY PEER</template>
+      <Property id="lastPeerUpdate" full-width>
+        <template v-slot:name>Last Updated</template>
         <template v-slot:value>
           <TimestampValue :timestamp="channel?.peer_config_timestamp ?? null"/>
         </template>
       </Property>
-
     </template>
   </DashboardCardV2>
 
@@ -177,6 +147,8 @@ import TimestampValue from "@/components/values/TimestampValue.vue";
 import {ClprChannelCache} from "@/utils/cache/ClprChannelCache.ts";
 import Copyable from "@/elements/Copyable.vue";
 import MirrorLink from "@/components/MirrorLink.vue";
+import DateTimeView from "@/elements/DateTimeView.vue";
+import {Timestamp} from "@/utils/Timestamp.ts";
 
 const props = defineProps({
   channelId: {
@@ -193,6 +165,11 @@ const allChannels = channelsLookup.entity
 
 const channel = computed(() => {
   return allChannels.value?.find(c => c.channel_id === props.channelId) ?? null
+})
+
+const statusDate = computed(() => {
+  const timestamp = channel.value?.timestamp?.from
+  return timestamp ? Timestamp.parse(timestamp)?.toDate() : null
 })
 
 </script>
