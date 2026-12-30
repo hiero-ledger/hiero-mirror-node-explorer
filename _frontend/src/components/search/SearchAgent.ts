@@ -876,9 +876,14 @@ export class ClprConnectorSearchAgent extends SearchAgent<Bytes32, ClprConnector
             result = []
             for (const ch of await ClprChannelCache.instance.lookup()) {
                 const url = "api/v1/clpr/channels/" + ch.channel_id + "/connectors?connector.id=" + connectorId.toString()
-                const r = (await axios.get<ClprConnectorsResponse>(url)).data
-                for (const co of r.connectors) {
-                    result.push(this.makeCandidate(co, ch))
+                try {
+                    const r = (await axios.get<ClprConnectorsResponse>(url)).data
+                    for (const co of r.connectors) {
+                        console.log("Pushing " + co.connector_id)
+                        result.push(this.makeCandidate(co, ch))
+                    }
+                } catch {
+                    // Let's ignore and continue the loop
                 }
             }
         } catch(error) {
