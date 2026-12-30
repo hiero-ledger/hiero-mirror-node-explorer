@@ -6,7 +6,7 @@
 
 <template>
   <Copyable v-if="normByteString" :content-to-copy="normByteString" :enable-copy="isCopyEnabled">
-    <div class="hexa-value">
+    <div :class="{'hexa-value': true, 'h-is-low-contrast': lowContrast}">
       {{ normByteString }}
     </div>
   </Copyable>
@@ -42,6 +42,10 @@ const props = defineProps({
   copyable: {
     type: Boolean,
     default: true
+  },
+  lowContrast: {
+    type: Boolean,
+    default: true
   }
 })
 
@@ -70,7 +74,6 @@ const initialLoading = inject(initialLoadingKey, ref(false))
 <style scoped>
 
 div.hexa-value {
-  color: var(--text-secondary);
   font-family: var(--font-family-monospace), sans-serif;
   max-height: 400px;
   overflow-y: auto;

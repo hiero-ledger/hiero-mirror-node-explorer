@@ -87,6 +87,7 @@ import CLPR_ConnectorDetails from "@/pages/CLPR_ConnectorDetails.vue";
 import CLPR_ConnectorDetails_Summary from "@/pages/CLPR_ConnectorDetails_Summary.vue";
 import CLPR_ConnectorDetails_Messages from "@/pages/CLPR_ConnectorDetails_Messages.vue";
 import CLPR_MessageDetails from "@/pages/CLPR_MessageDetails.vue";
+import CLPR_ChannelDetails_VerifierTrust from "@/pages/CLPR_ChannelDetails_VerifierTrust.vue";
 
 export enum TabId {
     Home = "Home",
@@ -678,6 +679,15 @@ export const CLPR_CHANNEL_DETAILS_ROUTE: RouteRecordRaw = {
             props: true,
             meta: {
                 tabLabel: "Connectors"
+            }
+        },
+        {
+            path: 'verifier',
+            name: 'CLPR_ChannelDetails_VerifierTrust',
+            component: CLPR_ChannelDetails_VerifierTrust,
+            props: true,
+            meta: {
+                tabLabel: "Verifier & Trust"
             }
         }
     ]
