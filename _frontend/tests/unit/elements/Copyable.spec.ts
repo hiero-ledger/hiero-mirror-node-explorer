@@ -104,7 +104,7 @@ describe("Copyable.vue", () => {
         await flushPromises()
     });
 
-    it("confirms a successful copy for 1.5 seconds", async () => {
+    it("confirms a successful copy for 800 milliseconds", async () => {
         vi.useFakeTimers()
         const wrapper = mount(Copyable, {props: {contentToCopy: "0.0.42"}})
         try {
@@ -123,7 +123,7 @@ describe("Copyable.vue", () => {
             expect(wrapper.get('[role="status"]').text()).toBe("Copied to clipboard")
             expect(wrapper.emitted("copyMade")).toHaveLength(1)
 
-            await vi.advanceTimersByTimeAsync(1499)
+            await vi.advanceTimersByTimeAsync(799)
             expect(wrapper.find(".copy-confirmed").exists()).toBe(true)
             await vi.advanceTimersByTimeAsync(1)
             expect(wrapper.find(".copy-confirmed").exists()).toBe(false)
