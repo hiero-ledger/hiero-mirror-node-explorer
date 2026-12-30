@@ -45,7 +45,7 @@
       </o-table-column>
 
       <o-table-column v-slot="props" field="deleted" label="DELETED" position="right">
-        <Check v-if="props.row.deleted" :size="16"/>
+        <CircleX v-if="props.row.deleted" :size="16" class="h-text-error"/>
       </o-table-column>
 
       <o-table-column v-slot="props" field="created_timestamp" label="CREATED">
@@ -87,7 +87,7 @@ import TablePageSize from "@/components/transaction/TablePageSize.vue";
 import ClprHexLabel from "@/components/clpr/ClprHexLabel.vue";
 import ContractIOL from "@/components/values/link/ContractIOL.vue";
 import ClprContractBalance from "@/components/clpr/ClprContractBalance.vue";
-import {Check} from "@lucide/vue";
+import {CircleX} from "@lucide/vue";
 
 const props = defineProps({
   connectors: {
