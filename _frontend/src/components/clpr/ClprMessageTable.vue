@@ -58,13 +58,19 @@
         <span v-else class="h-is-low-contrast">-</span>
       </o-table-column>
 
+      <o-table-column v-slot="props" field="acked" label="ACKNOWLEDGED">
+        <Check v-if="isMessageAcked(props.row)" :size="18" class="h-text-success "/>
+      </o-table-column>
+
       <o-table-column v-slot="props" field="size" label="SIZE" position="right">
         <span v-if="props.row.message_data !== null">{{ getMessageSize(props.row) }} B</span>
         <span v-else class="h-is-low-contrast">-</span>
       </o-table-column>
 
       <o-table-column v-slot="props" field="timestamp" label="TIME">
-        <TimestampValue :timestamp="props.row.timestamp"/>
+        <RelativeTimeView :date="makeDate(props.row.timestamp)!"/>
+        &nbsp;
+        <DateTimeView :date="makeDate(props.row.timestamp)!" class="h-is-low-contrast"/>
       </o-table-column>
 
       <template v-slot:bottomLeft>
@@ -89,18 +95,22 @@
 
 <script lang="ts" setup>
 
-import {computed, PropType} from "vue";
+import {computed, onBeforeUnmount, onMounted, PropType} from "vue";
 import {OTable, OTableColumn} from "@oruga-ui/oruga-next";
 import {ClprMessage} from "@/schemas/MirrorNodeSchemas.ts";
 import {ORUGA_MOBILE_BREAKPOINT} from "@/BreakPoints";
 import EmptyTable from "@/components/EmptyTable.vue";
-import TimestampValue from "@/components/values/TimestampValue.vue";
 import TablePageSize from "@/components/transaction/TablePageSize.vue";
 import ClprHexLabel from "@/components/clpr/ClprHexLabel.vue";
 import {getMessageSize} from "@/components/clpr/ClprUtils.ts";
 import {ClprMessageTableController} from "@/components/clpr/ClprMessageTableController.ts";
 import {routeManager} from "@/utils/RouteManager.ts";
 import ClprReplyStatusLabel from "@/components/clpr/ClprReplyStatusLabel.vue";
+import {ClprChannelCache} from "@/utils/cache/ClprChannelCache.ts";
+import {Check} from "@lucide/vue";
+import RelativeTimeView from "@/elements/RelativeTimeView.vue";
+import DateTimeView from "@/elements/DateTimeView.vue";
+import {Timestamp} from "@/utils/Timestamp.ts";
 
 const props = defineProps({
   controller: {
@@ -109,9 +119,31 @@ const props = defineProps({
   }
 })
 
+const channelsLookup = ClprChannelCache.instance.makeLookup()
+onMounted(() => channelsLookup.mount())
+onBeforeUnmount(() => channelsLookup.unmount())
+const allChannels = channelsLookup.entity
+
+const channel = computed(() => {
+  const channelId = props.controller.channelId.value
+  return channelId
+      ? allChannels.value?.find(c => c.channel_id === channelId) ?? null
+      : null
+})
+
 const hideConnector = computed(() =>
     props.controller.connectorId.value !== null
 )
+
+const isMessageAcked = (message: ClprMessage): boolean => {
+  const ackedMessageId = channel.value?.acked_message_id ?? null
+  return ackedMessageId !== null && message.message_id <= ackedMessageId
+}
+
+const makeDate = (timestamp: string): Date | null => {
+  const parsedTimestamp = Timestamp.parse(timestamp)
+  return parsedTimestamp?.toDate() ?? null
+}
 
 const handleClick = (message: ClprMessage, c: unknown, i: number, ci: number, event: Event) => {
   routeManager.routeToClprMessage(message.message_id, message.channel_id, event)
