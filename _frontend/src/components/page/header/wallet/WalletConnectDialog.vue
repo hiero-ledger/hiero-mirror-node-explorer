@@ -5,18 +5,22 @@
 <!-- --------------------------------------------------------------------------------------------------------------- -->
 
 <template>
-  <ModalDialog v-model:show-dialog="visible" :width="350">
+  <ModalDialog v-model:show-dialog="visible" :width="340">
 
     <template #modalDialogTitle>WalletConnect</template>
 
     <template #modalDialogContent>
-      <div v-if="pairingUri !== null" class="dialog-content" style="height: 272px; box-sizing: border-box">
+      <div v-if="pairingUri !== null" class="dialog-content">
         <QrcodeVue
             :value="pairingUri"
             :size="240"
             level="M"
             render-as="svg"/>
         <p class="dialog-text" >Scan this QR code with your wallet application.</p>
+        <CopyButtonView
+            label="Copy Link"
+            :size="ButtonSize.small"
+            :content-to-copy="pairingUri"/>
       </div>
     </template>
 
@@ -37,6 +41,8 @@ import {ref, watch} from "vue";
 import QrcodeVue from "qrcode.vue";
 import ModalDialog from "@/dialogs/core/ModalDialog.vue";
 import ModalDialogButton from "@/dialogs/core/ModalDialogButton.vue";
+import {ButtonSize} from "@/dialogs/core/DialogUtils.ts";
+import CopyButtonView from "@/elements/CopyButtonView.vue";
 
 const pairingUri = defineModel<string | null>("pairingUri",{required: true})
 
