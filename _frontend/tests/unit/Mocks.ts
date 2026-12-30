@@ -5235,6 +5235,8 @@ export const SAMPLE_CLPR_CHANNEL_ACTIVE: ClprChannel = {
     verifier_fingerprint: "0x010203",
 }
 
+export const SAMPLE_CLPR_CHANNEL = SAMPLE_CLPR_CHANNEL_ACTIVE
+
 export const SAMPLE_CLPR_CHANNEL_PAUSED: ClprChannel = {
     acked_message_id: 42,
     chain_id: "hedera:testnet",
