@@ -7,19 +7,17 @@
 <template>
   <template v-if="contractId != null">
 
-    <template v-if="fullMatch || partialMatch">
-      <div class="h-has-pill h-chip-success">
-        <CheckCheck v-if="fullMatch" :size="12" style="margin-top: 2px"/>
-        <Check v-else :size="12" style="margin-top: 2px"/>
-        <span class="contract-name">{{ name }}</span>
-      </div>
-    </template>
+    <div v-if="fullMatch || partialMatch" class="h-has-pill h-chip-success">
+      <CheckCheck v-if="fullMatch" :size="12" style="margin-top: 2px"/>
+      <Check v-else :size="12" style="margin-top: 2px"/>
+      <span class="contract-name h-is-bold">{{ name }}</span>
+    </div>
 
-    <template v-else>
-      <div class="h-has-pill h-chip-default">
-        NOT VERIFIED
-      </div>
-    </template>
+    <div v-else-if="!silent" class="h-has-pill h-chip-default">
+      NOT VERIFIED
+    </div>
+
+    <div v-else/>
 
   </template>
 </template>
@@ -38,6 +36,10 @@ const props = defineProps({
   contractId: {
     type: String as PropType<string|null>,
     default: null
+  },
+  silent: {
+    type: Boolean as PropType<boolean>,
+    default: false
   }
 })
 

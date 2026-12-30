@@ -84,7 +84,7 @@ interface MockChannel {
 const MOCK_CHANNELS: MockChannel[] = [
     {
         key: "1a2b3c4d", chain: "eip155:1", status: "ACTIVE", since: "2026-10-28 08:15", created: "2026-09-20 14:05",
-        verifier: "0.0.456", fingerprint: "0x55aa…bb01",
+        verifier: "0.0.12085967", fingerprint: "0x55aa…bb01",
         queue: {next: 1245, acked: 1240, received: 998}, hashes: {out: "0x6f1a…e02c", in: "0x3b77…c1d9"},
         anchor: "0x77aa…bbcc", anchorId: "0x9f8e…7a61",
         peer: {
