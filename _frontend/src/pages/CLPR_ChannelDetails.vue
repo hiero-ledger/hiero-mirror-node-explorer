@@ -8,10 +8,13 @@
   <PageFrameV2 :page-title="pageTitle">
 
     <template #page-title>
+      <div style="display: flex; align-items: baseline; gap:8px">
       CLPR Channel
-      <span style="white-space: nowrap; font-size: smaller">
-        {{ compactChannelId }}
-      </span>
+        <div style="display: flex; align-items: center; gap:8px">
+          <span style="white-space: nowrap; font-size: smaller">{{ compactChannelId }}</span>
+          <ClprChannelStatusLabel v-if="channel" :status="channel.status"/>
+        </div>
+      </div>
     </template>
 
     <template #left-toolbar>
@@ -36,10 +39,12 @@
 <script lang="ts" setup>
 
 import PageFrameV2 from "@/components/page/PageFrameV2.vue";
-import {computed} from "vue";
+import {computed, onBeforeUnmount, onMounted} from "vue";
 import Tabs from "@/components/Tabs.vue";
 import {routeManager} from "@/utils/RouteManager.ts";
 import {Bytes32} from "@/utils/Bytes32.ts";
+import {ClprChannelCache} from "@/utils/cache/ClprChannelCache.ts";
+import ClprChannelStatusLabel from "@/components/clpr/ClprChannelStatusLabel.vue";
 
 const props = defineProps({
   channelId: {
@@ -68,6 +73,15 @@ const onUpdate = (tabId: string | null) => {
     routeManager.routeToClprChannel(props.channelId, null, tabId)
   }
 }
+
+const channelsLookup = ClprChannelCache.instance.makeLookup()
+onMounted(() => channelsLookup.mount())
+onBeforeUnmount(() => channelsLookup.unmount())
+const allChannels = channelsLookup.entity
+
+const channel = computed(() => {
+  return allChannels.value?.find(c => c.channel_id === props.channelId) ?? null
+})
 
 </script>
 
