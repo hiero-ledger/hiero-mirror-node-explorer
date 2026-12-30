@@ -53,6 +53,8 @@ import {RegisteredNodeCache} from "@/utils/cache/RegisteredNodeCache.ts";
 import {ClprChannelCache} from "@/utils/cache/ClprChannelCache.ts";
 import {ClprLedgerConfigurationCache} from "@/utils/cache/ClprLedgerConfigurationCache.ts";
 import {ClprEndpointManifestCache} from "@/utils/cache/ClprEndpointManifestCache.ts";
+import {ClprConnectorByChannelIdCache} from "@/utils/cache/ClprConnectorByChannelIdCache.ts";
+import {ClprMessageByIdCache} from "@/utils/cache/ClprMessageByIdCache.ts";
 
 export class CacheUtils {
 
@@ -68,8 +70,10 @@ export class CacheUtils {
         BlockByNbCache.instance.clear()
         BlockByTsCache.instance.clear()
         ClprChannelCache.instance.clear()
+        ClprConnectorByChannelIdCache.instance.clear()
         ClprEndpointManifestCache.instance.clear()
         ClprLedgerConfigurationCache.instance.clear()
+        ClprMessageByIdCache.instance.clear()
         ContractByAddressCache.instance.clear()
         ContractByIdCache.instance.clear()
         ContractResultByHashCache.instance.clear()
