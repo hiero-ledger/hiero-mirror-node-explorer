@@ -79,7 +79,7 @@ const copyToClipboard = async (): Promise<void> => {
   clearTimeout(confirmationTimeout)
   confirmationTimeout = setTimeout(() => {
     copied.value = false
-  }, 1500)
+  }, 800)
   emit('copyMade')
 }
 
