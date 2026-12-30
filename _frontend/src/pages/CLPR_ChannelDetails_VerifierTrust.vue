@@ -54,7 +54,7 @@
       <Property id="trustAnchorId" full-width>
         <template v-slot:name>Trust Anchor ID</template>
         <template v-slot:value>
-          <HexaValue :byteString="channel?.trust_anchor_id" :show-none="true"/>
+          <HexaValue :byteString="channel?.trust_anchor_id" :low-contrast="false" :show-none="true"/>
         </template>
       </Property>
     </template>
