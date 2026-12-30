@@ -17,16 +17,14 @@
         <template v-slot:value>
           <div style="display: flex; align-items: center; gap:12px">
             <ContractLink :contract-id="channel?.verifier_contract_id"/>
-            <ContractName :contract-id="channel?.verifier_contract_id"/>
+            <ContractName :contract-id="channel?.verifier_contract_id" silent/>
           </div>
         </template>
       </Property>
       <Property id="fingerprint" full-width>
         <template v-slot:name>Code Fingerprint</template>
         <template v-slot:value>
-          <Copyable v-if="channel !== null" :content-to-copy="channel.verifier_fingerprint">
-            {{ channel.verifier_fingerprint }}
-          </Copyable>
+          <HexaValue :byteString="channel?.verifier_fingerprint" :low-contrast="false" :show-none="true"/>
         </template>
       </Property>
       <Property id="adminKey" full-width>
@@ -50,17 +48,13 @@
       <Property id="trustAnchor" full-width>
         <template v-slot:name>Trust Anchor</template>
         <template v-slot:value>
-          <Copyable v-if="channel !== null" :content-to-copy="channel.trust_anchor">
-            {{ channel.trust_anchor }}
-          </Copyable>
+          <HexaValue :byteString="channel?.trust_anchor" :low-contrast="false" :show-none="true"/>
         </template>
       </Property>
       <Property id="trustAnchorId" full-width>
         <template v-slot:name>Trust Anchor ID</template>
         <template v-slot:value>
-          <Copyable v-if="channel !== null" :content-to-copy="channel.trust_anchor_id">
-            {{ channel.trust_anchor_id }}
-          </Copyable>
+          <HexaValue :byteString="channel?.trust_anchor_id" :show-none="true"/>
         </template>
       </Property>
     </template>
@@ -75,18 +69,14 @@
       <Property id="outboundRunningHash" full-width>
         <template v-slot:name>Outbound Running Hash</template>
         <template v-slot:value>
-          <Copyable v-if="channel !== null" :content-to-copy="channel.sent_running_hash">
-            {{ channel.sent_running_hash }}
-          </Copyable>
+          <HexaValue :byteString="channel?.sent_running_hash" :low-contrast="false" :show-none="true"/>
           <div class="text-secondary h-is-low-contrast">after message {{ lastSentMessageId }}</div>
         </template>
       </Property>
       <Property id="inboundRunningHash" full-width>
         <template v-slot:name>Inbound Running Hash</template>
         <template v-slot:value>
-          <Copyable v-if="channel !== null" :content-to-copy="channel.received_running_hash">
-            {{ channel.received_running_hash }}
-          </Copyable>
+          <HexaValue :byteString="channel?.received_running_hash" :low-contrast="false" :show-none="true"/>
           <div class="text-secondary h-is-low-contrast">after peer message {{ lastReceivedMessageId }}</div>
         </template>
       </Property>
@@ -106,10 +96,10 @@ import DashboardCardV2 from "@/components/DashboardCardV2.vue";
 import Property from "@/components/Property.vue";
 import ContractLink from "@/components/values/link/ContractLink.vue";
 import {ClprChannelCache} from "@/utils/cache/ClprChannelCache.ts";
-import Copyable from "@/elements/Copyable.vue";
 import KeyValue from "@/components/values/KeyValue.vue";
 import {ContractByIdCache} from "@/utils/cache/ContractByIdCache.ts";
 import ContractName from "@/components/values/ContractName.vue";
+import HexaValue from "@/components/values/HexaValue.vue";
 
 const props = defineProps({
   channelId: {
