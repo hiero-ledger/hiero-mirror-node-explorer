@@ -21,6 +21,6 @@ const props = defineProps<{
 }>()
 
 const formattedCount = computed(() => props.count.toLocaleString())
-const unitSuffix = computed(() => props.count == 0 ? "byte" : "bytes")
+const unitSuffix = computed(() => props.count <= 1 ? "byte" : "bytes")
 
 </script>

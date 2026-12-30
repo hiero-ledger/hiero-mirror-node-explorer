@@ -14,6 +14,12 @@ export default mergeConfig(
       root: fileURLToPath(new URL('./', import.meta.url)),
       setupFiles: ['./tests/unit/globalSetup.js', '@vitest/web-worker'],
       coverage: {
+        include: [
+          'src/**/*.{ts,js,vue}',
+        ],
+        exclude: [
+          'src/shims-vue.d.ts'
+        ],
         reporter: ['text', 'json-summary', 'json'],
       },
       pool: "forks"
