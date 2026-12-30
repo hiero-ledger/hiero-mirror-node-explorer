@@ -16,11 +16,12 @@
         :per-page="perPage"
         pagination-order="centered"
         row-key="connector_id"
+        :td-attrs="(row, column) => row.deleted && column.field !== 'deleted' ? { class: 'deleted-connector-cell' } : {}"
         @update:current-page="currentPage = $event as number"
         @cell-click="handleClick"
     >
       <o-table-column v-slot="props" field="connector_id" label="CONNECTOR ID">
-        <ClprHexLabel :value="props.row.connector_id" class="h-is-bold"/>
+        <ClprHexLabel :class="{'h-is-bold': !props.row.deleted }" :value="props.row.connector_id"/>
       </o-table-column>
 
       <o-table-column v-slot="props" field="connector_contract_id" label="CONTRACT">
@@ -43,8 +44,8 @@
         <PlainAmount :amount="props.row.slash_count"/>
       </o-table-column>
 
-      <o-table-column v-slot="props" field="deleted" label="DELETED">
-        {{ props.row.deleted }}
+      <o-table-column v-slot="props" field="deleted" label="DELETED" position="right">
+        <Check v-if="props.row.deleted" :size="16"/>
       </o-table-column>
 
       <o-table-column v-slot="props" field="created_timestamp" label="CREATED">
@@ -86,6 +87,7 @@ import TablePageSize from "@/components/transaction/TablePageSize.vue";
 import ClprHexLabel from "@/components/clpr/ClprHexLabel.vue";
 import ContractIOL from "@/components/values/link/ContractIOL.vue";
 import ClprContractBalance from "@/components/clpr/ClprContractBalance.vue";
+import {Check} from "@lucide/vue";
 
 const props = defineProps({
   connectors: {
@@ -116,5 +118,10 @@ watch(() => props.connectors, () => currentPage.value = 1)
 <!-- --------------------------------------------------------------------------------------------------------------- -->
 
 <style scoped>
+
+#connector-table :deep(td.deleted-connector-cell) {
+  font-style: italic;
+  color: var(--text-secondary);
+}
 
 </style>
