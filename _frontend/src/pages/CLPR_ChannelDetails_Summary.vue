@@ -40,7 +40,10 @@
       <Property id="verifier" full-width>
         <template v-slot:name>Verifier Contract</template>
         <template v-slot:value>
-          <ContractLink :contract-id="channel?.verifier_contract_id"/>
+          <div style="display: flex; align-items: center; gap:12px">
+            <ContractLink :contract-id="channel?.verifier_contract_id"/>
+            <ContractName :contract-id="channel?.verifier_contract_id" silent/>
+          </div>
         </template>
       </Property>
       <Property id="created" full-width>
@@ -149,6 +152,7 @@ import Copyable from "@/elements/Copyable.vue";
 import MirrorLink from "@/components/MirrorLink.vue";
 import DateTimeView from "@/elements/DateTimeView.vue";
 import {Timestamp} from "@/utils/Timestamp.ts";
+import ContractName from "@/components/values/ContractName.vue";
 
 const props = defineProps({
   channelId: {
