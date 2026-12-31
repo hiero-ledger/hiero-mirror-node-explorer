@@ -101,9 +101,17 @@ const mainMessage = computed(
         : "Unexpected error"
 )
 const extraMessage = computed(
-    () => connectError.value instanceof WalletClientError
-        ? connectError.value.extra
-        : JSON.stringify(connectError.value)
+    () => {
+      let result: string
+      if (connectError.value instanceof WalletClientError) {
+        result = connectError.value.extra
+      } else if (connectError.value instanceof Error) {
+        result = connectError.value.message
+      } else {
+        result = JSON.stringify(connectError.value)
+      }
+      return result
+    }
 )
 
 const showConnectErrorDialog = ref(false)
