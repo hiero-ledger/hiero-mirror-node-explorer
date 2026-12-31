@@ -32,6 +32,7 @@ export class WalletManagerV4 {
     private readonly walletSession = ref<WalletSession | null>(null)
     public readonly accountId = ref<string | null>(null)
     public readonly client = ref<WalletClient | null>(null)
+    public readonly pairingURI = ref<string |null>(null)
     private walletConnectAgent: WalletConnectAgent | null = null
 
     //
@@ -108,10 +109,11 @@ export class WalletManagerV4 {
             // Connection through WalletConnect
             if (this.walletConnectAgent !== null) {
                 try {
-                    this.walletSession.value = await this.walletConnectAgent.requestSession()
+                    this.walletSession.value = await this.walletConnectAgent.requestSession(this.pairingURI)
                 } catch (error) {
                     this.traceError(error, "WalletManagerV4.connect()")
                     this.walletSession.value = null
+                    throw error
                 }
             } else {
                 // WalletConnectAgent.makeInstance() did fail => browser setup does not allow WalletConnect to work

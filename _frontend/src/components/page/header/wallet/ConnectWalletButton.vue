@@ -18,6 +18,8 @@
 
   <WalletChooserDialog v-model:show-dialog="showWalletChooser" @choose-wallet="handleChooseWallet"/>
 
+  <WalletConnectDialog v-model:pairing-uri="pairingURI"/>
+
   <AlertDialog v-model:visible="showConnectErrorDialog">
     <template #alertDialogMessage>{{ mainMessage }}</template>
     <template #alertDialogExtra>{{ extraMessage }}</template>
@@ -32,16 +34,18 @@
 <script setup lang="ts">
 
 import {computed, inject, ref} from "vue";
+import router, {routeManager, walletManager} from "@/utils/RouteManager.ts";
 import {WalletManagerStatus} from "@/utils/wallet/WalletManagerV4.ts";
 import {WalletClientError, WalletClientRejectError} from "@/utils/wallet/client/WalletClient.ts";
 import WalletChooserDialog, {WalletItem} from "@/dialogs/wallet_chooser/WalletChooserDialog.vue";
+import WalletConnectDialog from "@/components/page/header/wallet/WalletConnectDialog.vue";
 import AlertDialog from "@/dialogs/AlertDialog.vue";
 import ButtonView from "@/elements/ButtonView.vue";
 import {ButtonSize} from "@/dialogs/core/DialogUtils.ts";
 import {gtagWalletConnect, gtagWalletConnectionFailure} from "@/gtag.ts";
-import router, {routeManager, walletManager} from "@/utils/RouteManager.ts";
 
 const isLargeScreen = inject('isLargeScreen', true)
+const pairingURI = walletManager.pairingURI
 
 //
 // Connection state
@@ -97,9 +101,17 @@ const mainMessage = computed(
         : "Unexpected error"
 )
 const extraMessage = computed(
-    () => connectError.value instanceof WalletClientError
-        ? connectError.value.extra
-        : JSON.stringify(connectError.value)
+    () => {
+      let result: string
+      if (connectError.value instanceof WalletClientError) {
+        result = connectError.value.extra
+      } else if (connectError.value instanceof Error) {
+        result = connectError.value.message
+      } else {
+        result = JSON.stringify(connectError.value)
+      }
+      return result
+    }
 )
 
 const showConnectErrorDialog = ref(false)

@@ -2,6 +2,7 @@
 
 // SPDX-License-Identifier: Apache-2.0
 
+import {Ref, watch} from "vue";
 import {WalletSession} from "@/utils/wallet/WalletSession";
 import {WalletClient} from "@/utils/wallet/client/WalletClient";
 import {WalletClient_Hiero} from "@/utils/wallet/client/WalletClient_Hiero";
@@ -11,8 +12,6 @@ import {CAAccountId, CAChainId} from "@/utils/wallet/caip";
 import {AccountByIdCache} from "@/utils/cache/AccountByIdCache";
 import type SignClient from "@walletconnect/sign-client";
 import {ProposalTypes, SessionTypes, SignClientTypes} from "@walletconnect/types";
-import {AppKit, CaipNetwork, CaipNetworkId, type EventsControllerState} from "@reown/appkit";
-import {ChainNamespace, defineChain} from "@reown/appkit/networks";
 import {AccountByAddressCache} from "@/utils/cache/AccountByAddressCache";
 import {EntityID} from "@/utils/EntityID";
 import {getSdkError} from "@walletconnect/utils";
@@ -45,7 +44,7 @@ export class WalletConnectAgent {
                 // relayUrl: "wss://relay.walletconnect.com",
                 metadata: METADATA
             })
-            result = new WalletConnectAgent(signClient, projectId)
+            result = new WalletConnectAgent(signClient)
         } else {
             result = null
         }
@@ -53,31 +52,26 @@ export class WalletConnectAgent {
     }
 
 
-    public async requestSession(): Promise<WalletSession | null> {
-
-        // https://docs.reown.com/appkit/networks/custom-networks
+    public async requestSession(pairingURI: Ref<string | null>): Promise<WalletSession | null> {
+        let result: WalletSession | null
 
         const network = routeManager.currentNetwork.value
         const params = {
             optionalNamespaces: WalletConnectAgent.makeNamespaces([network])
         }
-        const {createAppKit} = await import("@reown/appkit")
-        const appKit = createAppKit({
-            projectId: this.projectId,
-            networks: [this.hederaMainnet, this.hederaTestnet, this.hederaPreviewnet],
-            featuredWalletIds: [
-                // https://walletguide.walletconnect.network
-                "a29498d225fa4b13468ff4d6cf4ae0ea4adcbd95f07ce8a843a1dee10b632f3f", // HashPack
-                "a9104b630bac1929ad9ac2a73a17ed4beead1889341f307bff502f89b46c8501", // Blade
-                // WalletConnect + EIP155 disabled for now
-                // "c57ca95b47569778a828d19178114f4db188b89b763c899ba0be274e97267d96", // Metamask
-                // "fd20dc426fb37566d803205b19bbc1d4096b248ac04548e3cfb6b3a38bd033aa", // Coinbase
-            ]
-        })
-        const {uri, approval} = await this.signClient.connect(params)
-        const session = await this.waitForApprovalOrModalClose(uri, approval, appKit)
+        const { uri, approval} = await this.signClient.connect(params)
+        pairingURI.value = uri ?? null
+        if (pairingURI.value !== null) {
+            result = await Promise.race([
+                await this.awaitUserApproval(approval, pairingURI),
+                await this.awaitUserCancellation(pairingURI)
+            ])
+            // Here pairingURI.value === null
+        } else {
+            result = await this.awaitUserApproval(approval, pairingURI)
+        }
 
-        return session !== null ? await this.makeWalletSession(session) : null
+        return result
     }
 
     public async restoreSession(sessionTopic: string): Promise<WalletSession | null> {
@@ -99,8 +93,48 @@ export class WalletConnectAgent {
     //
 
     private constructor(
-        private readonly signClient: SignClient,
-        private readonly projectId: string) {
+        private readonly signClient: SignClient) {
+    }
+
+    private async awaitUserApproval(approval: () => Promise<SessionTypes.Struct>, pairingURI: Ref<string | null>): Promise<WalletSession | null> {
+        let result: WalletSession | null
+        try {
+            result = await this.makeWalletSession(await approval())
+        } catch(error) {
+            if (WalletConnectAgent.hasApprovalTimedOut(error)) {
+                result = null
+            } else {
+                throw error
+            }
+        } finally {
+            pairingURI.value = null
+        }
+        return result
+    }
+
+    private async  awaitUserCancellation(pairingURI: Ref<string | null>): Promise<null> {
+        return new Promise((resolve) => {
+            if (pairingURI.value === null) {
+                resolve(null)
+            } else {
+                const stop = watch(pairingURI, (value) => {
+                    if (value === null) {
+                        // User has closed WalletConnectDialog => we resolve
+                        console.log("WalletConnectDialog has been closed")
+                        stop()
+                        resolve(null)
+                    }
+                })
+            }
+        })
+    }
+
+    private static hasApprovalTimedOut(e: unknown): boolean {
+        return typeof e == "object"
+            && e !== null
+            && "message" in e
+            && typeof e.message === "string"
+            && e.message.toLowerCase().indexOf("expired") != -1
     }
 
     private async makeWalletSession(session: SessionTypes.Struct): Promise<WalletSession> {
@@ -192,7 +226,7 @@ export class WalletConnectAgent {
     ])
 
 
-    private static makeNamespaces(networks: [string]): ProposalTypes.OptionalNamespaces {
+    public static makeNamespaces(networks: [string]): ProposalTypes.OptionalNamespaces {
         const hederaChains: string[] = []
         // const eip155Chains: string[] = []
         for (const network of networks) {
@@ -249,111 +283,6 @@ export class WalletConnectAgent {
     //     return result
     // }
 
-    private async waitForApprovalOrModalClose(
-        uri: string | undefined,
-        approval: () => Promise<SessionTypes.Struct>,
-        connectModal: AppKit): Promise<SessionTypes.Struct | null> {
-
-        await connectModal.open({uri})
-
-        return new Promise((resolve) => {
-            let result: SessionTypes.Struct | null
-            const unsubscribe = connectModal.subscribeEvents((newEvent: EventsControllerState) => {
-                if (newEvent.data.event == "MODAL_CLOSE") {
-                    unsubscribe()
-                    if (waiting) {
-                        // User has closed the modal without flashing the QR code
-                        resolve(null) // (A)
-                    }
-                }
-            })
-            let waiting = true
-
-            void (async () => {
-                try {
-                    result = await approval()
-                } catch {
-                    result = null
-                } finally {
-                    waiting = false // So that (A) is not called
-                    await connectModal.close()
-                }
-                resolve(result)
-            })()
-        })
-    }
-
-    readonly hederaMainnet: CaipNetwork = defineChain({
-        id: 'mainnet',
-        chainNamespace: CAChainId.NAMESPACE_HEDERA as ChainNamespace,
-        caipNetworkId: WalletConnectAgent.makeCaChainForHedera("mainnet") as CaipNetworkId,
-        name: 'Hedera Mainnet',
-        nativeCurrency: {
-            symbol: 'ℏ',
-            name: 'HBAR',
-            decimals: 18,
-        },
-        rpcUrls: {
-            default: {
-                http: ['https://mainnet.hashio.io/api'],
-            },
-        },
-        blockExplorers: {
-            default: {
-                name: 'Hashscan',
-                url: 'https://hashscan.io/mainnet',
-            },
-        },
-        testnet: true,
-    })
-
-    readonly hederaTestnet: CaipNetwork = defineChain({
-        id: 'testnet',
-        chainNamespace: CAChainId.NAMESPACE_HEDERA as ChainNamespace,
-        caipNetworkId: WalletConnectAgent.makeCaChainForHedera("testnet") as CaipNetworkId,
-        name: 'Hedera Testnet',
-        nativeCurrency: {
-            symbol: 'ℏ',
-            name: 'HBAR',
-            decimals: 18,
-        },
-        rpcUrls: {
-            default: {
-                http: ['https://testnet.hashio.io/api'],
-            },
-        },
-        blockExplorers: {
-            default: {
-                name: 'Hashscan',
-                url: 'https://hashscan.io/testnet',
-            },
-        },
-        testnet: true,
-    })
-
-    readonly hederaPreviewnet: CaipNetwork = defineChain({
-        id: 'previewnet',
-        chainNamespace: CAChainId.NAMESPACE_HEDERA as ChainNamespace,
-        caipNetworkId: WalletConnectAgent.makeCaChainForHedera("previewnet") as CaipNetworkId,
-        name: 'Hedera Previewnet',
-        nativeCurrency: {
-            symbol: 'ℏ',
-            name: 'HBAR',
-            decimals: 18,
-        },
-        rpcUrls: {
-            default: {
-                http: ['https://previewnet.hashio.io/api'],
-            },
-        },
-        blockExplorers: {
-            default: {
-                name: 'Hashscan',
-                url: 'https://hashscan.io/previewnet',
-            },
-        },
-        testnet: true,
-    })
 }
 
 

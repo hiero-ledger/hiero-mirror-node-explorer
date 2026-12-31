@@ -8,7 +8,7 @@
   <ButtonView
       @action="handleAction"
       :is-default="props.isDefault"
-      :disabled="!props.enabled"
+      :enabled="props.enabled"
       :sameSize="true"
   >
     <slot/>
