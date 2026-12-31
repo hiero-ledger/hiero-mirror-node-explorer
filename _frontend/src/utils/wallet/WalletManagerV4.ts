@@ -113,6 +113,7 @@ export class WalletManagerV4 {
                 } catch (error) {
                     this.traceError(error, "WalletManagerV4.connect()")
                     this.walletSession.value = null
+                    throw error
                 }
             } else {
                 // WalletConnectAgent.makeInstance() did fail => browser setup does not allow WalletConnect to work
