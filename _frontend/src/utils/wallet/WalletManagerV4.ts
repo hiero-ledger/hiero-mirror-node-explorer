@@ -13,7 +13,7 @@ import {WalletSession} from "@/utils/wallet/WalletSession";
 import {AppStorage} from "@/AppStorage";
 import {RouteManager} from "@/utils/RouteManager";
 import {ContractResultDetails, TokenAirdrop} from "@/schemas/MirrorNodeSchemas";
-import {AccountUpdateTransaction, TokenRejectTransaction} from "@hashgraph/sdk";
+import {AccountUpdateTransaction, TokenRejectTransaction} from "@hiero-ledger/sdk";
 
 export enum WalletManagerStatus {
     disabled,

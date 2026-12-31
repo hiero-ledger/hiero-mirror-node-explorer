@@ -18,7 +18,7 @@ import {
     TransactionId,
     TransactionResponse,
     TransactionResponseJSON
-} from "@hashgraph/sdk";
+} from "@hiero-ledger/sdk";
 import {ContractResultDetails, TokenAirdrop, Transaction} from "@/schemas/MirrorNodeSchemas";
 import {WalletClient, WalletClientError, WalletClientRejectError} from "@/utils/wallet/client/WalletClient";
 import {base64Encode, hexToByte} from "@/utils/B64Utils";

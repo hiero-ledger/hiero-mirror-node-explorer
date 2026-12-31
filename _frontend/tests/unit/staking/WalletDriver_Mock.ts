@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // import {WalletDriver_Hiero} from "@/utils/wallet/WalletDriver_Hiero";
-// import {AccountAllowanceApproveTransaction, AccountUpdateTransaction} from "@hashgraph/sdk";
+// import {AccountAllowanceApproveTransaction, AccountUpdateTransaction} from "@hiero-ledger/sdk";
 // import {AccountBalanceTransactions} from "@/schemas/MirrorNodeSchemas";
-// import {Signer} from "@hashgraph/sdk/lib/Signer";
+// import {Signer} from "@hiero-ledger/sdk/lib/Signer";
 //
 // export class WalletDriver_Mock extends WalletDriver_Hiero {
 //
