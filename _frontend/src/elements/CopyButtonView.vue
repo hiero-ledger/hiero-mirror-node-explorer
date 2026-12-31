@@ -49,7 +49,6 @@ const props = defineProps({
 const copied = ref(false)
 
 const handleCopy = async () => {
-  console.log("handleCopy")
   try {
     await navigator.clipboard.writeText(props.contentToCopy)
   } catch {
