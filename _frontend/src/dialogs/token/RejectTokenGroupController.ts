@@ -4,7 +4,7 @@ import {TransactionGroupController} from "@/dialogs/core/transaction/Transaction
 import {computed, Ref, ref, watch, WatchStopHandle} from "vue";
 import {FreezeStatus, Nft, Token, Transaction} from "@/schemas/MirrorNodeSchemas.ts";
 import {tokenOrNftId} from "@/schemas/MirrorNodeUtils.ts";
-import {NftId, TokenId, TokenRejectTransaction} from "@hashgraph/sdk";
+import {NftId, TokenId, TokenRejectTransaction} from "@hiero-ledger/sdk";
 import {TokenAssociationCache} from "@/utils/cache/TokenAssociationCache.ts";
 import {TokenInfoCache} from "@/utils/cache/TokenInfoCache.ts";
 import {TaskPanelMode} from "@/dialogs/core/DialogUtils.ts";

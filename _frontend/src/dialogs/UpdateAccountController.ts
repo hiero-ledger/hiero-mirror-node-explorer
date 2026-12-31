@@ -7,7 +7,7 @@ import {NetworkAnalyzer} from "@/utils/analyzer/NetworkAnalyzer.ts";
 import {NetworkConfig} from "@/config/NetworkConfig.ts"
 import {AccountByIdCache} from "@/utils/cache/AccountByIdCache.ts";
 import {TokenRelationshipCache} from "@/utils/cache/TokenRelationshipCache.ts";
-import {AccountUpdateTransaction} from "@hashgraph/sdk";
+import {AccountUpdateTransaction} from "@hiero-ledger/sdk";
 import {walletManager} from "@/utils/RouteManager.ts";
 
 export enum PeriodUnit {

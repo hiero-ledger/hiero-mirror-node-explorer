@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import {NameServiceProvider} from "@/utils/name_service/provider/NameServiceProvider";
-import {Resolver} from '@hedera-name-service/hns-resolution-sdk'
-import {NetworkType} from "@hedera-name-service/hns-resolution-sdk/dist/types/NetworkType";
+import axios from "axios";
 
 export class HNSProvider extends NameServiceProvider {
 
-    private readonly resolverCache = new Map<string, Resolver>()
+    private static readonly DOMAIN_EP_MAIN = `https://mainnet.resolver.hashgraph.name`;
+    private static readonly DOMAIN_EP_TEST = `https://testnet.resolver.hashgraph.name`;
 
     //
     // Public
@@ -22,45 +22,26 @@ export class HNSProvider extends NameServiceProvider {
 
     public async resolve(name: string, network: string): Promise<string | null> {
         let result: string | null
-        const r = this.findResolver(network)
-        if (r !== null) {
-            result = await r.resolveSLD(name) ?? null
-        } else {
-            result = null
-        }
-        return Promise.resolve(result)
-    }
 
-    //
-    // Private
-    //
-
-    private findResolver(network: string): Resolver | null {
-
-        let service: NetworkType | null
-        switch (network) {
+        let hnsURL: string | null
+        switch(network) {
             case "mainnet":
-                service = "hedera_main"
+                hnsURL = HNSProvider.DOMAIN_EP_MAIN
                 break
             case "testnet":
-                service = "hedera_test"
+                hnsURL = HNSProvider.DOMAIN_EP_TEST
                 break
-            default: // network is unsupported by HNS
-                service = null
+            default:
+                hnsURL = null
                 break
         }
-
-        let result: Resolver | null
-        if (service !== null) {
-            result = this.resolverCache.get(service) ?? null
-            if (result == null) {
-                result = new Resolver(service)
-                this.resolverCache.set(service, result)
-            }
+        if (hnsURL !== null) {
+            const url = hnsURL + "/slds/domains?domain=" + name
+            const r = await axios.get<{ account_id?: string }>(url)
+            result = r.data.account_id ?? null
         } else {
             result = null
         }
-
         return result
     }
 }

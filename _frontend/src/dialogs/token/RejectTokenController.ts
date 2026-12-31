@@ -5,7 +5,7 @@ import {TransactionController} from "@/dialogs/core/transaction/TransactionContr
 import {TokenInfoAnalyzer} from "@/components/token/TokenInfoAnalyzer.ts";
 import {Transaction} from "@/schemas/MirrorNodeSchemas.ts";
 import {waitForTransactionRefresh} from "@/schemas/MirrorNodeUtils.ts";
-import {TokenId, TokenRejectTransaction} from "@hashgraph/sdk";
+import {TokenId, TokenRejectTransaction} from "@hiero-ledger/sdk";
 import {walletManager} from "@/utils/RouteManager.ts";
 
 export class RejectTokenController extends TransactionController {
