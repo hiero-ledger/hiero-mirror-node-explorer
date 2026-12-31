@@ -80,7 +80,7 @@
     "eslint-plugin-cypress": "7.3.0",
     "eslint-plugin-vue": "10.14.0",
     "fast-check": "5.0.1",
-    "globals": "17.15.0",
+    "globals": "17.15.1",
     "jsdom": "31.3.0",
     "resize-observer-polyfill": "1.5.1",
     "semver": "7.8.6",
